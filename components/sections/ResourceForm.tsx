@@ -87,7 +87,7 @@ const ResourceForm = ({ section, courseId }: ResourceFormProps) => {
       </div>
 
       <p className="text-sm font-medium mt-2">
-        Add resources to this section to help students learn better.
+      Include additional resources in this section to enhance student learning.
       </p>
 
       <div className="mt-5 flex flex-col gap-5">
@@ -123,7 +123,7 @@ const ResourceForm = ({ section, courseId }: ResourceFormProps) => {
                 <FormItem>
                   <FormLabel>File Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Ex: Textbook" {...field} />
+                    <Input placeholder="Ex: Supplementary Guide" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

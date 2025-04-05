@@ -5,51 +5,50 @@ async function main() {
   try {
     const categories = [
       {
+        name: "Foundational IT Skills",
+        subCategories: {
+          create: [
+            { name: "Computer Basics & Components" },
+            { name: "Internet & Email Use" },
+            { name: "Computer Packages (Word, Excel, PowerPoint)" },
+            { name: "Others" }, // placeholder for miscellaneous foundational skills
+          ],
+        },
+      },
+      {
         name: "IT & Software",
         subCategories: {
           create: [
-            { name: "Web Development" },
-            { name: "Data Science" },
-            { name: "Cybersecurity" },
-            { name: "Others" },
+            { name: "Operating Systems & Data Representation" },
+            { name: "System Development & Data Processing" },
+            { name: "Data Security & Control" },
+            { name: "Others" }, // e.g., networking, virtualization, etc.
           ],
         },
       },
       {
-        name: "Business",
+        name: "Programming",
         subCategories: {
           create: [
-            { name: "E-Commerce" },
-            { name: "Marketing" },
-            { name: "Finance" },
-            { name: "Others" },
+            { name: "Basic Programming (Python, JavaScript)" },
+            { name: "Web Development (Frontend & Backend)" },
+            { name: "Database" },
+            { name: "Others" }, // mobile dev, version control, etc.
           ],
         },
       },
       {
-        name: "Design",
+        name: "Creative & Advanced Tech",
         subCategories: {
           create: [
-            { name: "Graphic Design" },
-            { name: "3D & Animation" },
-            { name: "Interior Design" },
-            { name: "Others" },
-          ],
-        },
-      },
-      {
-        name: "Health",
-        subCategories: {
-          create: [
-            { name: "Fitness" },
-            { name: "Yoga" },
-            { name: "Nutrition" },
-            { name: "Others" },
+            { name: "Graphic Design (Photoshop, Illustrator, Canva)" },
+            { name: "UI/UX" },
+            { name: "Data & AI (Machine Learning, Analytics)" },
+            { name: "Others" }, // animation, etc.
           ],
         },
       },
     ];
-
     // Sequentially create each category with its subcategories
     for (const category of categories) {
       await database.category.create({

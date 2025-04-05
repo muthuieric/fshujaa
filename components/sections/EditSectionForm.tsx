@@ -103,8 +103,8 @@ const EditSectionForm = ({
 
       <h1 className="text-xl font-bold">Section Details</h1>
       <p className="text-sm font-medium mt-2">
-        Complete this section with detailed information, good video and
-        resources to give your students the best learning experience
+      Fill out this section with clear explanations, an engaging video, and helpful resources to 
+      give your students the best possible learning experience.
       </p>
 
       <Form {...form}>
@@ -119,7 +119,7 @@ const EditSectionForm = ({
                 </FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="Ex: Introduction to Web Development"
+                    placeholder="Ex:  Mastering AI Basics"
                     {...field}
                   />
                 </FormControl>
