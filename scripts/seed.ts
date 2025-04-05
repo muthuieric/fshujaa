@@ -8,9 +8,9 @@ async function main() {
         name: "Foundational IT Skills",
         subCategories: {
           create: [
-            { name: "Computer Basics & Components" },
+            { name: "Computer Basics" },
             { name: "Internet & Email Use" },
-            { name: "Computer Packages (Word, Excel, PowerPoint)" },
+            { name: "Computer Packages " },
             { name: "Others" }, // placeholder for miscellaneous foundational skills
           ],
         },
@@ -19,8 +19,8 @@ async function main() {
         name: "IT & Software",
         subCategories: {
           create: [
-            { name: "Operating Systems & Data Representation" },
-            { name: "System Development & Data Processing" },
+            { name: "Operating Systems" },
+            { name: "System Development" },
             { name: "Data Security & Control" },
             { name: "Others" }, // e.g., networking, virtualization, etc.
           ],
@@ -30,8 +30,8 @@ async function main() {
         name: "Programming",
         subCategories: {
           create: [
-            { name: "Basic Programming (Python, JavaScript)" },
-            { name: "Web Development (Frontend & Backend)" },
+            { name: "Basic Programming" },
+            { name: "Web Development" },
             { name: "Database" },
             { name: "Others" }, // mobile dev, version control, etc.
           ],
@@ -41,9 +41,9 @@ async function main() {
         name: "Creative & Advanced Tech",
         subCategories: {
           create: [
-            { name: "Graphic Design (Photoshop, Illustrator, Canva)" },
+            { name: "Graphic Design " },
             { name: "UI/UX" },
-            { name: "Data & AI (Machine Learning, Analytics)" },
+            { name: "Data & AI" },
             { name: "Others" }, // animation, etc.
           ],
         },
