@@ -4,12 +4,26 @@ import { Course } from "@prisma/client";
 import { Gem } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Progress } from "@/components/ui/progress";
+import { auth } from "@clerk/nextjs/server";
 
-const CourseCard = async ({ course }: { course: Course }) => {
+interface CourseCardProps {
+  course: Course & {
+    category: { name: string };
+    subCategory: { name: string };
+    sections: Array<{
+      progress?: Array<{
+        isCompleted: boolean;
+      }>;
+    }>;
+  };
+}
+
+const CourseCard = async ({ course }: CourseCardProps) => {
+  const { userId } = auth();
   const instructor = await clerkClient.users.getUser(course.instructorId);
 
   let level;
-
   if (course.levelId) {
     level = await db.level.findUnique({
       where: {
@@ -18,50 +32,87 @@ const CourseCard = async ({ course }: { course: Course }) => {
     });
   }
 
+  // Calculate progress if user is logged in
+  let progress = 0;
+  let totalSections = course.sections?.length || 0;
+  let completionPercentage = 0;
+
+  if (userId && totalSections > 0) {
+    progress = course.sections.reduce((acc, section) => {
+      const hasCompleted = section.progress?.some(p => p.isCompleted) || false;
+      return hasCompleted ? acc + 1 : acc;
+    }, 0);
+
+    completionPercentage = Math.round((progress / totalSections) * 100);
+  }
+
   return (
-    <Link
-      href={`/courses/${course.id}/overview`}
-      className="border rounded-lg cursor-pointer"
-    >
-      <Image
-        src={course.imageUrl ? course.imageUrl : "/image_placeholder.webp"}
-        alt={course.title}
-        width={500}
-        height={300}
-        className="rounded-t-xl w-[320px] h-[180px] object-cover"
-      />
-      <div className="px-4 py-3 flex flex-col gap-2">
-        <h2 className="text-lg font-bold hover:[#FDAB04]">{course.title}</h2>
-        <div className="flex justify-between text-sm font-medium">
-          {instructor && (
-            <div className="flex gap-2 items-center">
-              <Image
-                src={
-                  instructor.imageUrl
-                    ? instructor.imageUrl
-                    : "/avatar_placeholder.jpg"
-                }
-                alt={
-                  instructor.fullName ? instructor.fullName : "Instructor photo"
-                }
-                width={30}
-                height={30}
-                className="rounded-full"
-              />
-              <p>{instructor.fullName}</p>
-            </div>
-          )}
-          {level && (
-            <div className="flex gap-2">
-              <Gem size={20} />
-              <p>{level.name}</p>
+    <div className="border rounded-lg overflow-hidden w-[320px] hover:shadow-md transition-shadow">
+      <Link href={`/courses/${course.id}/overview`}>
+        <div className="relative">
+          <Image
+            src={course.imageUrl || "/image_placeholder.webp"}
+            alt={course.title}
+            width={320}
+            height={180}
+            className="w-[320px] h-[180px] object-cover"
+            priority={false}
+          />
+          {completionPercentage > 0 && (
+            <div className="absolute bottom-0 left-0 right-0 bg-background/80 p-2">
+              <Progress value={completionPercentage} className="h-2" />
+              <p className="text-xs text-center mt-1">
+                {completionPercentage}% complete
+              </p>
             </div>
           )}
         </div>
+        
+        <div className="px-4 py-3 flex flex-col gap-2">
+        <h2 className="text-lg font-bold hover:text-[#f97316] line-clamp-2 transition-colors duration-200">
+  {course.title}
+</h2>
+<p className="text-sm text-muted-foreground flex items-center gap-1.5">
+  <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded-full text-xs font-medium">
+    {course.category?.name}
+  </span>
+  <span className="text-muted-foreground/50">•</span>
+  <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded-full text-xs">
+    {course.subCategory?.name}
+  </span>
+</p>
+          {userId && totalSections > 0 && (
+            <div className="text-sm text-muted-foreground">
+              {progress} of {totalSections} sections completed
+            </div>
+          )}
 
-        {/* <p className="text-sm font-bold">$ {course.price}</p> */}
-      </div>
-    </Link>
+          <div className="flex justify-between items-center mt-2">
+            {instructor && (
+              <div className="flex gap-2 items-center">
+                <Image
+                  src={instructor.imageUrl || "/avatar_placeholder.jpg"}
+                  alt={instructor.fullName || "Instructor"}
+                  width={24}
+                  height={24}
+                  className="rounded-full"
+                />
+                <span className="text-sm line-clamp-1">
+                  {instructor.fullName}
+                </span>
+              </div>
+            )}
+
+            {level && (
+              <div className="flex gap-1 items-center text-sm">
+                <Gem size={16} />
+                <span>{level.name}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </Link>
+    </div>
   );
 };
 

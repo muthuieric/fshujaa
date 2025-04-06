@@ -10,19 +10,33 @@ const LearningPage = async () => {
     return redirect('/sign-in')
   }
 
-  const purchasedCourses = await db.purchase.findMany({
+  // Get courses where user has made progress
+  const coursesWithProgress = await db.course.findMany({
     where: {
-      customerId: userId,
+      isPublished: true,
+      sections: {
+        some: {
+          progress: {
+            some: {
+              studentId: userId,
+              isCompleted: true // Or remove this to include any progress
+            }
+          }
+        }
+      }
     },
-    select: {
-      course: {
+    include: {
+      category: true,
+      subCategory: true,
+      sections: {
+        where: {
+          isPublished: true,
+        },
         include: {
-          category: true,
-          subCategory: true,
-          sections: {
+          progress: {
             where: {
-              isPublished: true,
-            },
+              studentId: userId
+            }
           }
         }
       }
@@ -32,13 +46,27 @@ const LearningPage = async () => {
   return (
     <div className="px-4 py-6 md:mt-5 md:px-10 xl:px-16">
       <h1 className="text-2xl font-bold">
-        Your courses
+        My Learning
       </h1>
-      <div className="flex flex-wrap gap-7 mt-7">
-        {purchasedCourses.map((purchase) => (
-          <CourseCard key={purchase.course.id} course={purchase.course} />
-        ))}
-      </div>
+      {coursesWithProgress.length === 0 ? (
+        <div className="mt-7 text-muted-foreground">
+          You haven't started any courses yet. Explore courses to begin learning.
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-7 mt-7">
+          {coursesWithProgress.map((course) => (
+            <CourseCard 
+              key={course.id} 
+              course={course} 
+              progress={course.sections
+                .flatMap(s => s.progress)
+                .reduce((acc, p) => acc + (p.isCompleted ? 1 : 0), 0)}
+              totalSections={course.sections.length}
+              href={`/mylearning/${course.id}`}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
