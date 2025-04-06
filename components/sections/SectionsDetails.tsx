@@ -58,7 +58,7 @@ const SectionsDetails = ({
        {muxData?.playbackId && (
         <MuxPlayer
           playbackId={muxData.playbackId}
-          className="md:max-w-[600px]"
+          className="md:max-w-[800px]"
         />
       )}
 

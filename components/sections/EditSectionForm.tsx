@@ -229,9 +229,6 @@ const EditSectionForm = ({
           {...field}
         />
       </FormControl>
-      <FormDescription>
-        If you provide both a video upload and YouTube URL, the uploaded video will be used.
-      </FormDescription>
       <FormMessage />
     </FormItem>
   )}
