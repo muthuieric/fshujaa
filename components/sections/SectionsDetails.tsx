@@ -14,6 +14,8 @@ import Link from "next/link";
 import ProgressButton from "./ProgressButton";
 import SectionMenu from "../layout/SectionMenu";
 import ReadText from "@/components/custom/ReadText";
+import { extractYouTubeId } from "@/lib/utils"; // Import the utility function
+
 
 interface SectionsDetailsProps {
   course: Course & { sections: Section[] };
@@ -51,12 +53,7 @@ const SectionsDetails = ({
 
       <ReadText value={section.description!} />
 
-      {/* Always show the video player since content is now free */}
-      {/* <MuxPlayer
-        playbackId={muxData?.playbackId || ""}
-        className="md:max-w-[600px]"
-      /> */}
-
+   
        {/* Only show video player if muxData with playbackId exists */}
        {muxData?.playbackId && (
         <MuxPlayer
@@ -64,6 +61,24 @@ const SectionsDetails = ({
           className="md:max-w-[600px]"
         />
       )}
+
+
+      {/* Show YouTube player if youtubeUrl exists */}
+      {section.youtubeUrl && (
+        <div className="aspect-video max-w-[800px]">
+          <iframe
+            width="100%"
+            height="100%"
+            src={`https://www.youtube.com/embed/${extractYouTubeId(section.youtubeUrl) || ''}`}
+            title="YouTube video player"
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="rounded-lg"
+          />
+        </div>
+      )}
+
 
     {/* Only show resources section if there are resources */}
     {resources.length > 0 && (

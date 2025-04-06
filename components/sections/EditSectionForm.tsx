@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { ArrowLeft, Loader2, Trash } from "lucide-react";
 import MuxPlayer from "@mux/mux-player-react";
+import { extractYouTubeId } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +36,7 @@ const formSchema = z.object({
   }),
   description: z.string().optional(),
   videoUrl: z.string().optional(),
+  youtubeUrl: z.string().optional(), 
   isFree: z.boolean().optional(),
 });
 
@@ -58,6 +60,7 @@ const EditSectionForm = ({
       title: section.title,
       description: section.description || "",
       videoUrl: section.videoUrl || "",
+      youtubeUrl: section.youtubeUrl || "", 
       isFree: section.isFree,
     },
   });
@@ -196,6 +199,45 @@ const EditSectionForm = ({
               </FormItem>
             )}
           /> */}
+
+ 
+{section.youtubeUrl && (
+  <div className="my-5">
+    <div className="aspect-video max-w-[800px]">
+      <iframe
+        width="100%"
+        height="100%"
+        src={`https://www.youtube.com/embed/${extractYouTubeId(section.youtubeUrl)}`}
+        title="YouTube video player"
+        frameBorder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+      />
+    </div>
+  </div>
+)}
+
+<FormField
+  control={form.control}
+  name="youtubeUrl"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>YouTube Video URL</FormLabel>
+      <FormControl>
+        <Input
+          placeholder="Paste YouTube URL here (optional)"
+          {...field}
+        />
+      </FormControl>
+      <FormDescription>
+        If you provide both a video upload and YouTube URL, the uploaded video will be used.
+      </FormDescription>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
+
+
 
           <div className="flex gap-5">
             <Link href={`/instructor/courses/${courseId}/sections`}>
