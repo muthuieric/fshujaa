@@ -40,7 +40,6 @@ export const POST = async (
       !course.subCategoryId ||
       !course.levelId ||
       !course.imageUrl ||
-      !course.price ||
       !isPublishedSections
     ) {
       return new NextResponse("Missing required fields", { status: 400 });

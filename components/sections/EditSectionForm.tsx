@@ -161,7 +161,7 @@ const EditSectionForm = ({
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>
-                  Video <span className="text-red-500">*</span>
+                  Video 
                 </FormLabel>
                 <FormControl>
                   <FileUpload
@@ -176,7 +176,7 @@ const EditSectionForm = ({
             )}
           />
 
-          <FormField
+          {/* <FormField
             control={form.control}
             name="isFree"
             render={({ field }) => (
@@ -195,7 +195,7 @@ const EditSectionForm = ({
                 </FormControl>
               </FormItem>
             )}
-          />
+          /> */}
 
           <div className="flex gap-5">
             <Link href={`/instructor/courses/${courseId}/sections`}>

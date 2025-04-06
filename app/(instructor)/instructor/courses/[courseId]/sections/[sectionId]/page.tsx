@@ -41,7 +41,7 @@ const SectionDetailsPage = async ({
     return redirect(`/instructor/courses/${params.courseId}/sections`);
   }
 
-  const requiredFields = [section.title, section.description, section.videoUrl];
+  const requiredFields = [section.title, section.description];
   const requiredFieldsCount = requiredFields.length;
   const missingFields = requiredFields.filter((field) => !Boolean(field)); // Return falsy values: undefined, null, 0, false, NaN, ''
   const missingFieldsCount = missingFields.length;

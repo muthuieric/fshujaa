@@ -39,7 +39,7 @@ export const POST = async (
       },
     });
 
-    if (!section || !muxData || !section.title || !section.description || !section.videoUrl) {
+    if (!section || !section.title || !section.description) {
       return new NextResponse("Missing required fields", { status: 400 });
     }
 

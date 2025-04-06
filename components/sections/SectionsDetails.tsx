@@ -52,25 +52,36 @@ const SectionsDetails = ({
       <ReadText value={section.description!} />
 
       {/* Always show the video player since content is now free */}
-      <MuxPlayer
+      {/* <MuxPlayer
         playbackId={muxData?.playbackId || ""}
         className="md:max-w-[600px]"
-      />
+      /> */}
 
-      <div>
-        <h2 className="text-xl font-bold mb-5">Resources</h2>
-        {resources.map((resource) => (
-          <Link
-            key={resource.id}
-            href={resource.fileUrl}
-            target="_blank"
-            className="flex items-center bg-[#FFF8EB] rounded-lg text-sm font-medium p-3"
-          >
-            <File className="h-4 w-4 mr-4" />
-            {resource.name}
-          </Link>
-        ))}
-      </div>
+       {/* Only show video player if muxData with playbackId exists */}
+       {muxData?.playbackId && (
+        <MuxPlayer
+          playbackId={muxData.playbackId}
+          className="md:max-w-[600px]"
+        />
+      )}
+
+    {/* Only show resources section if there are resources */}
+    {resources.length > 0 && (
+        <div>
+          <h2 className="text-xl font-bold mb-5">Resources</h2>
+          {resources.map((resource) => (
+            <Link
+              key={resource.id}
+              href={resource.fileUrl}
+              target="_blank"
+              className="flex items-center bg-[#FFF8EB] rounded-lg text-sm font-medium p-3"
+            >
+              <File className="h-4 w-4 mr-4" />
+              {resource.name}
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

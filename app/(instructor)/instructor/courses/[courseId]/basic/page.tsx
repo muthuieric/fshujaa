@@ -43,7 +43,6 @@ const CourseBasics = async ({ params }: { params: { courseId: string } }) => {
     course.subCategoryId,
     course.levelId,
     course.imageUrl,
-    course.price,
     course.sections.some((section) => section.isPublished),
   ];
   const requiredFieldsCount = requiredFields.length;
