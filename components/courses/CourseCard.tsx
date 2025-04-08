@@ -9,14 +9,16 @@ import { auth } from "@clerk/nextjs/server";
 
 interface CourseCardProps {
   course: Course & {
-    category: { name: string };
-    subCategory: { name: string };
-    sections: Array<{
+    category?: { name: string };
+    subCategory?: { name: string };
+    sections?: Array<{
       progress?: Array<{
         isCompleted: boolean;
       }>;
     }>;
   };
+  progress?: number;       // Add this
+  totalSections?: number; // Add this
 }
 
 const CourseCard = async ({ course }: CourseCardProps) => {
