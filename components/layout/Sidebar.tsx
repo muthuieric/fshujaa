@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart4, MonitorPlay } from "lucide-react";
+import { BarChart4, BookOpen} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -8,7 +8,7 @@ const Sidebar = () => {
   const pathname = usePathname();
 
   const sidebarRoutes = [
-    { icon: <MonitorPlay />, label: "Courses", path: "/instructor/courses" },
+    { icon: <BookOpen />, label: "Lessons", path: "/instructor/courses" },
     // {
     //   icon: <BarChart4 />,
     //   label: "Performance",
