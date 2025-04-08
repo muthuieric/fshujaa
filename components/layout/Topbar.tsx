@@ -29,11 +29,8 @@ const Topbar = () => {
   ];
 
   const sidebarRoutes = [
-    { label: "Courses", path: "/instructor/courses" },
-    {
-      label: "Performance",
-      path: "/instructor/performance",
-    },
+    { label: "Lessons", path: "/instructor/courses" },
+  
   ];
 
   const [searchInput, setSearchInput] = useState("");

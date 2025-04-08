@@ -9,28 +9,49 @@ interface SectionMenuProps {
 }
 
 const SectionMenu = ({ course }: SectionMenuProps) => {
+  // Filter, sort sections
+  const publishedSections = course.sections
+    .filter(section => section.isPublished)
+    .sort((a, b) => a.position - b.position);
+
   return (
     <div className="z-60 md:hidden">
       <Sheet>
-        <SheetTrigger>
+        <SheetTrigger asChild>
           <Button>Sections</Button>
         </SheetTrigger>
-        <SheetContent className="flex flex-col">
-          <Link
-            href={`/courses/${course.id}/overview`}
-            className={`p-3 rounded-lg hover:bg-[#FFF8EB] mt-4`}
-          >
-            Overview
-          </Link>
-          {course.sections.map((section) => (
-            <Link
-              key={section.id}
-              href={`/courses/${course.id}/sections/${section.id}`}
-              className="p-3 rounded-lg hover:bg-[#FFF8EB] mt-4"
-            >
-              {section.title}
-            </Link>
-          ))}
+        <SheetContent className="flex flex-col p-0">
+          <div className="p-4 border-b">
+            <h2 className="text-lg font-semibold">{course.title}</h2>
+          </div>
+          
+          {/* Scrollable container */}
+          <div className="flex-1 overflow-y-auto">
+            <div className="p-4 space-y-2">
+              <Link
+                href={`/courses/${course.id}/overview`}
+                className={`block p-3 rounded-lg hover:bg-[#FFF8EB]`}
+              >
+                Overview
+              </Link>
+              {publishedSections.map((section) => (
+                <Link
+                  key={section.id}
+                  href={`/courses/${course.id}/sections/${section.id}`}
+                  className="block p-3 rounded-lg hover:bg-[#FFF8EB]"
+                >
+                  {section.title}
+                </Link>
+              ))}
+            </div>
+          </div>
+          
+          {/* Optional fixed footer */}
+          <div className="p-4 border-t">
+            <p className="text-sm text-muted-foreground">
+              {publishedSections.length} sections
+            </p>
+          </div>
         </SheetContent>
       </Sheet>
     </div>
