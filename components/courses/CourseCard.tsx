@@ -12,15 +12,19 @@ interface CourseCardProps {
     category?: { name: string };
     subCategory?: { name: string };
     sections?: Array<{
+      // Make progress optional
       progress?: Array<{
         isCompleted: boolean;
       }>;
+      // Add other section fields you need
+      id?: string;
+      isPublished?: boolean;
+      // ... other fields
     }>;
   };
-  progress?: number;       // Add this
-  totalSections?: number; // Add this
+  progress?: number;
+  totalSections?: number;
 }
-
 const CourseCard = async ({ course }: CourseCardProps) => {
   const { userId } = auth();
   const instructor = await clerkClient.users.getUser(course.instructorId);
