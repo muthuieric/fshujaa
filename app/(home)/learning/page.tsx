@@ -50,7 +50,7 @@ const LearningPage = async () => {
       </h1>
       {coursesWithProgress.length === 0 ? (
         <div className="mt-7 text-muted-foreground">
-          You haven't started any courses yet. Explore courses to begin learning.
+          {"You haven't started any courses yet. Explore courses to begin learning."}
         </div>
       ) : (
         <div className="flex flex-wrap gap-7 mt-7">

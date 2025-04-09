@@ -3,7 +3,7 @@ import Footer from '@/components/home/Footer';
 import TestimonialsSection from '@/components/home/TestimonialSection';
 import ContactForm from '@/components/home/ContactForm';
 import HeroSection from '@/components/home/HeroSection';
-
+import Image from 'next/image';
 
 
 
@@ -45,10 +45,11 @@ export default function Home() {
 
      {/* Image */}
      <div className="w-full md:w-1/2 order-1 md:order-2">
-        <img
+        <Image
           src="/kenya.jpeg"
           alt="Kenya"
           className="w-full h-auto object-cover rounded-lg shadow-lg"
+          width={300} height={200}
         />
       </div>
     </div>
@@ -60,10 +61,11 @@ export default function Home() {
     <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
       {/* Image - Mobile first */}
       <div className="w-full md:w-1/2 order-1">
-        <img
+        <Image
           src="/robot.jpeg"
           alt="Robot"
           className="w-full h-auto object-cover rounded-lg shadow-lg"
+          width={500} height={300}
         />
       </div>
       
@@ -101,10 +103,11 @@ export default function Home() {
 
       {/* Image */}
       <div className="w-full md:w-1/2 order-1 md:order-2">
-        <img
+        <Image
           src="/lion.jpeg"
           alt="Lion"
           className="w-full h-auto object-cover rounded-lg shadow-lg"
+          width={500} height={300}
         />
       </div>
     </div>
