@@ -1,16 +1,16 @@
-import CourseCard from "@/components/courses/CourseCard"
-import { db } from "@/lib/db"
-import { auth } from "@clerk/nextjs/server"
-import { redirect } from "next/navigation"
+// app/(main)/mylearning/page.tsx
+import CourseCard from "@/components/courses/CourseCard";
+import { db } from "@/lib/db";
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
 
 const LearningPage = async () => {
-  const { userId } = auth()
+  const { userId } = auth();
 
   if (!userId) {
-    return redirect('/sign-in')
+    return redirect('/sign-in');
   }
 
-  // Get courses where user has made progress
   const coursesWithProgress = await db.course.findMany({
     where: {
       isPublished: true,
@@ -19,15 +19,15 @@ const LearningPage = async () => {
           progress: {
             some: {
               studentId: userId,
-              isCompleted: true // Or remove this to include any progress
-            }
-          }
-        }
-      }
+            },
+          },
+        },
+      },
     },
     include: {
       category: true,
       subCategory: true,
+      level: true,
       sections: {
         where: {
           isPublished: true,
@@ -35,13 +35,16 @@ const LearningPage = async () => {
         include: {
           progress: {
             where: {
-              studentId: userId
-            }
-          }
-        }
-      }
-    }
-  })
+              studentId: userId,
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
 
   return (
     <div className="px-4 py-6 md:mt-5 md:px-10 xl:px-16">
@@ -50,24 +53,31 @@ const LearningPage = async () => {
       </h1>
       {coursesWithProgress.length === 0 ? (
         <div className="mt-7 text-muted-foreground">
-          {"You haven't started any courses yet. Explore courses to begin learning."}
+          You haven&apos;t started any courses yet. Explore courses to begin learning.
         </div>
       ) : (
         <div className="flex flex-wrap gap-7 mt-7">
-          {coursesWithProgress.map((course) => (
-            <CourseCard 
-              key={course.id} 
-              course={course} 
-              progress={course.sections
-                .flatMap(s => s.progress)
-                .reduce((acc, p) => acc + (p.isCompleted ? 1 : 0), 0)}
-              totalSections={course.sections.length}
-            />
-          ))}
+          {coursesWithProgress.map((course) => {
+            const progress = course.sections.reduce((acc, section) => {
+              const hasCompleted = section.progress?.some(p => p.isCompleted) ?? false;
+              return hasCompleted ? acc + 1 : acc;
+            }, 0);
+            const totalSections = course.sections.length;
+
+            return (
+              <CourseCard
+                key={course.id}
+                course={course}
+                progress={progress}
+                totalSections={totalSections}
+                href={`/mylearning/${course.id}`}
+              />
+            );
+          })}
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
-export default LearningPage
+export default LearningPage;

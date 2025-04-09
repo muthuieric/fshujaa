@@ -1,6 +1,7 @@
+// components/courses/CourseCard.tsx
 import { db } from "@/lib/db";
 import { clerkClient } from "@clerk/nextjs/server";
-import { Course } from "@prisma/client";
+import { Course, Level } from "@prisma/client";
 import { Gem } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,45 +10,51 @@ import { auth } from "@clerk/nextjs/server";
 
 interface CourseCardProps {
   course: Course & {
-    category?: { name: string };
-    subCategory?: { name: string };
-    sections: Array<{ // Changed from optional to required
+    category: { name: string } | null;
+    subCategory: { name: string } | null;
+    sections: Array<{
+      id: string;
       progress?: Array<{
         isCompleted: boolean;
+        studentId: string;
       }>;
     }>;
+    level?: Level | null;
   };
+  progress?: number; // Optional progress count
+  totalSections?: number; // Optional total sections
+  href?: string; // Optional custom href
 }
-const CourseCard = async ({ course }: CourseCardProps) => {
+
+const CourseCard = async ({ course, progress, totalSections, href = `/courses/${course.id}/overview` }: CourseCardProps) => {
   const { userId } = auth();
   const instructor = await clerkClient.users.getUser(course.instructorId);
 
-  let level;
+  let level: Level | null = null;
   if (course.levelId) {
     level = await db.level.findUnique({
-      where: {
-        id: course.levelId,
-      },
+      where: { id: course.levelId },
     });
   }
 
-  // Calculate progress if user is logged in
-  let progress = 0;
-  let totalSections = course.sections?.length || 0;
+  // Calculate progress if not provided
+  let calculatedProgress = progress ?? 0;
+  let calculatedTotalSections = totalSections ?? course.sections?.length ?? 0;
   let completionPercentage = 0;
 
-  if (userId && totalSections > 0) {
-    progress = course.sections.reduce((acc, section) => {
-      const hasCompleted = section.progress?.some(p => p.isCompleted) || false;
+  if (userId && calculatedTotalSections > 0 && !progress) {
+    calculatedProgress = course.sections.reduce((acc, section) => {
+      const hasCompleted = section.progress?.some(p => p.isCompleted && p.studentId === userId) ?? false;
       return hasCompleted ? acc + 1 : acc;
     }, 0);
-
-    completionPercentage = Math.round((progress / totalSections) * 100);
+    completionPercentage = Math.round((calculatedProgress / calculatedTotalSections) * 100);
+  } else if (calculatedTotalSections > 0 && progress !== undefined) {
+    completionPercentage = Math.round((calculatedProgress / calculatedTotalSections) * 100);
   }
 
   return (
     <div className="border rounded-lg overflow-hidden w-[320px] hover:shadow-md transition-shadow">
-      <Link href={`/courses/${course.id}/overview`}>
+      <Link href={href}>
         <div className="relative">
           <Image
             src={course.imageUrl || "/image_placeholder.webp"}
@@ -68,21 +75,27 @@ const CourseCard = async ({ course }: CourseCardProps) => {
         </div>
         
         <div className="px-4 py-3 flex flex-col gap-2">
-        <h2 className="text-lg font-bold hover:text-[#f97316] line-clamp-2 transition-colors duration-200">
-  {course.title}
-</h2>
-<p className="text-sm text-muted-foreground flex items-center gap-1.5">
-  <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded-full text-xs font-medium">
-    {course.category?.name}
-  </span>
-  <span className="text-muted-foreground/50">•</span>
-  <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded-full text-xs">
-    {course.subCategory?.name}
-  </span>
-</p>
-          {userId && totalSections > 0 && (
+          <h2 className="text-lg font-bold hover:text-[#f97316] line-clamp-2 transition-colors duration-200">
+            {course.title}
+          </h2>
+          <p className="text-sm text-muted-foreground flex items-center gap-1.5">
+            {course.category?.name && (
+              <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded-full text-xs font-medium">
+                {course.category.name}
+              </span>
+            )}
+            {course.subCategory?.name && (
+              <>
+                <span className="text-muted-foreground/50">•</span>
+                <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded-full text-xs">
+                  {course.subCategory.name}
+                </span>
+              </>
+            )}
+          </p>
+          {userId && calculatedTotalSections > 0 && (
             <div className="text-sm text-muted-foreground">
-              {progress} of {totalSections} sections completed
+              {calculatedProgress} of {calculatedTotalSections} sections completed
             </div>
           )}
 
