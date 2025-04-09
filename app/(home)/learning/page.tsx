@@ -62,7 +62,6 @@ const LearningPage = async () => {
                 .flatMap(s => s.progress)
                 .reduce((acc, p) => acc + (p.isCompleted ? 1 : 0), 0)}
               totalSections={course.sections.length}
-              href={`/mylearning/${course.id}`}
             />
           ))}
         </div>
