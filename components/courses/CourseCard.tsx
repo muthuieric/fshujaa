@@ -11,19 +11,12 @@ interface CourseCardProps {
   course: Course & {
     category?: { name: string };
     subCategory?: { name: string };
-    sections?: Array<{
-      // Make progress optional
+    sections: Array<{ // Changed from optional to required
       progress?: Array<{
         isCompleted: boolean;
       }>;
-      // Add other section fields you need
-      id?: string;
-      isPublished?: boolean;
-      // ... other fields
     }>;
   };
-  progress?: number;
-  totalSections?: number;
 }
 const CourseCard = async ({ course }: CourseCardProps) => {
   const { userId } = auth();
