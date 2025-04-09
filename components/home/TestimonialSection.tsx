@@ -5,9 +5,9 @@ import st2 from '@/public/st2.jpeg';
 import st3 from '@/public/st3.jpeg';
 
 const TestimonialsSection: React.FC = () => (
-  <section className="py-12 bg-gray-100">
+  <section className="py-12 ">
     <div className="max-w-6xl mx-auto text-center">
-      <h2 className="text-3xl font-bold text-gray-800 mb-8">What Our Users Say</h2>
+      <h2 className="text-3xl font-bold mb-8 md:text-3xl text-shujaa md:mb-6">What Our Users Say</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
         <Testimonial
           name="John Kimani"
