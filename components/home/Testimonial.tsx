@@ -14,6 +14,7 @@ const Testimonial: React.FC<TestimonialProps> = ({ name, imageSrc, quote }) => (
         src={imageSrc}
         alt={name}
         fill
+        sizes="(max-width: 768px) 100px, (max-width: 1200px) 150px, 200px" // Adjust values!
         className="rounded-full object-cover"
       />
     </div>
