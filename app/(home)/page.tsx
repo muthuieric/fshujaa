@@ -24,13 +24,13 @@ export default function Home() {
      
   
 
-      {/* <main className="p-8">
+      <main className="p-8">
      
       <section className="py-8 md:py-12 bg-white">
   <div className="container mx-auto px-4 md:px-6 max-w-7xl">
     <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
         {/* Text Content */}
-        {/* <div className="w-full md:w-1/2 order-2 md:order-1">
+        <div className="w-full md:w-1/2 order-2 md:order-1">
 
       <h2 className="text-3xl font-semibold text-shujaa  hover:text-shujaa-dark transition duration-300 mb-6">About Us</h2>
       <p className="text-lg text-gray-700 leading-relaxed">
@@ -39,13 +39,13 @@ export default function Home() {
         the digital literacy gap and empower underserved communities with tools for economic
         and social advancement.
       </p>
-    </div> */}
+    </div> 
  
 
 
      {/* Image */}
-     {/* <div className="w-full md:w-1/2 order-1 md:order-2"> */}
-        {/* <Image
+      <div className="w-full md:w-1/2 order-1 md:order-2"> 
+         <Image
           src="/kenya.jpeg"
           alt="Kenya"
           className="w-full h-auto object-cover rounded-lg shadow-lg"
@@ -58,19 +58,19 @@ export default function Home() {
 
 <section className="py-8 md:py-12 bg-white">
   <div className="container mx-auto px-4 md:px-6 max-w-7xl">
-    <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12"> */}
+    <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12"> 
       {/* Image - Mobile first */}
-      {/* <div className="w-full md:w-1/2 order-1">
+       <div className="w-full md:w-1/2 order-1">
         <Image
           src="/robot.jpeg"
           alt="Robot"
           className="w-full h-auto object-cover rounded-lg shadow-lg"
           width={500} height={300}
         />
-      </div> */}
+      </div> 
       
       {/* Text Content */}
-      {/* <div className="w-full md:w-1/2 order-2 md:order-2">
+      <div className="w-full md:w-1/2 order-2 md:order-2">
         <h2 className="text-xl md:text-3xl font-semibold text-shujaa mb-4 md:mb-6">
           Our Vision
         </h2>
@@ -85,9 +85,9 @@ export default function Home() {
 
 <section className="py-8 md:py-12 bg-white">
   <div className="container mx-auto px-4 md:px-6 max-w-7xl">
-    <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12"> */}
+    <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12"> 
       {/* Text Content */}
-      {/* <div className="w-full md:w-1/2 order-2 md:order-1">
+      <div className="w-full md:w-1/2 order-2 md:order-1">
         <h2 className="text-xl md:text-3xl font-semibold text-shujaa mb-4 md:mb-6">
           Our Objectives
         </h2>
@@ -99,10 +99,10 @@ export default function Home() {
             Bridge the gap caused by teacher shortages and outdated educational resources.
           </li>
         </ul>
-      </div> */}
+      </div> 
 
       {/* Image */}
-      {/* <div className="w-full md:w-1/2 order-1 md:order-2">
+       <div className="w-full md:w-1/2 order-1 md:order-2">
         <Image
           src="/lion.jpeg"
           alt="Lion"
@@ -112,12 +112,12 @@ export default function Home() {
       </div>
     </div>
   </div>
-</section> */}
-{/* 
+</section> 
+ 
     <TestimonialsSection />
-    <ContactForm /> */}
-  {/* </main> */}
-   */}
+    <ContactForm /> 
+   </main> 
+   
       <Footer />
 
     </main>

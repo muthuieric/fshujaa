@@ -26,6 +26,7 @@ const CourseOverview = async ({ params }: { params: { courseId: string } }) => {
   }
 
   const instructor = await clerkClient.users.getUser(course.instructorId);
+  
 
   let level;
 

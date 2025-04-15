@@ -70,7 +70,7 @@ const LearningPage = async () => {
                 course={course}
                 progress={progress}
                 totalSections={totalSections}
-                href={`/mylearning/${course.id}`}
+                // href={`/mylearning/${course.id}`}
               />
             );
           })}
