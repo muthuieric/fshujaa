@@ -28,7 +28,7 @@ interface CourseCardProps {
 
 const CourseCard = async ({ course, progress, totalSections, href = `/courses/${course.id}/overview` }: CourseCardProps) => {
   const { userId } = auth();
-  const instructor = await clerkClient.users.getUser(course.instructorId);
+  const instructor = await clerkClient().users.getUser(course.instructorId);
 
   let level: Level | null = null;
   if (course.levelId) {
