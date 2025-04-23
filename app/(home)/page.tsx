@@ -115,7 +115,7 @@ export default function Home() {
 </section> 
  
     <TestimonialsSection />
-    <ContactForm /> 
+    {/* <ContactForm />  */}
    </main> 
    
       <Footer />

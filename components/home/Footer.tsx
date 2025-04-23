@@ -40,7 +40,7 @@ const Footer: React.FC = () => {
               Email: futureshujaa@gmail.com
             </li>
             <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              Phone: 0726123512
+              Phone: 0706123513
             </li>
           </ul>
         </div>
