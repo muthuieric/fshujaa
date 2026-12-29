@@ -1,4 +1,4 @@
-import { isAdmin, getInstructorId } from "@/lib/roles";
+import { getInstructorId, hasPermission } from "@/lib/roles";
 import { getCourseAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 
@@ -60,7 +60,7 @@ export async function canOpenFile(userId: string | null, pathname: string) {
     const { isInstructor, hasAccess } = await getCourseAccess(userId, section.course);
     if (isInstructor) return true;
     if (section.isPublished && section.course.isPublished && (section.isFree || hasAccess)) return true;
-    return isAdmin();
+    return hasPermission("approvals:manage");
   }
 
   if (folder === "submissions") {

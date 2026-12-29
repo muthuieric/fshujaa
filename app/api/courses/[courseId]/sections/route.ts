@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { getInstructorId } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
+import { errorResponse } from "@/lib/api";
 
 export const POST = async (
   req: NextRequest,
@@ -40,7 +41,6 @@ export const POST = async (
 
     return NextResponse.json(newSection, { status: 200 });
   } catch (err) {
-    console.log("[sections_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("sections_POST", err);
   }
 };

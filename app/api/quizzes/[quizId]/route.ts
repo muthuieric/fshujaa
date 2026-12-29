@@ -2,6 +2,7 @@ import { getInstructorId } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { quizSchema, toQuestionRows } from "@/lib/quiz";
+import { errorResponse } from "@/lib/api";
 
 type Params = { params: Promise<{ quizId: string }> };
 
@@ -25,8 +26,7 @@ export async function PUT(req: NextRequest, props: Params) {
     });
     return NextResponse.json(updated);
   } catch (err) {
-    console.log("[QUIZ_PUT]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("QUIZ_PUT", err);
   }
 }
 
@@ -40,7 +40,6 @@ export async function DELETE(req: NextRequest, props: Params) {
     if (count === 0) return new NextResponse("Quiz Not Found", { status: 404 });
     return new NextResponse("Quiz Deleted", { status: 200 });
   } catch (err) {
-    console.log("[QUIZ_DELETE]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("QUIZ_DELETE", err);
   }
 }

@@ -6,15 +6,17 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
+import { errorMessage } from "@/lib/errorMessage";
 
 interface ReviewActionsProps {
   url: string;
   approveLabel?: string;
   rejectLabel?: string;
   showApprove?: boolean;
+  showReject?: boolean;
 }
 
-const ReviewActions = ({ url, approveLabel = "Approve", rejectLabel = "Decline", showApprove = true }: ReviewActionsProps) => {
+const ReviewActions = ({ url, approveLabel = "Approve", rejectLabel = "Decline", showApprove = true, showReject = true }: ReviewActionsProps) => {
   const router = useRouter();
   const [note, setNote] = useState("");
   const [isRejecting, setIsRejecting] = useState(false);
@@ -30,7 +32,7 @@ const ReviewActions = ({ url, approveLabel = "Approve", rejectLabel = "Decline",
       router.refresh();
     } catch (err) {
       console.log("Failed to save review", err);
-      toast.error(axios.isAxiosError(err) && err.response?.status === 400 ? String(err.response.data) : "Something went wrong!");
+      toast.error(errorMessage(err));
     } finally {
       setIsSaving(false);
     }
@@ -62,7 +64,7 @@ const ReviewActions = ({ url, approveLabel = "Approve", rejectLabel = "Decline",
       {showApprove && (
         <Button size="sm" disabled={isSaving} onClick={() => send("APPROVED")}>{approveLabel}</Button>
       )}
-      <Button size="sm" variant="outline" disabled={isSaving} onClick={() => setIsRejecting(true)}>{rejectLabel}</Button>
+      {showReject && <Button size="sm" variant="outline" disabled={isSaving} onClick={() => setIsRejecting(true)}>{rejectLabel}</Button>}
     </div>
   );
 };

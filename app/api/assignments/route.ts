@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getInstructorId } from "@/lib/roles";
 import { assignmentSchema } from "@/lib/validation";
+import { errorResponse } from "@/lib/api";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,7 +18,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(await db.assignment.create({ data: { ...parsed.data, courseId: course.id } }));
   } catch (err) {
-    console.log("[ASSIGNMENTS_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("ASSIGNMENTS_POST", err);
   }
 }

@@ -37,6 +37,8 @@ jobs:
         run: |
           npx prisma migrate deploy
           npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+      - name: Row-level security keeps students apart
+        run: npm run test:db
 
   local-setup:
     runs-on: ubuntu-latest

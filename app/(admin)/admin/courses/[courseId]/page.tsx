@@ -8,10 +8,10 @@ import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/formatPrice";
 import { asOptions } from "@/lib/quiz";
 import { cleanHtml } from "@/lib/richText";
-import { isAdmin } from "@/lib/roles";
+import { requirePage } from "@/lib/roles";
 
 const ReviewCoursePage = async (props: { params: Promise<{ courseId: string }> }) => {
-  if (!(await isAdmin())) return notFound();
+  await requirePage("approvals:manage");
   const { courseId } = await props.params;
 
   const course = await db.course.findUnique({

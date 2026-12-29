@@ -1,8 +1,8 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { contains, paginate, type Search } from "@/lib/listing";
 
 export const PAGE_SIZE = 24;
-export type CatalogueSearch = { level?: string; price?: string; language?: string; sort?: string; page?: string };
 
 export const cardInclude = (userId: string | null) => ({
   category: { select: { name: true } },
@@ -15,21 +15,20 @@ export const cardInclude = (userId: string | null) => ({
   },
 }) satisfies Prisma.CourseInclude;
 
-const single = (value: unknown) => (typeof value === "string" ? value : "");
-
-export async function getCatalogue(userId: string | null, categoryId: string | null, search: CatalogueSearch) {
-  const level = single(search.level);
-  const price = single(search.price);
-  const sort = single(search.sort);
+export async function getCatalogue(userId: string | null, categoryId: string | null, search: Search) {
+  const { level, query } = search;
+  const price = search.price;
+  const sort = search.sort;
 
   const matches = await db.course.findMany({
     where: {
       isPublished: true,
       ...(categoryId ? { categoryId } : {}),
+      ...(query ? { AND: { OR: [{ title: contains(query) }, { category: { name: contains(query) } }, { subCategory: { name: contains(query) } }] } } : {}),
       ...(level ? { levelId: level } : {}),
       ...(price === "free" ? { OR: [{ price: null }, { price: { lte: 0 } }] } : {}),
       ...(price === "paid" ? { price: { gt: 0 } } : {}),
-      ...(single(search.language) === "sw" ? { sections: { some: { isPublished: true, descriptionSw: { not: null, notIn: ["", "<p><br></p>"] } } } } : {}),
+      ...(search.language === "sw" ? { sections: { some: { isPublished: true, descriptionSw: { not: null, notIn: ["", "<p><br></p>"] } } } } : {}),
     },
     orderBy: { createdAt: "desc" },
     select: { id: true, _count: { select: { enrollments: true } } },
@@ -42,12 +41,11 @@ export async function getCatalogue(userId: string | null, categoryId: string | n
     matches.sort((a, b) => (average.get(b.id) || 0) - (average.get(a.id) || 0));
   }
 
-  const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
-  const page = Math.min(pages, Math.max(1, Math.floor(Number(search.page)) || 1));
-  const ids = matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((course) => course.id);
+  const { page, pages, total, skip, take } = paginate(matches.length, search.page, PAGE_SIZE);
+  const ids = matches.slice(skip, skip + take).map((course) => course.id);
   const courses = await db.course.findMany({ where: { id: { in: ids } }, include: cardInclude(userId) });
   courses.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
-  return { courses, page, pages };
+  return { courses, page, pages, total };
 }
 
 /** Popular courses the student hasn't joined, from the subjects they already study when there are any. */

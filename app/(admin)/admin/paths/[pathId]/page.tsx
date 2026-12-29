@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import PathEditor from "@/components/paths/PathEditor";
 import { db } from "@/lib/db";
-import { isAdmin } from "@/lib/roles";
+import { requirePage } from "@/lib/roles";
 
 const AdminPathPage = async (props: { params: Promise<{ pathId: string }> }) => {
-  if (!(await isAdmin())) return notFound();
+  await requirePage("paths:manage");
   const { pathId } = await props.params;
   const isNew = pathId === "new";
 

@@ -1,9 +1,11 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { isAdmin } from "@/lib/roles";
+import { recordAction } from "@/lib/audit";
+import { hasPermission } from "@/lib/roles";
+import { errorResponse } from "@/lib/api";
 
-/** Removes a post and its replies. For the author, the course instructor or an admin. */
+/** Removes a post and its replies. For the author, the course instructor or a moderator. */
 export async function DELETE(req: NextRequest, props: { params: Promise<{ discussionId: string }> }) {
   try {
     const { discussionId } = await props.params;
@@ -12,17 +14,16 @@ export async function DELETE(req: NextRequest, props: { params: Promise<{ discus
 
     const post = await db.discussion.findUnique({
       where: { id: discussionId },
-      select: { authorId: true, course: { select: { instructorId: true } } },
+      select: { authorId: true, body: true, course: { select: { instructorId: true } } },
     });
     if (!post) return new NextResponse("Not Found", { status: 404 });
-    if (post.authorId !== userId && post.course.instructorId !== userId && !(await isAdmin())) {
-      return new NextResponse("Forbidden", { status: 403 });
-    }
+    const isOwn = post.authorId === userId || post.course.instructorId === userId;
+    if (!isOwn && !(await hasPermission("posts:moderate"))) return new NextResponse("Forbidden", { status: 403 });
 
     await db.discussion.delete({ where: { id: discussionId } });
+    if (!isOwn) await recordAction(userId, "post.removed", post.body);
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.log("[DISCUSSION_DELETE]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("DISCUSSION_DELETE", err);
   }
 }

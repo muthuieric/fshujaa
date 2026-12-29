@@ -1,20 +1,22 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { asUser } from "@/lib/asUser";
+import { z } from "zod";
+import { errorResponse } from "@/lib/api";
+
+/** The notifications to mark as read. Leave it out to mark them all. */
+const schema = z.object({ ids: z.array(z.string()).max(100).optional().catch([]) });
 
 export async function GET() {
   try {
     const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
-    const notifications = await db.notification.findMany({
-      where: { userId },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-    });
+    const notifications = await asUser(userId, (tx) =>
+      tx.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 50 })
+    );
     return NextResponse.json(notifications);
   } catch (err) {
-    console.log("[NOTIFICATIONS_GET]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("NOTIFICATIONS_GET", err);
   }
 }
 
@@ -22,16 +24,12 @@ export async function PATCH(req: NextRequest) {
   try {
     const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
-    const body = await req.json().catch(() => ({}));
-    const id = body?.id as string | undefined;
-    if (id) {
-      await db.notification.updateMany({ where: { id, userId }, data: { readAt: new Date() } });
-    } else {
-      await db.notification.updateMany({ where: { userId, readAt: null }, data: { readAt: new Date() } });
-    }
+    const { ids } = schema.parse(await req.json().catch(() => ({})));
+    await asUser(userId, (tx) =>
+      tx.notification.updateMany({ where: { userId, readAt: null, ...(ids ? { id: { in: ids } } : {}) }, data: { readAt: new Date() } })
+    );
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.log("[NOTIFICATIONS_PATCH]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("NOTIFICATIONS_PATCH", err);
   }
 }

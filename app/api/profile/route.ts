@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { currentUser } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { handle, refuse } from "@/lib/api";
-import { db } from "@/lib/db";
+import { asUser } from "@/lib/asUser";
 import { profileSchema } from "@/lib/validation";
 
 export const PUT = (req: NextRequest) =>
@@ -18,12 +18,14 @@ export const PUT = (req: NextRequest) =>
       portfolioUrl: parsed.data.portfolioUrl || null,
       isPublic: parsed.data.isPublic,
     };
-    const profile = await db.skillsProfile.upsert({
-      where: { userId: user.id },
-      update: values,
-      // Random, so nobody can find profiles by guessing names
-      create: { userId: user.id, slug: randomBytes(8).toString("hex"), ...values },
-      select: { slug: true, isPublic: true },
-    });
+    const profile = await asUser(user.id, (tx) =>
+      tx.skillsProfile.upsert({
+        where: { userId: user.id },
+        update: values,
+        // Random, so nobody can find profiles by guessing names
+        create: { userId: user.id, slug: randomBytes(8).toString("hex"), ...values },
+        select: { slug: true, isPublic: true },
+      })
+    );
     return NextResponse.json(profile);
   });

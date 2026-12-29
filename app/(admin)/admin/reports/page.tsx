@@ -1,17 +1,18 @@
-import { notFound } from "next/navigation";
-
 import PrintButton from "@/components/certificates/PrintButton";
 import { Button } from "@/components/ui/button";
+import { pick } from "@/lib/listing";
 import { getImpactReport, parseRange } from "@/lib/report";
-import { isAdmin } from "@/lib/roles";
+import { requirePage } from "@/lib/roles";
 
 const longDate = (day: string) => new Date(`${day}T12:00:00+03:00`).toLocaleDateString("en-KE", { dateStyle: "long", timeZone: "Africa/Nairobi" });
 
-const ReportPage = async (props: { searchParams: Promise<{ from?: string; to?: string }> }) => {
-  if (!(await isAdmin())) return notFound();
-  const { from, to } = await props.searchParams;
+const ReportPage = async (props: { searchParams: Promise<{ from?: string; to?: string; sort?: string }> }) => {
+  await requirePage("reports:view");
+  const { from, to, sort: sortParam } = await props.searchParams;
   const range = parseRange(from, to);
   const { totals, rows } = await getImpactReport(range);
+  const sort = pick(sortParam, ["title", "enrollments", "completionRate", "certificates"]);
+  if (sort !== "title") rows.sort((a, b) => b[sort] - a[sort]);
 
   const cards: [string, string | number][] = [
     ["New learners", totals.newLearners],
@@ -34,6 +35,15 @@ const ReportPage = async (props: { searchParams: Promise<{ from?: string; to?: s
         <label className="text-sm font-medium space-y-1">
           <span className="block">To</span>
           <input type="date" name="to" defaultValue={range.to} className="border rounded-md px-3 py-2" />
+        </label>
+        <label className="text-sm font-medium space-y-1">
+          <span className="block">Sort by</span>
+          <select name="sort" defaultValue={sort} className="border rounded-md px-3 h-[42px] bg-white">
+            <option value="title">Title</option>
+            <option value="enrollments">Most enrolments</option>
+            <option value="completionRate">Highest completion rate</option>
+            <option value="certificates">Most certificates</option>
+          </select>
         </label>
         <Button type="submit" variant="outline">Show</Button>
         <PrintButton />

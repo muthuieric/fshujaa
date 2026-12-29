@@ -6,6 +6,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { errorMessage } from "@/lib/errorMessage";
 
 const GradeForm = (props: { submissionId: string; points: number; grade: number | null; feedback: string }) => {
   const router = useRouter();
@@ -25,7 +26,7 @@ const GradeForm = (props: { submissionId: string; points: number; grade: number 
       router.refresh();
     } catch (err) {
       console.log("Failed to grade", err);
-      toast.error(axios.isAxiosError(err) && err.response?.status === 400 ? String(err.response.data) : "Something went wrong!");
+      toast.error(errorMessage(err));
     } finally {
       setIsSaving(false);
     }

@@ -5,24 +5,40 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { db } from "@/lib/db";
+import { asUser } from "@/lib/asUser";
+import { paginate, pick, readSearch, type SearchParams } from "@/lib/listing";
+import ListControls, { type ListFilter } from "@/components/custom/ListControls";
+import Pagination from "@/components/custom/Pagination";
 
-const CertificatesPage = async (props: { searchParams: Promise<{ number?: string }> }) => {
-  const searchParams = await props.searchParams;
-  const number = typeof searchParams.number === "string" ? searchParams.number.trim() : "";
+const filters: ListFilter[] = [{ name: "sort", label: "Sort by", options: [["newest", "Newest"], ["oldest", "Oldest"], ["title", "Title"]] }];
+
+const CertificatesPage = async (props: { searchParams: SearchParams }) => {
+  const search = await readSearch(props.searchParams);
+  const number = search.number;
   if (number) return redirect(`/certificates/verify/${encodeURIComponent(number)}`);
 
   const t = await getT();
   const { userId } = await auth();
-  const certificates = userId
-    ? await db.certificate.findMany({ where: { studentId: userId }, orderBy: { issuedAt: "desc" } })
-    : [];
+  const sort = pick(search.sort, ["newest", "oldest", "title"]);
+  const { certificates, ...list } = userId
+    ? await asUser(userId, async (tx) => {
+        const list = paginate(await tx.certificate.count({ where: { studentId: userId } }), search.page, 10);
+        const certificates = await tx.certificate.findMany({
+          where: { studentId: userId },
+          orderBy: [sort === "title" ? { courseTitle: "asc" } : { issuedAt: sort === "oldest" ? "asc" : "desc" }, { id: "asc" }],
+          skip: list.skip,
+          take: list.take,
+        });
+        return { certificates, ...list };
+      })
+    : { certificates: [], ...paginate(0, "1") };
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-8 space-y-10">
       {userId && (
         <section className="space-y-4">
           <h1 className="text-2xl font-bold">{t("My certificates")}</h1>
+          {list.total > 1 && <ListControls search={search} filters={filters} />}
           {certificates.length === 0 && (
             <p className="text-muted-foreground">
               {t("Finish a course to earn its certificate.")}
@@ -41,6 +57,7 @@ const CertificatesPage = async (props: { searchParams: Promise<{ number?: string
               </div>
             </Link>
           ))}
+          <Pagination {...list} search={search} />
         </section>
       )}
 

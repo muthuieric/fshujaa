@@ -4,6 +4,7 @@ import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { z } from "zod";
 import { AI_LIMIT_MESSAGE, aiEnabled, generateAIResponse, takeAiRequest } from "@/lib/ai";
+import { errorResponse } from "@/lib/api";
 
 const schema = z.object({ courseId: z.string().min(1), question: z.string().trim().min(1).max(1000) });
 
@@ -44,7 +45,6 @@ export async function POST(req: NextRequest) {
     const result = await generateAIResponse(messages);
     return NextResponse.json(result);
   } catch (err) {
-    console.log("[AI_TUTOR_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("AI_TUTOR_POST", err);
   }
 }

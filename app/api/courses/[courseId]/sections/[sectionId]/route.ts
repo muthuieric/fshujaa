@@ -3,6 +3,7 @@ import { getInstructorId } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
 import { sectionUpdateSchema } from "@/lib/validation";
 import { deleteVideo } from "@/lib/video";
+import { errorResponse } from "@/lib/api";
 
 export const POST = async (
   req: NextRequest,
@@ -49,8 +50,7 @@ export const POST = async (
 
     return NextResponse.json(section, { status: 200 });
   } catch (err) {
-    console.log("[sectionId_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("sectionId_POST", err);
   }
 };
 
@@ -117,7 +117,6 @@ export const DELETE = async (req: NextRequest,
 
     return new NextResponse("Section Deleted", { status: 200 });
   } catch (err) {
-    console.log("[sectionId_DELETE]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("sectionId_DELETE", err);
   }
 }

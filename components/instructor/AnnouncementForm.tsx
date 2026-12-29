@@ -6,6 +6,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { errorMessage } from "@/lib/errorMessage";
 
 const AnnouncementForm = ({ courseId, studentCount }: { courseId: string; studentCount: number }) => {
   const router = useRouter();
@@ -24,7 +25,7 @@ const AnnouncementForm = ({ courseId, studentCount }: { courseId: string; studen
       router.refresh();
     } catch (err) {
       console.log("Failed to send announcement", err);
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
     } finally {
       setIsSending(false);
     }

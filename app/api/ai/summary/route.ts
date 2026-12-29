@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { AI_LIMIT_MESSAGE, aiEnabled, summarizeText, takeAiRequest } from "@/lib/ai";
+import { errorResponse } from "@/lib/api";
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,7 +26,6 @@ export async function POST(req: NextRequest) {
     await db.section.update({ where: { id: sectionId }, data: { summary } });
     return NextResponse.json({ summary });
   } catch (err) {
-    console.log("[AI_SUMMARY_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("AI_SUMMARY_POST", err);
   }
 }

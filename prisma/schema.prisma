@@ -130,6 +130,7 @@ model Course {
   @@index([subCategoryId])
   @@index([levelId])
   @@index([instructorId])
+  @@index([isPublished, createdAt])
 }
 
 model Category {
@@ -461,7 +462,7 @@ model Notification {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
-  @@index([userId])
+  @@index([userId, createdAt])
   @@index([readAt])
 }
 
@@ -645,4 +646,33 @@ model SkillsProfile {
   isPublic     Boolean @default(false)
 
   updatedAt DateTime @default(now()) @updatedAt
+}
+
+enum StaffRole {
+  ADMIN
+  REVIEWER
+  MODERATOR
+}
+
+/// People who help run the site. Owners come from ADMIN_EMAILS instead, so nobody can lock them out.
+model StaffMember {
+  userId  String    @id
+  role    StaffRole
+  addedBy String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+/// What staff did and when. Never edited by the app.
+model AuditLog {
+  id      String @id @default(uuid())
+  actorId String
+  action  String
+  detail  String @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action, createdAt])
 }

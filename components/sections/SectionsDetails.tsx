@@ -15,6 +15,7 @@ import PrivateNote from "@/components/learning/PrivateNote";
 import LessonNotes from "@/components/sections/LessonNotes";
 import LessonVideo from "@/components/sections/LessonVideo";
 import { useT } from "@/lib/i18n/client";
+import { errorMessage } from "@/lib/errorMessage";
 
 interface SectionsDetailsProps {
   course: { id: string; title: string; sections: { id: string; title: string }[] };
@@ -39,8 +40,7 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
       const res = await axios.post("/api/ai/summary", { sectionId: section.id });
       setSummary(res.data?.summary || summary);
     } catch (err) {
-      const isLimit = axios.isAxiosError(err) && err.response?.status === 429;
-      toast.error(t(isLimit ? "You've reached today's AI limit. Try again tomorrow." : "Something went wrong!"));
+      toast.error(t(errorMessage(err)));
     } finally {
       setLoading(false);
     }

@@ -3,6 +3,7 @@ import { get } from "@vercel/blob";
 import { NextRequest, NextResponse } from "next/server";
 import { canOpenFile } from "@/lib/files";
 import { readLocalFile, usesLocalFiles } from "@/lib/localFiles";
+import { errorResponse } from "@/lib/api";
 
 async function openFile(pathname: string) {
   if (usesLocalFiles()) {
@@ -36,7 +37,6 @@ export async function GET(req: NextRequest, props: { params: Promise<{ path: str
       },
     });
   } catch (err) {
-    console.log("[files_GET]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("files_GET", err);
   }
 }

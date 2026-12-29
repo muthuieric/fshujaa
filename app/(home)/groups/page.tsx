@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { RemoveMember } from "@/components/groups/GroupActions";
 import JoinGroup from "@/components/groups/JoinGroup";
-import { db } from "@/lib/db";
+import { asUser } from "@/lib/asUser";
 import { getT } from "@/lib/i18n/server";
 import { getUserNames } from "@/lib/users";
 
@@ -11,11 +11,11 @@ const MyGroupsPage = async () => {
   const { userId } = await auth();
   if (!userId) return redirect("/sign-in");
   const t = await getT();
-  const memberships = await db.groupMember.findMany({
+  const memberships = await asUser(userId, (tx) => tx.groupMember.findMany({
     where: { studentId: userId },
     orderBy: { joinedAt: "desc" },
     select: { group: { select: { id: true, name: true, leaderId: true, courses: { where: { course: { isPublished: true } }, select: { course: { select: { id: true, title: true } } } } } } },
-  });
+  }));
   const names = await getUserNames(memberships.map(({ group }) => group.leaderId));
 
   return (

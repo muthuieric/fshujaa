@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { getCourseWithAccess } from "@/lib/access";
 import { handle, refuse } from "@/lib/api";
+import { asUser } from "@/lib/asUser";
 import { db } from "@/lib/db";
 import { noteSchema } from "@/lib/validation";
 
@@ -17,10 +18,9 @@ export const PUT = (req: NextRequest) =>
     if (!section || !(await getCourseWithAccess(userId, section.courseId))?.hasAccess) return refuse("Not Found", 404);
 
     const key = { studentId: userId, sectionId };
-    if (body) {
-      await db.lessonNote.upsert({ where: { studentId_sectionId: key }, update: { body }, create: { ...key, body } });
-    } else {
-      await db.lessonNote.deleteMany({ where: key });
-    }
+    await asUser(userId, async (tx) => {
+      if (body) await tx.lessonNote.upsert({ where: { studentId_sectionId: key }, update: { body }, create: { ...key, body } });
+      else await tx.lessonNote.deleteMany({ where: key });
+    });
     return NextResponse.json({ ok: true });
   });

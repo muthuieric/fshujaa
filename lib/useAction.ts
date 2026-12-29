@@ -1,8 +1,8 @@
 "use client";
 
-import axios from "axios";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { errorMessage } from "@/lib/errorMessage";
 import { useT } from "@/lib/i18n/client";
 
 /** Runs a request, blocks double clicks, and shows what went wrong. Returns true if it worked. */
@@ -17,9 +17,7 @@ export function useAction() {
       return true;
     } catch (err) {
       console.log("Request failed", err);
-      const response = axios.isAxiosError(err) ? err.response : undefined;
-      const canShow = response && [400, 404].includes(response.status) && typeof response.data === "string" && response.data.length < 200;
-      toast.error(t(canShow ? response.data : "Something went wrong!"));
+      toast.error(t(errorMessage(err)));
       return false;
     } finally {
       setIsBusy(false);

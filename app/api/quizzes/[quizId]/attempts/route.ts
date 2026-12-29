@@ -4,6 +4,7 @@ import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { ensureEnrollment, issueCertificateIfEligible } from "@/lib/learning";
 import { answersSchema, DEFAULT_PASS_SCORE, gradeQuiz } from "@/lib/quiz";
+import { errorResponse } from "@/lib/api";
 
 export async function POST(req: NextRequest, props: { params: Promise<{ quizId: string }> }) {
   const params = await props.params;
@@ -51,7 +52,6 @@ export async function POST(req: NextRequest, props: { params: Promise<{ quizId: 
       certificateNo: certificate?.certificateNo ?? null,
     });
   } catch (err) {
-    console.log("[QUIZ_ATTEMPTS_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("QUIZ_ATTEMPTS_POST", err);
   }
 }

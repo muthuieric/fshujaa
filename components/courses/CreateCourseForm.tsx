@@ -20,6 +20,7 @@ import { ComboBox } from "@/components/custom/ComboBox";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Loader2 } from "lucide-react";
+import { errorMessage } from "@/lib/errorMessage";
 
 const formSchema = z.object({
   title: z.string().min(2, {
@@ -64,7 +65,7 @@ const CreateCourseForm = ({ categories }: CreateCourseFormProps) => {
       toast.success("New Course Created");
     } catch (err) {
       console.log("Failed to create new course", err);
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
     }
   };
 

@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { getInstructorId } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
+import { errorResponse } from "@/lib/api";
 
 export const PUT = async (
   req: NextRequest,
@@ -40,7 +41,6 @@ export const PUT = async (
 
     return new NextResponse("Reorder sections successfully", { status: 200 });
   } catch (err) {
-    console.log("[reorder_PUT]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("reorder_PUT", err);
   }
 };

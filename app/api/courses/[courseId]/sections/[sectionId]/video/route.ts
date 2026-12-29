@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getInstructorId } from "@/lib/roles";
 import { deleteVideo, mux } from "@/lib/video";
+import { errorResponse } from "@/lib/api";
 
 type Props = { params: Promise<{ courseId: string; sectionId: string }> };
 
@@ -24,8 +25,7 @@ export async function POST(req: NextRequest, props: Props) {
     });
     return NextResponse.json({ uploadId: upload.id, url: upload.url });
   } catch (err) {
-    console.log("[video_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("video_POST", err);
   }
 }
 
@@ -50,8 +50,7 @@ export async function PUT(req: NextRequest, props: Props) {
     });
     return NextResponse.json({ ready: true });
   } catch (err) {
-    console.log("[video_PUT]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("video_PUT", err);
   }
 }
 
@@ -62,7 +61,6 @@ export async function DELETE(req: NextRequest, props: Props) {
     await deleteVideo(section.id);
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.log("[video_DELETE]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("video_DELETE", err);
   }
 }

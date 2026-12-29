@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import FileUpload from "@/components/custom/FileUpload";
+import { errorMessage } from "@/lib/errorMessage";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -61,7 +62,7 @@ const ResourceForm = ({ section, courseId }: ResourceFormProps) => {
       form.reset();
       router.refresh();
     } catch (err) {
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
       console.log("Failed to upload resource", err);
     }
   };
@@ -74,7 +75,7 @@ const ResourceForm = ({ section, courseId }: ResourceFormProps) => {
       toast.success("Resource deleted!");
       router.refresh();
     } catch (err) {
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
       console.log("Failed to delete resource", err);
     }
   };

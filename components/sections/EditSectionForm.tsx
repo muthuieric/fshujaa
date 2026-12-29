@@ -28,6 +28,7 @@ import { Switch } from "@/components/ui/switch";
 import ResourceForm from "@/components/sections/ResourceForm";
 import Delete from "@/components/custom/Delete";
 import PublishButton from "@/components/custom/PublishButton";
+import { errorMessage } from "@/lib/errorMessage";
 
 const formSchema = z.object({
   title: z.string().min(2, {
@@ -81,7 +82,7 @@ const EditSectionForm = ({
       router.refresh();
     } catch (err) {
       console.log("Failed to update the section", err);
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
     }
   };
 

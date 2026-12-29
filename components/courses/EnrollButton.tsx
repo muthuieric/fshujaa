@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/formatPrice";
+import { errorMessage } from "@/lib/errorMessage";
 
 const EnrollButton = ({ courseId, price }: { courseId: string; price: number | null }) => {
   const t = useT();
@@ -30,7 +31,7 @@ const EnrollButton = ({ courseId, price }: { courseId: string; price: number | n
       }
     } catch (err) {
       console.log("Failed to enroll", err);
-      toast.error(t("Something went wrong!"));
+      toast.error(t(errorMessage(err)));
       setIsLoading(false);
     }
   };

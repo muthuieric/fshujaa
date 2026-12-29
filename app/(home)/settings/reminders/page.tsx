@@ -1,14 +1,14 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import ReminderForm from "@/components/settings/ReminderForm";
-import { db } from "@/lib/db";
+import { asUser } from "@/lib/asUser";
 import { getT } from "@/lib/i18n/server";
 
 const ReminderSettingsPage = async () => {
   const { userId } = await auth();
   if (!userId) return redirect("/sign-in");
   const t = await getT();
-  const settings = await db.reminderSettings.findUnique({ where: { userId } });
+  const settings = await asUser(userId, (tx) => tx.reminderSettings.findUnique({ where: { userId } }));
 
   return (
     <div className="max-w-xl mx-auto px-6 py-8 space-y-6">

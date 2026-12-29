@@ -1,5 +1,6 @@
 import { Award, Flame, Star } from "lucide-react";
 import { getAchievements } from "@/lib/achievements";
+import { asUser } from "@/lib/asUser";
 import { getT } from "@/lib/i18n/server";
 
 export const BadgeList = async ({ badges }: { badges: { name: string; isEarned: boolean }[] }) => {
@@ -18,7 +19,7 @@ export const BadgeList = async ({ badges }: { badges: { name: string; isEarned: 
 };
 
 const Achievements = async ({ studentId }: { studentId: string }) => {
-  const [t, { streak, points, badges }] = await Promise.all([getT(), getAchievements(studentId)]);
+  const [t, { streak, points, badges }] = await Promise.all([getT(), asUser(studentId, (tx) => getAchievements(studentId, tx))]);
   return (
     <section className="mt-7 border rounded-lg p-5 space-y-4">
       <div className="flex flex-wrap gap-x-8 gap-y-2">

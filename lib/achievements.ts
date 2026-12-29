@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -34,11 +35,11 @@ export const getPoints = (totals: Totals) => totals.lessons * 10 + totals.quizze
 export const getBadges = (totals: Totals) => badges.map(({ name, isEarned }) => ({ name, isEarned: isEarned(totals) }));
 
 /** Worked out from what the student has done, so points can't drift or be edited. */
-export async function getAchievements(studentId: string) {
+export async function getAchievements(studentId: string, client: Prisma.TransactionClient = db) {
   const [lessons, attempts, certificates] = await Promise.all([
-    db.progress.findMany({ where: { studentId, isCompleted: true }, select: { completedAt: true } }),
-    db.attempt.findMany({ where: { studentId, submittedAt: { not: null } }, select: { quizId: true, passed: true, score: true, submittedAt: true } }),
-    db.certificate.count({ where: { studentId } }),
+    client.progress.findMany({ where: { studentId, isCompleted: true }, select: { completedAt: true } }),
+    client.attempt.findMany({ where: { studentId, submittedAt: { not: null } }, select: { quizId: true, passed: true, score: true, submittedAt: true } }),
+    client.certificate.count({ where: { studentId } }),
   ]);
   const dates = [...lessons.map((item) => item.completedAt), ...attempts.map((item) => item.submittedAt)].filter((date) => date !== null);
   const streaks = getStreaks(dates);

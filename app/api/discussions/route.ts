@@ -2,9 +2,12 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
+import { contains, paginate, pick } from "@/lib/listing";
+import type { Prisma } from "@prisma/client";
 import { getUserNames } from "@/lib/users";
 import { z } from "zod";
 import { createNotification } from "@/lib/notifications";
+import { errorResponse } from "@/lib/api";
 
 const postSchema = z.object({
   courseId: z.string().min(1),
@@ -24,11 +27,22 @@ export async function GET(req: NextRequest) {
     if (!courseId) return new NextResponse("Missing courseId", { status: 400 });
     const access = await getCourseWithAccess(userId, courseId);
     if (!access?.hasAccess) return new NextResponse("Forbidden", { status: 403 });
+    const sort = pick(searchParams.get("sort"), ["newest", "oldest", "unanswered"]);
+    const query = (searchParams.get("q") || "").trim().slice(0, 100);
+    const where: Prisma.DiscussionWhereInput = {
+      courseId,
+      sectionId: sectionId || undefined,
+      parentId: null,
+      ...(sort === "unanswered" ? { replies: { none: {} } } : {}),
+      ...(query ? { OR: [{ title: contains(query) }, { body: contains(query) }, { replies: { some: { body: contains(query) } } }] } : {}),
+    };
+    const { page, pages, skip, take } = paginate(await db.discussion.count({ where }), searchParams.get("page"), 10);
     const posts = await db.discussion.findMany({
-      where: { courseId, sectionId: sectionId || undefined, parentId: null },
-      include: { replies: { orderBy: { createdAt: "asc" } } },
-      orderBy: [{ isPinned: "desc" }, { createdAt: "desc" }],
-      take: 50,
+      where,
+      include: { replies: { orderBy: { createdAt: "asc" }, take: 100 } },
+      orderBy: [{ isPinned: "desc" }, { createdAt: sort === "oldest" ? "asc" : "desc" }, { id: "asc" }],
+      skip,
+      take,
     });
 
     const names = await getUserNames(posts.flatMap((post) => [post.authorId, ...post.replies.map((reply) => reply.authorId)]));
@@ -42,10 +56,9 @@ export async function GET(req: NextRequest) {
       isMine: post.authorId === userId,
       canRemove: post.authorId === userId || access.isInstructor,
     });
-    return NextResponse.json(posts.map((post) => ({ ...present(post), replies: post.replies.map(present) })));
+    return NextResponse.json({ posts: posts.map((post) => ({ ...present(post), replies: post.replies.map(present) })), page, pages });
   } catch (err) {
-    console.log("[DISCUSSIONS_GET]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("DISCUSSIONS_GET", err);
   }
 }
 
@@ -85,7 +98,6 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json({ id: post.id });
   } catch (err) {
-    console.log("[DISCUSSIONS_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("DISCUSSIONS_POST", err);
   }
 }

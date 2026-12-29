@@ -9,6 +9,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
+import { errorMessage } from "@/lib/errorMessage";
 
 interface QuizPlayerProps {
   quizId: string;
@@ -46,7 +47,7 @@ const QuizPlayer = ({ quizId, questions }: QuizPlayerProps) => {
       router.refresh();
     } catch (err) {
       console.log("Failed to submit quiz", err);
-      toast.error(t("Something went wrong!"));
+      toast.error(t(errorMessage(err)));
     } finally {
       setIsLoading(false);
     }

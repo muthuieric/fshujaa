@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { errorMessage } from "@/lib/errorMessage";
 
 interface PublishButtonProps {
   disabled: boolean;
@@ -44,7 +45,7 @@ const PublishButton = ({
       toast.success(isWaiting ? "Sent for review" : `${page} ${isPublished ? "unpublished" : "published"}`);
       router.refresh();
     } catch (err) {
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
       console.log(
         `Failed to ${isPublished ? "unpublish" : "publish"} ${page}`,
         err

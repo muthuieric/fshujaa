@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import FileUpload from "@/components/custom/FileUpload";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
+import { errorMessage } from "@/lib/errorMessage";
 
 const SubmissionForm = (props: { assignmentId: string; userId: string; content: string; fileUrl: string; isResubmit: boolean }) => {
   const t = useT();
@@ -24,7 +25,7 @@ const SubmissionForm = (props: { assignmentId: string; userId: string; content: 
       router.refresh();
     } catch (err) {
       console.log("Failed to submit work", err);
-      toast.error(t("Something went wrong!"));
+      toast.error(t(errorMessage(err)));
     } finally {
       setIsSending(false);
     }

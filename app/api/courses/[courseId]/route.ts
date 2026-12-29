@@ -3,6 +3,7 @@ import { getInstructorId } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
 import { courseUpdateSchema } from "@/lib/validation";
 import { deleteVideo } from "@/lib/video";
+import { errorResponse } from "@/lib/api";
 
 export const PATCH = async (
   req: NextRequest,

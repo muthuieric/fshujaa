@@ -2,22 +2,40 @@ import { redirect } from "next/navigation";
 import { GroupActions, RemoveMember } from "@/components/groups/GroupActions";
 import { db } from "@/lib/db";
 import { getInstructorId } from "@/lib/roles";
-import { getUserNames } from "@/lib/users";
+import { paginate, pick, readSearch, type SearchParams } from "@/lib/listing";
+import type { Prisma } from "@prisma/client";
+import ListControls, { type ListFilter } from "@/components/custom/ListControls";
+import Pagination from "@/components/custom/Pagination";
+import { getUserNames, searchUsers } from "@/lib/users";
 
-const GroupPage = async (props: { params: Promise<{ groupId: string }> }) => {
-  const [{ groupId }, leaderId] = await Promise.all([props.params, getInstructorId()]);
+const filters: ListFilter[] = [{ name: "sort", label: "Sort by", options: [["oldest", "Joined first"], ["newest", "Joined last"]] }];
+
+const GroupPage = async (props: { params: Promise<{ groupId: string }>; searchParams: SearchParams }) => {
+  const [{ groupId }, leaderId, search] = await Promise.all([props.params, getInstructorId(), readSearch(props.searchParams)]);
   if (!leaderId) return redirect("/teach");
   const group = await db.group.findUnique({
     where: { id: groupId, leaderId },
     include: {
-      members: { orderBy: { joinedAt: "asc" } },
       courses: { select: { course: { select: { id: true, title: true, sections: { where: { isPublished: true }, select: { id: true } } } } } },
     },
   });
   if (!group) return redirect("/instructor/groups");
 
   const courses = group.courses.map((item) => item.course);
-  const studentIds = group.members.map((member) => member.studentId);
+  const where: Prisma.GroupMemberWhereInput = { groupId };
+  if (search.q) {
+    // Names are kept by Clerk, so look those up first
+    const everyone = await db.groupMember.findMany({ where: { groupId }, select: { studentId: true } });
+    where.studentId = { in: await searchUsers(everyone.map((item) => item.studentId), search.q) };
+  }
+  const list = paginate(await db.groupMember.count({ where }), search.page, 50);
+  const members = await db.groupMember.findMany({
+    where,
+    orderBy: [{ joinedAt: pick(search.sort, ["oldest", "newest"]) === "newest" ? "desc" : "asc" }, { studentId: "asc" }],
+    skip: list.skip,
+    take: list.take,
+  });
+  const studentIds = members.map((member) => member.studentId);
   const [names, progress, certificates] = await Promise.all([
     getUserNames(studentIds),
     db.progress.findMany({
@@ -44,8 +62,9 @@ const GroupPage = async (props: { params: Promise<{ groupId: string }> }) => {
         </div>
         <GroupActions groupId={group.id} />
       </div>
-      {group.members.length === 0 ? (
-        <p className="text-muted-foreground">Nobody has joined yet.</p>
+      <ListControls search={search} filters={filters} searchLabel="Search names" />
+      {members.length === 0 ? (
+        <p className="text-muted-foreground">No members here.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -57,7 +76,7 @@ const GroupPage = async (props: { params: Promise<{ groupId: string }> }) => {
               </tr>
             </thead>
             <tbody>
-              {group.members.map(({ studentId }) => (
+              {members.map(({ studentId }) => (
                 <tr key={studentId} className="border-b">
                   <td className="py-2 pr-4 font-medium">{names.get(studentId) || "Unknown"}</td>
                   {courses.map((course) => (
@@ -72,6 +91,7 @@ const GroupPage = async (props: { params: Promise<{ groupId: string }> }) => {
           </table>
         </div>
       )}
+      <Pagination {...list} search={search} />
     </div>
   );
 };

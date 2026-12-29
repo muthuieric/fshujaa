@@ -1,13 +1,13 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import ProfileForm from "@/components/profile/ProfileForm";
-import { db } from "@/lib/db";
+import { asUser } from "@/lib/asUser";
 import { getT } from "@/lib/i18n/server";
 
 const ProfileSettingsPage = async () => {
   const { userId } = await auth();
   if (!userId) return redirect("/sign-in");
-  const [t, profile] = await Promise.all([getT(), db.skillsProfile.findUnique({ where: { userId } })]);
+  const [t, profile] = await Promise.all([getT(), asUser(userId, (tx) => tx.skillsProfile.findUnique({ where: { userId } }))]);
 
   return (
     <div className="max-w-xl mx-auto px-6 py-8 space-y-6">

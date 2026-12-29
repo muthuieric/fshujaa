@@ -2,6 +2,7 @@ import { currentUser } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { errorResponse } from "@/lib/api";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Add your full name").max(120),
@@ -24,7 +25,6 @@ export async function POST(req: NextRequest) {
     await db.instructor.upsert({ where: { userId: user.id }, update: data, create: { userId: user.id, ...data } });
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.log("[INSTRUCTOR_APPLICATION_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("INSTRUCTOR_APPLICATION_POST", err);
   }
 }

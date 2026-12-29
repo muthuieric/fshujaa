@@ -1,7 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 
-import { canTeach, isAdmin } from "@/lib/roles";
+import { canTeach, getRole } from "@/lib/roles";
 import Topbar from "@/components/layout/Topbar";
 import Sidebar from "@/components/layout/Sidebar";
 
@@ -20,7 +20,7 @@ const InstructorLayout = async ({ children }: { children: React.ReactNode }) => 
     <div className="h-full flex flex-col">
       <Topbar />
       <div className="flex-1 flex">
-        <Sidebar isAdmin={await isAdmin()} />
+        <Sidebar isStaff={!!(await getRole())} />
         <div className="flex-1 min-w-0">{children}</div>
       </div>
     </div>

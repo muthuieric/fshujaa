@@ -1,50 +1,61 @@
 import { del, list } from "@vercel/blob";
+import { asUser } from "@/lib/asUser";
 import { db } from "@/lib/db";
 import { deleteLocalFolder, usesLocalFiles } from "@/lib/localFiles";
 
-/** Everything stored about one person, for them to download. */
+/** Everything stored about one person, for them to download. The database only hands over their own rows. */
 export async function exportAccount(userId: string) {
-  const course = { select: { title: true } };
-  const [enrollments, progress, quizAttempts, submissions, certificates, reviews, discussions, payments, notifications, reminders, instructor, notes, savedCourses, groups, skillsProfile] =
-    await Promise.all([
-      db.enrollment.findMany({ where: { studentId: userId }, select: { enrolledAt: true, completedAt: true, course } }),
-      db.progress.findMany({ where: { studentId: userId }, select: { isCompleted: true, completedAt: true, section: { select: { title: true, course } } } }),
-      db.attempt.findMany({ where: { studentId: userId }, select: { score: true, passed: true, submittedAt: true, answers: true, quiz: { select: { title: true } } } }),
-      db.submission.findMany({
-        where: { studentId: userId },
-        select: { content: true, fileUrl: true, status: true, grade: true, feedback: true, submittedAt: true, assignment: { select: { title: true } } },
-      }),
-      db.certificate.findMany({ where: { studentId: userId }, select: { certificateNo: true, studentName: true, courseTitle: true, issuedAt: true } }),
-      db.review.findMany({ where: { studentId: userId }, select: { rating: true, comment: true, createdAt: true, course } }),
-      db.discussion.findMany({ where: { authorId: userId }, select: { title: true, body: true, createdAt: true, course } }),
-      db.payment.findMany({ where: { studentId: userId }, select: { reference: true, amount: true, currency: true, status: true, paidAt: true, courseTitle: true } }),
-      db.notification.findMany({ where: { userId }, select: { title: true, body: true, createdAt: true } }),
-      db.reminderSettings.findUnique({ where: { userId }, select: { email: true, sms: true, phone: true, language: true, lastSentAt: true } }),
-      db.instructor.findUnique({ where: { userId }, select: { name: true, email: true, bio: true, status: true } }),
-      db.lessonNote.findMany({ where: { studentId: userId }, select: { body: true, updatedAt: true, section: { select: { title: true, course } } } }),
-      db.savedCourse.findMany({ where: { studentId: userId }, select: { createdAt: true, course } }),
-      db.groupMember.findMany({ where: { studentId: userId }, select: { joinedAt: true, group: { select: { name: true } } } }),
-      db.skillsProfile.findUnique({ where: { userId }, select: { slug: true, name: true, headline: true, portfolioUrl: true, isPublic: true } }),
-    ]);
+  const own = { where: { studentId: userId } };
+  const data = await asUser(userId, async (tx) => ({
+    enrollments: await tx.enrollment.findMany({ ...own, select: { courseId: true, enrolledAt: true, completedAt: true } }),
+    progress: await tx.progress.findMany({ ...own, select: { sectionId: true, isCompleted: true, completedAt: true } }),
+    quizAttempts: await tx.attempt.findMany({ ...own, select: { quizId: true, score: true, passed: true, submittedAt: true, answers: true } }),
+    submissions: await tx.submission.findMany({
+      ...own,
+      select: { assignmentId: true, content: true, fileUrl: true, status: true, grade: true, feedback: true, submittedAt: true },
+    }),
+    certificates: await tx.certificate.findMany({ ...own, select: { certificateNo: true, studentName: true, courseTitle: true, issuedAt: true } }),
+    reviews: await tx.review.findMany({ ...own, select: { courseId: true, rating: true, comment: true, createdAt: true } }),
+    discussions: await tx.discussion.findMany({ where: { authorId: userId }, select: { courseId: true, title: true, body: true, createdAt: true } }),
+    // Amounts are in cents: 10000 is KES 100
+    payments: await tx.payment.findMany({ ...own, select: { reference: true, amount: true, currency: true, status: true, paidAt: true, courseTitle: true } }),
+    notifications: await tx.notification.findMany({ where: { userId }, select: { title: true, body: true, createdAt: true } }),
+    reminders: await tx.reminderSettings.findUnique({ where: { userId }, select: { email: true, sms: true, phone: true, language: true, lastSentAt: true } }),
+    instructorApplication: await tx.instructor.findUnique({ where: { userId }, select: { name: true, email: true, bio: true, status: true } }),
+    notes: await tx.lessonNote.findMany({ ...own, select: { sectionId: true, body: true, updatedAt: true } }),
+    savedCourses: await tx.savedCourse.findMany({ ...own, select: { courseId: true, createdAt: true } }),
+    groups: await tx.groupMember.findMany({ ...own, select: { joinedAt: true, group: { select: { name: true } } } }),
+    skillsProfile: await tx.skillsProfile.findUnique({ where: { userId }, select: { slug: true, name: true, headline: true, portfolioUrl: true, isPublic: true } }),
+  }));
+
+  // Titles, so the file makes sense to its reader. These aren't personal, and may be of courses since unpublished
+  const title = { id: true, title: true };
+  const ids = (rows: string[]) => ({ id: { in: Array.from(new Set(rows)) } });
+  const [courses, sections, quizzes, assignments] = await Promise.all([
+    db.course.findMany({
+      where: ids([...data.enrollments, ...data.reviews, ...data.discussions, ...data.savedCourses].map((row) => row.courseId)),
+      select: title,
+    }),
+    db.section.findMany({ where: ids([...data.progress, ...data.notes].map((row) => row.sectionId)), select: title }),
+    db.quiz.findMany({ where: ids(data.quizAttempts.map((row) => row.quizId)), select: title }),
+    db.assignment.findMany({ where: ids(data.submissions.map((row) => row.assignmentId)), select: title }),
+  ]);
+
+  const name = (rows: { id: string; title: string }[], id: string) => rows.find((row) => row.id === id)?.title ?? null;
+  const course = <T extends { courseId: string }>({ courseId, ...row }: T) => ({ course: name(courses, courseId), ...row });
+  const lesson = <T extends { sectionId: string }>({ sectionId, ...row }: T) => ({ lesson: name(sections, sectionId), ...row });
 
   return {
     exportedAt: new Date(),
-    enrollments,
-    progress,
-    quizAttempts,
-    submissions,
-    certificates,
-    reviews,
-    discussions,
-    // Amounts are in cents: 10000 is KES 100
-    payments,
-    notifications,
-    reminders,
-    instructorApplication: instructor,
-    notes,
-    savedCourses,
-    groups,
-    skillsProfile,
+    ...data,
+    enrollments: data.enrollments.map(course),
+    reviews: data.reviews.map(course),
+    discussions: data.discussions.map(course),
+    savedCourses: data.savedCourses.map(course),
+    progress: data.progress.map(lesson),
+    notes: data.notes.map(lesson),
+    quizAttempts: data.quizAttempts.map(({ quizId, ...row }) => ({ quiz: name(quizzes, quizId), ...row })),
+    submissions: data.submissions.map(({ assignmentId, ...row }) => ({ assignment: name(assignments, assignmentId), ...row })),
   };
 }
 
@@ -87,5 +98,6 @@ export async function eraseAccount(userId: string) {
     db.groupMember.deleteMany({ where: { studentId: userId } }),
     db.group.deleteMany({ where: { leaderId: userId } }),
     db.skillsProfile.deleteMany({ where: { userId } }),
+    db.staffMember.deleteMany({ where: { userId } }),
   ]);
 }

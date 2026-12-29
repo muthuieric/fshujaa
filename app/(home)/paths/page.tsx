@@ -1,14 +1,22 @@
 import Link from "next/link";
+import ListControls, { type ListFilter } from "@/components/custom/ListControls";
+import Pagination from "@/components/custom/Pagination";
+import { contains, paginate, pick, readSearch, type SearchParams } from "@/lib/listing";
 import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 
-export const dynamic = "force-dynamic";
+const filters: ListFilter[] = [{ name: "sort", label: "Sort by", options: [["oldest", "Suggested"], ["newest", "Newest"], ["title", "Title"]] }];
 
-const PathsPage = async () => {
-  const t = await getT();
+const PathsPage = async (props: { searchParams: SearchParams }) => {
+  const [t, search] = await Promise.all([getT(), readSearch(props.searchParams)]);
+  const sort = pick(search.sort, ["oldest", "newest", "title"]);
+  const where = { isPublished: true, courses: { some: { course: { isPublished: true } } }, ...(search.q ? { title: contains(search.q) } : {}) };
+  const list = paginate(await db.learningPath.count({ where }), search.page, 12);
   const paths = await db.learningPath.findMany({
-    where: { isPublished: true, courses: { some: { course: { isPublished: true } } } },
-    orderBy: { createdAt: "asc" },
+    where,
+    orderBy: [sort === "title" ? { title: "asc" } : { createdAt: sort === "newest" ? "desc" : "asc" }, { id: "asc" }],
+    skip: list.skip,
+    take: list.take,
     include: { _count: { select: { courses: { where: { course: { isPublished: true } } } } } },
   });
 
@@ -18,6 +26,7 @@ const PathsPage = async () => {
         <h1 className="text-2xl font-bold">{t("Learning paths")}</h1>
         <p className="mt-1 text-muted-foreground">{t("Courses in the right order, from the first lesson to a new skill.")}</p>
       </div>
+      <ListControls search={search} filters={filters} searchLabel="Search paths" />
       {paths.length === 0 && <p>{t("No learning paths yet.")}</p>}
       <div className="grid gap-5 sm:grid-cols-2">
         {paths.map((path) => (
@@ -28,6 +37,7 @@ const PathsPage = async () => {
           </Link>
         ))}
       </div>
+      <Pagination {...list} search={search} />
     </div>
   );
 };

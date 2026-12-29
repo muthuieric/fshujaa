@@ -48,14 +48,32 @@ Add these in Vercel under Settings → Environment Variables, then redeploy.
 | `OPENAI_API_KEY` | AI tutor and lesson summaries | Optional |
 | `AI_DAILY_LIMIT` | AI requests each person can make per day (20 if unset) | Optional |
 
+## Roles
+
+| Role | Can do |
+|---|---|
+| Owner | Everything, including managing the team. Set with `ADMIN_EMAILS` |
+| Admin | Everything except managing the team |
+| Reviewer | Approve instructors and courses |
+| Moderator | Deal with reported posts |
+| Instructor | Manage their own courses, students and groups |
+
+Owners add staff at `/admin/team`. Permissions are defined in `lib/permissions.ts`, and what staff do is recorded at `/admin/log`.
+
+## How students' data is protected
+
+Requests that work with a student's own data run through `asUser()` (`lib/asUser.ts`). It switches to a restricted PostgreSQL role, and row-level security then hides everyone else's rows. That role can't read lesson content or quiz answers, or write grades, progress, payments or certificates.
+
+Plain `db` skips those rules. Use it only for work that crosses people, such as teaching, staff pages and payments, and check permissions first. A new table needs its own `ENABLE ROW LEVEL SECURITY` and policies in its migration, and `npm run test:db` fails without the first.
+
 ## Before real students join
 
 - Have someone qualified check the drafts in `app/(home)/privacy/page.tsx` and `app/(home)/terms/page.tsx` against Kenyan law, and agree a refund policy.
-- Reported posts wait for you on `/admin`.
+- Reported posts wait for you on `/admin/posts`.
 
 ## Checks
 
-`npm run lint`, `npx tsc --noEmit` and `npm test`. GitHub runs these on every pull request, and applies the migrations to an empty database.
+`npm run lint`, `npx tsc --noEmit` and `npm test`. `npm run test:db` checks row-level security on a migrated test database. GitHub runs all of these on every pull request, and applies the migrations to an empty database.
 
 ## Where things are
 

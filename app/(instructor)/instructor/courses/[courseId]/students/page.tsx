@@ -2,16 +2,23 @@ import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import CourseTabs from "@/components/instructor/CourseTabs";
 import { db } from "@/lib/db";
-import { getUserNames } from "@/lib/users";
+import { paginate, pick, readSearch, type SearchParams } from "@/lib/listing";
+import type { Prisma } from "@prisma/client";
+import ListControls, { type ListFilter } from "@/components/custom/ListControls";
+import Pagination from "@/components/custom/Pagination";
+import { getUserNames, searchUsers } from "@/lib/users";
 
 const PAGE_SIZE = 50;
+const filters: ListFilter[] = [
+  { name: "status", label: "Show", options: [["all", "All"], ["active", "Still learning"], ["finished", "Finished"]] },
+  { name: "sort", label: "Sort by", options: [["newest", "Joined last"], ["oldest", "Joined first"]] },
+];
 const day = (date: Date) => date.toLocaleDateString("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" });
 
-const StudentsPage = async (props: { params: Promise<{ courseId: string }>; searchParams: Promise<{ page?: string }> }) => {
-  const [{ courseId }, { page: pageParam }] = await Promise.all([props.params, props.searchParams]);
+const StudentsPage = async (props: { params: Promise<{ courseId: string }>; searchParams: SearchParams }) => {
+  const [{ courseId }, search] = await Promise.all([props.params, readSearch(props.searchParams)]);
   const { userId } = await auth();
   if (!userId) return redirect("/sign-in");
-  const page = Math.max(1, Math.floor(Number(pageParam)) || 1);
 
   const course = await db.course.findUnique({
     where: { id: courseId, instructorId: userId },
@@ -19,13 +26,29 @@ const StudentsPage = async (props: { params: Promise<{ courseId: string }>; sear
       id: true,
       sections: { where: { isPublished: true }, select: { id: true } },
       quizzes: { where: { isPublished: true }, select: { id: true } },
-      _count: { select: { enrollments: true } },
-      enrollments: { orderBy: { enrolledAt: "desc" }, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE },
     },
   });
   if (!course) return redirect("/instructor/courses");
 
-  const studentIds = course.enrollments.map((item) => item.studentId);
+  const status = pick(search.status, ["all", "active", "finished"]);
+  const where: Prisma.EnrollmentWhereInput = {
+    courseId,
+    ...(status === "all" ? {} : { completedAt: status === "finished" ? { not: null } : null }),
+  };
+  if (search.q) {
+    // Names are kept by Clerk, so look those up first
+    const everyone = await db.enrollment.findMany({ where: { courseId }, select: { studentId: true } });
+    where.studentId = { in: await searchUsers(everyone.map((item) => item.studentId), search.q) };
+  }
+  const list = paginate(await db.enrollment.count({ where }), search.page, PAGE_SIZE);
+  const enrollments = await db.enrollment.findMany({
+    where,
+    orderBy: [{ enrolledAt: pick(search.sort, ["newest", "oldest"]) === "oldest" ? "asc" : "desc" }, { id: "asc" }],
+    skip: list.skip,
+    take: list.take,
+  });
+
+  const studentIds = enrollments.map((item) => item.studentId);
   const [names, progress, passes, certificates] = await Promise.all([
     getUserNames(studentIds),
     db.progress.findMany({
@@ -39,14 +62,14 @@ const StudentsPage = async (props: { params: Promise<{ courseId: string }>; sear
     }),
     db.certificate.findMany({ where: { studentId: { in: studentIds }, courseId }, select: { studentId: true } }),
   ]);
-  const pages = Math.ceil(course._count.enrollments / PAGE_SIZE);
 
   return (
     <div className="px-10 py-6 space-y-6">
       <CourseTabs courseId={course.id} />
-      <h1 className="text-xl font-bold">Students ({course._count.enrollments})</h1>
-      {course.enrollments.length === 0 ? (
-        <p className="text-muted-foreground">Nobody has joined this course yet.</p>
+      <h1 className="text-xl font-bold">Students ({list.total})</h1>
+      <ListControls search={search} filters={filters} searchLabel="Search names" />
+      {enrollments.length === 0 ? (
+        <p className="text-muted-foreground">No students here.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -61,7 +84,7 @@ const StudentsPage = async (props: { params: Promise<{ courseId: string }>; sear
               </tr>
             </thead>
             <tbody>
-              {course.enrollments.map((item) => {
+              {enrollments.map((item) => {
                 const lessons = progress.filter((row) => row.studentId === item.studentId);
                 const latest = lessons.reduce<Date | null>((last, row) => (row.completedAt && (!last || row.completedAt > last) ? row.completedAt : last), null);
                 return (
@@ -79,13 +102,7 @@ const StudentsPage = async (props: { params: Promise<{ courseId: string }>; sear
           </table>
         </div>
       )}
-      {pages > 1 && (
-        <nav className="flex gap-4 text-sm">
-          {page > 1 && <a href={`?page=${page - 1}`} className="underline">Newer</a>}
-          <span>Page {page} of {pages}</span>
-          {page < pages && <a href={`?page=${page + 1}`} className="underline">Older</a>}
-        </nav>
-      )}
+      <Pagination {...list} search={search} />
     </div>
   );
 };

@@ -4,6 +4,7 @@ import axios from "axios";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useT } from "@/lib/i18n/client";
+import { errorMessage } from "@/lib/errorMessage";
 
 const ReportButton = ({ target }: { target: { discussionId: string } | { reviewId: string } }) => {
   const t = useT();
@@ -17,7 +18,7 @@ const ReportButton = ({ target }: { target: { discussionId: string } | { reviewI
       setStatus("sent");
     } catch (err) {
       console.log("Failed to report", err);
-      toast.error(t("Something went wrong!"));
+      toast.error(t(errorMessage(err)));
       setStatus("open");
     }
   };

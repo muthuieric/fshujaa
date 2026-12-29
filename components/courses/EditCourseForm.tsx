@@ -26,6 +26,7 @@ import toast from "react-hot-toast";
 import { Loader2, Trash } from "lucide-react";
 import Delete from "../custom/Delete";
 import PublishButton from "../custom/PublishButton";
+import { errorMessage } from "@/lib/errorMessage";
 
 const formSchema = z.object({
   title: z.string().min(2, {
@@ -88,7 +89,7 @@ const EditCourseForm = ({
       router.refresh();
     } catch (err) {
       console.log("Failed to update the course", err);
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
     }
   };
 

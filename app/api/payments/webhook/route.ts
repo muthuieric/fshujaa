@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { confirmPayment } from "@/lib/payments";
 import { isPaystackWebhook } from "@/lib/paystack";
+import { errorResponse } from "@/lib/api";
 
 export const POST = async (req: NextRequest) => {
   const rawBody = await req.text();
@@ -16,7 +17,6 @@ export const POST = async (req: NextRequest) => {
     return new NextResponse("Success", { status: 200 });
   } catch (err) {
     // An error response makes Paystack send the event again later
-    console.log("[payments_webhook_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("payments_webhook_POST", err);
   }
 };

@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handle, refuse } from "@/lib/api";
+import { recordAction } from "@/lib/audit";
 import { db } from "@/lib/db";
-import { isAdmin } from "@/lib/roles";
+import { requirePermission } from "@/lib/roles";
 import { pathSchema } from "@/lib/validation";
 
 export const POST = (req: NextRequest) =>
   handle("PATHS_POST", async () => {
-    if (!(await isAdmin())) return refuse("Forbidden", 403);
+    const actorId = await requirePermission("paths:manage");
     const parsed = pathSchema.safeParse(await req.json());
     if (!parsed.success) return refuse(parsed.error.issues[0].message, 400);
 
@@ -16,5 +17,6 @@ export const POST = (req: NextRequest) =>
       data: { ...values, courses: { create: courseIds.map((courseId, position) => ({ courseId, position })) } },
       select: { id: true },
     });
+    await recordAction(actorId, "path.saved", values.title);
     return NextResponse.json(path);
   });

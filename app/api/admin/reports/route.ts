@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getImpactReport, parseRange } from "@/lib/report";
-import { isAdmin } from "@/lib/roles";
+import { handle } from "@/lib/api";
+import { requirePermission } from "@/lib/roles";
 
 // Quotes a value, and stops spreadsheets treating a course title as a formula
 const cell = (value: string | number) => {
@@ -8,8 +9,8 @@ const cell = (value: string | number) => {
   return `"${text.replace(/"/g, '""')}"`;
 };
 
-export async function GET(req: NextRequest) {
-  if (!(await isAdmin())) return new NextResponse("Forbidden", { status: 403 });
+export const GET = (req: NextRequest) => handle("IMPACT_REPORT", async () => {
+  await requirePermission("reports:view");
 
   const range = parseRange(req.nextUrl.searchParams.get("from"), req.nextUrl.searchParams.get("to"));
   const { rows } = await getImpactReport(range);
@@ -24,4 +25,4 @@ export async function GET(req: NextRequest) {
       "Content-Disposition": `attachment; filename="f-shujaa-impact-${range.from}-to-${range.to}.csv"`,
     },
   });
-}
+});

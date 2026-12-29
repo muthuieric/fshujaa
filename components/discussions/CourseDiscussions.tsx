@@ -3,9 +3,11 @@
 import axios from "axios";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import Pager from "@/components/custom/Pager";
 import ReportButton from "@/components/discussions/ReportButton";
 import { Badge } from "@/components/ui/badge";
 import { useLanguage, useT } from "@/lib/i18n/client";
+import { errorMessage } from "@/lib/errorMessage";
 
 type Post = {
   id: string;
@@ -23,14 +25,17 @@ export default function CourseDiscussions({ courseId, sectionId }: { courseId: s
   const t = useT();
   const language = useLanguage();
   const [threads, setThreads] = useState<Thread[]>([]);
+  const [view, setView] = useState({ sort: "newest", q: "", page: 1 });
+  const [pages, setPages] = useState(1);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [reply, setReply] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
-    const res = await axios.get("/api/discussions", { params: { courseId, sectionId } });
-    setThreads(res.data || []);
-  }, [courseId, sectionId]);
+    const { data } = await axios.get("/api/discussions", { params: { courseId, sectionId, ...view } });
+    setThreads(data.posts);
+    setPages(data.pages);
+  }, [courseId, sectionId, view]);
 
   useEffect(() => {
     load().catch((err) => console.log("Failed to load discussions", err));
@@ -43,7 +48,7 @@ export default function CourseDiscussions({ courseId, sectionId }: { courseId: s
       return true;
     } catch (err) {
       console.log("Discussion action failed", err);
-      toast.error(t("Something went wrong!"));
+      toast.error(t(errorMessage(err)));
       return false;
     }
   };
@@ -93,8 +98,30 @@ export default function CourseDiscussions({ courseId, sectionId }: { courseId: s
         <textarea value={body} maxLength={5000} onChange={(e) => setBody(e.target.value)} placeholder={t("Ask a question or start a discussion...")} aria-label={t("Ask a question or start a discussion...")} rows={3} className="w-full border rounded p-2 text-sm" />
         <button onClick={createPost} className="bg-shujaa text-black px-3 py-2 rounded text-sm">{t("Post")}</button>
       </div>
+      <form
+        className="flex flex-wrap items-end gap-3 text-sm"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          setView({ sort: String(form.get("sort")), q: String(form.get("q")).trim(), page: 1 });
+        }}
+      >
+        <label className="space-y-1 grow max-w-xs">
+          <span className="block font-medium">{t("Search discussions")}</span>
+          <input type="search" name="q" maxLength={100} className="w-full border rounded px-3 h-10" />
+        </label>
+        <label className="space-y-1">
+          <span className="block font-medium">{t("Show")}</span>
+          <select name="sort" className="border rounded px-3 h-10 bg-white">
+            <option value="newest">{t("Newest")}</option>
+            <option value="oldest">{t("Oldest")}</option>
+            <option value="unanswered">{t("Unanswered")}</option>
+          </select>
+        </label>
+        <button className="border rounded px-3 h-10">{t("Show")}</button>
+      </form>
       <div className="space-y-3">
-        {threads.length === 0 && <p className="text-sm text-muted-foreground">{t("No discussions yet.")}</p>}
+        {threads.length === 0 && <p className="text-sm text-muted-foreground">{t(view.q || view.sort === "unanswered" ? "Nothing found." : "No discussions yet.")}</p>}
         {threads.map((thread) => (
           <div key={thread.id} className="border rounded p-3 space-y-2">
             {details(thread)}
@@ -117,6 +144,7 @@ export default function CourseDiscussions({ courseId, sectionId }: { courseId: s
           </div>
         ))}
       </div>
+      <Pager page={view.page} pages={pages} onChange={(page) => setView((current) => ({ ...current, page }))} />
     </div>
   );
 }

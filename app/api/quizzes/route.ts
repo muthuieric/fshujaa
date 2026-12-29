@@ -4,6 +4,7 @@ import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { getInstructorId } from "@/lib/roles";
 import { quizSchema, toQuestionRows } from "@/lib/quiz";
+import { errorResponse } from "@/lib/api";
 
 export async function GET(req: NextRequest) {
   try {
@@ -32,8 +33,7 @@ export async function GET(req: NextRequest) {
       }))
     );
   } catch (err) {
-    console.log("[QUIZZES_GET]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("QUIZZES_GET", err);
   }
 }
 
@@ -56,7 +56,6 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json(quiz);
   } catch (err) {
-    console.log("[QUIZZES_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("QUIZZES_POST", err);
   }
 }

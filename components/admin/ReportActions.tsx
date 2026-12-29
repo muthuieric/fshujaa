@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
+import { errorMessage } from "@/lib/errorMessage";
 
 const ReportActions = ({ reportId }: { reportId: string }) => {
   const router = useRouter();
@@ -18,7 +19,7 @@ const ReportActions = ({ reportId }: { reportId: string }) => {
       router.refresh();
     } catch (err) {
       console.log("Failed to settle report", err);
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
       setIsSaving(false);
     }
   };

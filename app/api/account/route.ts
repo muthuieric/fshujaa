@@ -2,6 +2,7 @@ import { auth, clerkClient } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { eraseAccount, exportAccount } from "@/lib/account";
 import { db } from "@/lib/db";
+import { errorResponse } from "@/lib/api";
 
 export async function GET() {
   try {
@@ -15,8 +16,7 @@ export async function GET() {
       },
     });
   } catch (err) {
-    console.log("[ACCOUNT_GET]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("ACCOUNT_GET", err);
   }
 }
 
@@ -35,7 +35,6 @@ export async function DELETE(req: NextRequest) {
     await (await clerkClient()).users.deleteUser(userId);
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.log("[ACCOUNT_DELETE]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("ACCOUNT_DELETE", err);
   }
 }

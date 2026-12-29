@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { getCourseWithAccess } from "@/lib/access";
 import { ensureEnrollment } from "@/lib/learning";
+import { errorResponse } from "@/lib/api";
 
 export const POST = async (req: NextRequest, props: { params: Promise<{ courseId: string }> }) => {
   const params = await props.params;
@@ -15,7 +16,6 @@ export const POST = async (req: NextRequest, props: { params: Promise<{ courseId
 
     return NextResponse.json(await ensureEnrollment(userId, params.courseId));
   } catch (err) {
-    console.log("[enroll_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("enroll_POST", err);
   }
 };

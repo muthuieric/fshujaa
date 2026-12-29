@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 
 import LessonVideo from "@/components/sections/LessonVideo";
 import { Button } from "@/components/ui/button";
+import { errorMessage } from "@/lib/errorMessage";
 
 interface VideoUploadProps {
   courseId: string;
@@ -56,7 +57,7 @@ const VideoUpload = ({ courseId, sectionId, playbackId }: VideoUploadProps) => {
       router.refresh();
     } catch (err) {
       console.log("Failed to remove video", err);
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
     }
   };
 

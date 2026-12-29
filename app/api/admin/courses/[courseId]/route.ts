@@ -1,33 +1,34 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { handle, refuse } from "@/lib/api";
+import { recordAction } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { createNotification } from "@/lib/notifications";
-import { isAdmin } from "@/lib/roles";
+import { hasPermission, requirePermission } from "@/lib/roles";
 
 const schema = z.object({ status: z.enum(["APPROVED", "REJECTED"]), note: z.string().trim().max(2000).optional() });
 
-export async function PATCH(req: NextRequest, props: { params: Promise<{ courseId: string }> }) {
-  const params = await props.params;
-  try {
-    if (!(await isAdmin())) return new NextResponse("Forbidden", { status: 403 });
+export const PATCH = (req: NextRequest, props: { params: Promise<{ courseId: string }> }) =>
+  handle("ADMIN_COURSES_PATCH", async () => {
+    const actorId = await requirePermission("approvals:manage");
+    const { courseId } = await props.params;
     const parsed = schema.safeParse(await req.json());
-    if (!parsed.success) return new NextResponse("Invalid request", { status: 400 });
+    if (!parsed.success) return refuse("Invalid request", 400);
 
     const course = await db.course.findUnique({
-      where: { id: params.courseId },
+      where: { id: courseId },
       include: { _count: { select: { sections: { where: { isPublished: true } } } } },
     });
-    if (!course) return new NextResponse("Not Found", { status: 404 });
+    if (!course) return refuse("Not Found", 404);
 
     const { status, note } = parsed.data;
     const approved = status === "APPROVED";
-    if (approved && course._count.sections === 0) {
-      return new NextResponse("This course has no published lessons", { status: 400 });
-    }
+    if (course.instructorId === actorId && !(await hasPermission("courses:teach"))) return refuse("Someone else has to review your own course", 400);
+    if (approved && course._count.sections === 0) return refuse("This course has no published lessons", 400);
 
-    await db.course.update({
-      where: { id: course.id },
-      data: { reviewStatus: status, reviewNote: note || null, isPublished: approved },
+    await db.$transaction(async (tx) => {
+      await tx.course.update({ where: { id: course.id }, data: { reviewStatus: status, reviewNote: note || null, isPublished: approved } });
+      await recordAction(actorId, approved ? "course.approved" : "course.rejected", [course.title, note].filter(Boolean).join(": "), tx);
     });
     await createNotification({
       userId: course.instructorId,
@@ -37,8 +38,4 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ courseI
       link: `/instructor/courses/${course.id}/basic`,
     });
     return NextResponse.json({ ok: true });
-  } catch (err) {
-    console.log("[ADMIN_COURSES_PATCH]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
-  }
-}
+  });

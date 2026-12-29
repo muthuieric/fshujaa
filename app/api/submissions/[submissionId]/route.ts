@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { createNotification } from "@/lib/notifications";
 import { getInstructorId } from "@/lib/roles";
 import { gradeSchema } from "@/lib/validation";
+import { errorResponse } from "@/lib/api";
 
 export async function PATCH(req: NextRequest, props: { params: Promise<{ submissionId: string }> }) {
   try {
@@ -39,7 +40,6 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ submiss
     });
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.log("[SUBMISSION_PATCH]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("SUBMISSION_PATCH", err);
   }
 }

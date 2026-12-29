@@ -6,6 +6,7 @@ import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { CURRENCY } from "@/lib/formatPrice";
 import { startTransaction } from "@/lib/paystack";
+import { errorResponse } from "@/lib/api";
 
 export const POST = async (
   req: NextRequest,
@@ -51,7 +52,6 @@ export const POST = async (
 
     return NextResponse.json({ url: authorization_url });
   } catch (err) {
-    console.log("[courseId_checkout_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("courseId_checkout_POST", err);
   }
 };

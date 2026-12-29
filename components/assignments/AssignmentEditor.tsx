@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { errorMessage } from "@/lib/errorMessage";
 
 export interface AssignmentValues {
   title: string;
@@ -34,7 +35,7 @@ const AssignmentEditor = ({ courseId, assignmentId, initial = empty }: { courseI
       router.refresh();
     } catch (err) {
       console.log("Failed to save assignment", err);
-      toast.error(axios.isAxiosError(err) && err.response?.status === 400 ? String(err.response.data) : "Something went wrong!");
+      toast.error(errorMessage(err));
       setIsSaving(false);
     }
   };

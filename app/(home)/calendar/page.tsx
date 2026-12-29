@@ -3,10 +3,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import LiveClassCard from "@/components/live/LiveClassCard";
 import { formatDateTime, getUpcoming, startedRecently } from "@/lib/calendar";
-import { db } from "@/lib/db";
+import { asUser } from "@/lib/asUser";
+import { paginate, readSearch, type SearchParams } from "@/lib/listing";
+import type { Prisma } from "@prisma/client";
+import Pagination from "@/components/custom/Pagination";
 import { getLanguage, getT } from "@/lib/i18n/server";
 
-const CalendarPage = async () => {
+const CalendarPage = async (props: { searchParams: SearchParams }) => {
   const { userId } = await auth();
   if (!userId) return redirect("/sign-in");
   const [t, language] = await Promise.all([getT(), getLanguage()]);
@@ -15,18 +18,31 @@ const CalendarPage = async () => {
     isPublished: true,
     OR: [{ enrollments: { some: { studentId: userId } } }, { purchases: { some: { customerId: userId } } }],
   };
-  const [classes, assignments] = await Promise.all([
-    db.liveClass.findMany({
+  const search = await readSearch(props.searchParams);
+  const toDo = {
+    isPublished: true,
+    dueAt: { not: null },
+    course: myCourse,
+    submissions: { none: { studentId: userId, status: { in: ["SUBMITTED", "GRADED"] } } },
+  } satisfies Prisma.AssignmentWhereInput;
+  const { classes, assignments, ...list } = await asUser(userId, async (tx) => {
+    const list = paginate(await tx.assignment.count({ where: toDo }), search.page);
+    const classes = await tx.liveClass.findMany({
       where: { startsAt: { gt: startedRecently() }, course: { OR: [myCourse, { instructorId: userId }] } },
+      orderBy: { startsAt: "asc" },
+      take: 50,
       include: { course: { select: { title: true } } },
-    }),
+    });
     // Work that still needs handing in, including anything overdue
-    db.assignment.findMany({
-      where: { isPublished: true, dueAt: { not: null }, course: myCourse, submissions: { none: { studentId: userId, status: { in: ["SUBMITTED", "GRADED"] } } } },
-      orderBy: { dueAt: "asc" },
+    const assignments = await tx.assignment.findMany({
+      where: toDo,
+      orderBy: [{ dueAt: "asc" }, { id: "asc" }],
+      skip: list.skip,
+      take: list.take,
       select: { id: true, title: true, dueAt: true, course: { select: { id: true, title: true } } },
-    }),
-  ]);
+    });
+    return { classes, assignments, ...list };
+  });
   const upcoming = getUpcoming(classes);
   const now = new Date();
 
@@ -52,6 +68,7 @@ const CalendarPage = async () => {
             </span>
           </Link>
         ))}
+        <Pagination {...list} search={search} />
       </section>
     </div>
   );

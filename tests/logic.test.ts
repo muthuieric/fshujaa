@@ -5,6 +5,10 @@ import { test } from "node:test";
 import { getBadges, getPoints, getStreaks } from "@/lib/achievements";
 import { toCalendarFile } from "@/lib/calendar";
 import { createJoinCode, tidyJoinCode } from "@/lib/groups";
+import { errorResponse, HttpError } from "@/lib/api";
+import { errorMessage } from "@/lib/errorMessage";
+import { paginate, pick, readSearch } from "@/lib/listing";
+import { can, type Role } from "@/lib/permissions";
 import { translate } from "@/lib/i18n";
 import { isPaystackWebhook } from "@/lib/paystack";
 import { toKenyanMobile } from "@/lib/phone";
@@ -135,4 +139,59 @@ test("the sample course is complete and its text survives cleaning", () => {
     assert.ok(title && practice.length < 20_000);
     assert.equal(cleanHtml(html), html);
   }
+});
+
+test("page numbers stay within the list", () => {
+  assert.deepEqual(paginate(45, "2"), { page: 2, pages: 3, total: 45, skip: 20, take: 20 });
+  for (const [asked, page] of [["99", 3], ["0", 1], ["-5", 1], ["abc", 1], ["1.9", 1], [undefined, 1]] as const) assert.equal(paginate(45, asked).page, page);
+  assert.equal(paginate(0, "3").page, 1);
+});
+
+test("only offered sort and filter values are used", async () => {
+  assert.equal(pick("title", ["newest", "title"]), "title");
+  for (const bad of ["", undefined, "id; drop table", "__proto__"]) assert.equal(pick(bad, ["newest", "title"]), "newest");
+  assert.deepEqual(await readSearch(Promise.resolve({ q: " html ", page: ["1", "2"], sort: undefined })), { q: "html", page: "", sort: "" });
+});
+
+test("each role can do its own job and no more", () => {
+  const all = ["approvals:manage", "posts:moderate", "paths:manage", "reports:view", "log:view", "team:manage", "courses:teach"] as const;
+  const allowed = (role: Role | null) => all.filter((permission) => can(role, permission));
+  assert.deepEqual(allowed("OWNER"), [...all]);
+  assert.deepEqual(allowed("ADMIN"), all.filter((permission) => permission !== "team:manage"));
+  assert.deepEqual(allowed("REVIEWER"), ["approvals:manage"]);
+  assert.deepEqual(allowed("MODERATOR"), ["posts:moderate"]);
+  assert.deepEqual(allowed(null), []);
+});
+
+test("failures become clear responses without leaking details", async () => {
+  const log = console.error;
+  console.error = () => {};
+  try {
+    const check = async (err: unknown, status: number, text: string) => {
+      const response = errorResponse("TEST", err);
+      assert.equal(response.status, status);
+      assert.equal(await response.text(), text);
+      return response;
+    };
+    await check(new HttpError(403, "Forbidden"), 403, "Forbidden");
+    await check(Object.assign(new Error("secret"), { code: "P2025" }), 404, "Not Found");
+    await check(Object.assign(new Error("secret"), { code: "P2002" }), 409, "This already exists");
+    await check(Object.assign(new Error("secret"), { code: "P1001" }), 503, "The site is busy. Try again in a moment.");
+    let json: unknown;
+    try { JSON.parse("{"); } catch (err) { json = err; }
+    await check(json, 400, "Invalid request");
+    const response = await check(new Error("password=hunter2"), 500, "Internal Server Error");
+    assert.match(response.headers.get("X-Error-Reference") || "", /^[0-9a-f]{8}$/);
+  } finally {
+    console.error = log;
+  }
+});
+
+test("people see a helpful message when a request fails", () => {
+  const failure = (status?: number, data?: string) => ({ isAxiosError: true, response: status ? { status, data } : undefined });
+  assert.equal(errorMessage(failure(400, "Add a title")), "Add a title");
+  assert.equal(errorMessage(failure(401, "Unauthorized")), "Sign in again to continue.");
+  assert.equal(errorMessage(failure(500, "Internal Server Error")), "Something went wrong!");
+  assert.equal(errorMessage(failure(404, "<!DOCTYPE html>")), "Something went wrong!");
+  assert.match(errorMessage(failure()), /Check your internet/);
 });

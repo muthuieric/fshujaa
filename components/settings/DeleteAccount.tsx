@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/lib/i18n/client";
 import { writeLessons } from "@/lib/offline";
+import { errorMessage } from "@/lib/errorMessage";
 
 const DeleteAccount = () => {
   const t = useT();
@@ -22,7 +23,7 @@ const DeleteAccount = () => {
       window.location.assign("/");
     } catch (err) {
       console.log("Failed to delete account", err);
-      toast.error(axios.isAxiosError(err) && err.response?.status === 400 ? t(String(err.response.data)) : t("Something went wrong!"));
+      toast.error(t(errorMessage(err)));
       setIsDeleting(false);
     }
   };

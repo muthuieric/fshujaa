@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/lib/i18n/client";
+import { errorMessage } from "@/lib/errorMessage";
 
 const ApplicationForm = (initial: { name: string; bio: string }) => {
   const t = useT();
@@ -24,7 +25,7 @@ const ApplicationForm = (initial: { name: string; bio: string }) => {
       router.refresh();
     } catch (err) {
       console.log("Failed to send application", err);
-      toast.error(axios.isAxiosError(err) && err.response?.status === 400 ? t(String(err.response.data)) : t("Something went wrong!"));
+      toast.error(t(errorMessage(err)));
       setIsSending(false);
     }
   };

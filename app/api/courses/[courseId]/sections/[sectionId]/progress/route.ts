@@ -3,6 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { getCourseWithAccess } from "@/lib/access";
 import { NextRequest, NextResponse } from "next/server";
 import { ensureEnrollment, issueCertificateIfEligible } from "@/lib/learning";
+import { errorResponse } from "@/lib/api";
 
 export const POST = async (
   req: NextRequest,
@@ -66,7 +67,6 @@ export const POST = async (
 
     return NextResponse.json(progress, { status: 200 });
   } catch (err) {
-    console.log("[sectionId_progress_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("sectionId_progress_POST", err);
   }
 };

@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { DEFAULT_PASS_SCORE, quizSchema, type QuizInput } from "@/lib/quiz";
+import { errorMessage } from "@/lib/errorMessage";
 
 type Question = QuizInput["questions"][number];
 
@@ -83,7 +84,7 @@ const QuizEditor = ({ courseId, quizId, initial }: { courseId: string; quizId?: 
       router.refresh();
     } catch (err) {
       console.log("Failed to save quiz", err);
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
       setIsSaving(false);
     }
   };
@@ -96,7 +97,7 @@ const QuizEditor = ({ courseId, quizId, initial }: { courseId: string; quizId?: 
       router.refresh();
     } catch (err) {
       console.log("Failed to delete quiz", err);
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
     }
   };
 

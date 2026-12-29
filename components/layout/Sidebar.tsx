@@ -4,7 +4,7 @@ import { BarChart4, BookOpen, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const Sidebar = ({ isAdmin }: { isAdmin: boolean }) => {
+const Sidebar = ({ isStaff }: { isStaff: boolean }) => {
   const pathname = usePathname();
 
   const sidebarRoutes = [
@@ -15,7 +15,7 @@ const Sidebar = ({ isAdmin }: { isAdmin: boolean }) => {
       path: "/instructor/performance",
     },
     { icon: <Users />, label: "Groups", path: "/instructor/groups" },
-    ...(isAdmin ? [{ icon: <ShieldCheck />, label: "Admin", path: "/admin" }] : []),
+    ...(isStaff ? [{ icon: <ShieldCheck />, label: "Admin", path: "/admin" }] : []),
   ];
 
   return (

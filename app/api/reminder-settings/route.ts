@@ -1,9 +1,10 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { asUser } from "@/lib/asUser";
 import { getLanguage } from "@/lib/i18n/server";
 import { toKenyanMobile } from "@/lib/phone";
+import { errorResponse } from "@/lib/api";
 
 const schema = z.object({ email: z.boolean(), sms: z.boolean(), phone: z.string().max(30) });
 
@@ -21,10 +22,9 @@ export async function PUT(req: NextRequest) {
     }
 
     const data = { email: parsed.data.email, sms: parsed.data.sms, phone, language: await getLanguage() };
-    await db.reminderSettings.upsert({ where: { userId }, update: data, create: { userId, ...data } });
+    await asUser(userId, (tx) => tx.reminderSettings.upsert({ where: { userId }, update: data, create: { userId, ...data } }));
     return NextResponse.json({ phone });
   } catch (err) {
-    console.log("[REMINDER_SETTINGS_PUT]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("REMINDER_SETTINGS_PUT", err);
   }
 }

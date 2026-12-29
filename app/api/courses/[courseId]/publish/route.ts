@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
-import { getInstructorId, isAdmin } from "@/lib/roles";
+import { getInstructorId, hasPermission } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
+import { errorResponse } from "@/lib/api";
 
 export const POST = async (
   req: NextRequest,
@@ -45,8 +46,8 @@ export const POST = async (
       return new NextResponse("Missing required fields", { status: 400 });
     }
 
-    // New courses wait for an admin. Approved ones can be unpublished and republished freely.
-    const canPublish = course.reviewStatus === "APPROVED" || (await isAdmin());
+    // New courses wait for a review. Approved ones can be unpublished and republished freely.
+    const canPublish = course.reviewStatus === "APPROVED" || (await hasPermission("courses:teach"));
     const pusblishedCourse = await db.course.update({
       where: { id: courseId, instructorId: userId },
       data: canPublish
@@ -56,7 +57,6 @@ export const POST = async (
 
     return NextResponse.json(pusblishedCourse, { status: 200 });
   } catch (err) {
-    console.log("[courseId_publish_POST]", err);
-    return new Response("Internal Server Error", { status: 500 });
+    return errorResponse("courseId_publish_POST", err);
   }
 };

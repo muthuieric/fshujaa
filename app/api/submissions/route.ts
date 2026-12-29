@@ -4,6 +4,8 @@ import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { ensureEnrollment } from "@/lib/learning";
 import { submissionSchema } from "@/lib/validation";
+import { asUser } from "@/lib/asUser";
+import { errorResponse, HttpError } from "@/lib/api";
 
 export async function POST(req: NextRequest) {
   try {
@@ -23,20 +25,20 @@ export async function POST(req: NextRequest) {
     const access = await getCourseWithAccess(userId, assignment.courseId);
     if (!access?.hasAccess || access.isInstructor) return new NextResponse("Forbidden", { status: 403 });
 
-    const key = { assignmentId_studentId: { assignmentId, studentId: userId } };
-    const existing = await db.submission.findUnique({ where: key });
-    if (existing?.status === "GRADED") return new NextResponse("This work has already been graded", { status: 400 });
-
     await ensureEnrollment(userId, assignment.courseId);
+    const key = { assignmentId_studentId: { assignmentId, studentId: userId } };
     const data = { content: content || null, fileUrl: fileUrl || null, status: "SUBMITTED" as const, submittedAt: new Date() };
-    const submission = await db.submission.upsert({
-      where: key,
-      update: data,
-      create: { ...data, assignmentId, studentId: userId },
+
+    // The database also refuses to change graded work, or to let a student set a grade
+    const submission = await asUser(userId, async (tx) => {
+      const existing = await tx.submission.findUnique({ where: key, select: { status: true } });
+      if (existing?.status === "GRADED") throw new HttpError(400, "This work has already been graded");
+      return existing
+        ? tx.submission.update({ where: key, data, select: { id: true } })
+        : tx.submission.create({ data: { ...data, assignmentId, studentId: userId }, select: { id: true } });
     });
     return NextResponse.json({ id: submission.id });
   } catch (err) {
-    console.log("[SUBMISSIONS_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("SUBMISSIONS_POST", err);
   }
 }

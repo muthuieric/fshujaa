@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useT } from "@/lib/i18n/client";
+import { errorMessage } from "@/lib/errorMessage";
 
 const ReminderForm = (initial: { email: boolean; sms: boolean; phone: string }) => {
   const t = useT();
@@ -22,7 +23,7 @@ const ReminderForm = (initial: { email: boolean; sms: boolean; phone: string }) 
       toast.success(t("Saved"));
     } catch (err) {
       console.log("Failed to save reminders", err);
-      toast.error(axios.isAxiosError(err) && err.response?.status === 400 ? t(String(err.response.data)) : t("Something went wrong!"));
+      toast.error(t(errorMessage(err)));
     } finally {
       setIsSaving(false);
     }

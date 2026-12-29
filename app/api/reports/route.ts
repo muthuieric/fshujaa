@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
+import { errorResponse } from "@/lib/api";
 
 const schema = z
   .object({ discussionId: z.string().optional(), reviewId: z.string().optional(), reason: z.string().trim().min(3).max(1000) })
@@ -27,7 +28,6 @@ export async function POST(req: NextRequest) {
     await db.report.createMany({ data: [{ reporterId: userId, discussionId, reviewId, reason }], skipDuplicates: true });
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.log("[REPORTS_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("REPORTS_POST", err);
   }
 }

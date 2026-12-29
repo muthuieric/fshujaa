@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { getInstructorId } from "@/lib/roles";
 import { resourceSchema } from "@/lib/validation";
 import { NextRequest, NextResponse } from "next/server";
+import { errorResponse } from "@/lib/api";
 
 export const POST = async (
   req: NextRequest,
@@ -54,7 +55,6 @@ export const POST = async (
 
     return NextResponse.json(resource, { status: 200 });
   } catch (err) {
-    console.log("[resources_POST", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("resources_POST", err);
   }
 };

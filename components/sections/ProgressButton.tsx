@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Loader2 } from "lucide-react";
+import { errorMessage } from "@/lib/errorMessage";
 
 interface ProgressButtonProps {
   courseId: string;
@@ -34,7 +35,7 @@ const ProgressButton = ({
       router.refresh();
     } catch (err) {
       console.log("Failed to update progress", err);
-      toast.error(t("Something went wrong!"));
+      toast.error(t(errorMessage(err)));
     } finally {
       setIsLoading(false);
     }

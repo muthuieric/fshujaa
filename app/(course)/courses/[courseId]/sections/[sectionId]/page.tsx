@@ -9,6 +9,7 @@ import { aiEnabled } from "@/lib/ai";
 import { getCourseAccess } from "@/lib/access";
 import { getLanguage, getT } from "@/lib/i18n/server";
 import { cleanHtml } from "@/lib/richText";
+import { asUser } from "@/lib/asUser";
 import { db } from "@/lib/db";
 
 const SectionDetailsPage = async (props: {
@@ -65,11 +66,15 @@ const SectionDetailsPage = async (props: {
     );
   }
 
-  const [muxData, resources, progress, note] = await Promise.all([
+  const [muxData, resources, [progress, note]] = await Promise.all([
     db.muxData.findUnique({ where: { sectionId } }),
     db.resource.findMany({ where: { sectionId } }),
-    db.progress.findUnique({ where: { studentId_sectionId: { studentId: userId, sectionId } } }),
-    db.lessonNote.findUnique({ where: { studentId_sectionId: { studentId: userId, sectionId } }, select: { body: true } }),
+    asUser(userId, (tx) =>
+      Promise.all([
+        tx.progress.findUnique({ where: { studentId_sectionId: { studentId: userId, sectionId } }, select: { isCompleted: true } }),
+        tx.lessonNote.findUnique({ where: { studentId_sectionId: { studentId: userId, sectionId } }, select: { body: true } }),
+      ])
+    ),
   ]);
 
   return (

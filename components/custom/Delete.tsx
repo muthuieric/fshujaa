@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Button } from "../ui/button";
+import { errorMessage } from "@/lib/errorMessage";
 
 interface DeleteProps {
   item: string;
@@ -45,7 +46,7 @@ const Delete = ({ item, courseId, sectionId }: DeleteProps) => {
       toast.success(`${item} deleted`);
     } catch (err) {
       setIsDeleting(false);
-      toast.error(axios.isAxiosError(err) && err.response?.status === 400 ? String(err.response.data) : "Something went wrong!");
+      toast.error(errorMessage(err));
       console.log(`Failed to delete the ${item}`, err);
     }
   };

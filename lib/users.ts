@@ -11,3 +11,22 @@ export async function getUserNames(userIds: string[]) {
   }
   return names;
 }
+
+/** Which of these people match a name or email. */
+export async function searchUsers(userIds: string[], query: string) {
+  const clerk = await clerkClient();
+  const ids = Array.from(new Set(userIds));
+
+  // For a very large list it's quicker to search everyone, then keep the ones we asked about
+  if (ids.length > 500) {
+    const { data } = await clerk.users.getUserList({ query, limit: 500 });
+    const wanted = new Set(ids);
+    return data.map((user) => user.id).filter((id) => wanted.has(id));
+  }
+  const found: string[] = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data } = await clerk.users.getUserList({ userId: ids.slice(i, i + 100), query, limit: 100 });
+    found.push(...data.map((user) => user.id));
+  }
+  return found;
+}

@@ -22,6 +22,7 @@ import toast from "react-hot-toast";
 import axios from "axios";
 import SectionList from "@/components/sections/SectionList";
 import { Loader2 } from "lucide-react";
+import { errorMessage } from "@/lib/errorMessage";
 
 const formSchema = z.object({
   title: z.string().min(2, {
@@ -59,7 +60,7 @@ const CreateSectionForm = ({
       );
       toast.success("New Section created!");
     } catch (err) {
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
       console.log("Failed to create a new section", err);
     }
   };
@@ -72,7 +73,7 @@ const CreateSectionForm = ({
       toast.success("Sections reordered successfully");
     } catch (err) {
       console.log("Failed to reorder sections", err);
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
     }
   };
 
