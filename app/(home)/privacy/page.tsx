@@ -14,7 +14,8 @@ export default function PrivacyPage() {
       <ul>
         <li>Your name, email address and sign-in details</li>
         <li>The courses you join, lessons you finish, quiz answers and scores, assignments and certificates</li>
-        <li>What you post in discussions and reviews</li>
+        <li>What you post in discussions and reviews, and your private lesson notes</li>
+        <li>Groups you join, courses you save, and your skills profile if you make one</li>
         <li>Your phone number, if you turn on SMS reminders</li>
         <li>What you paid for and when. Paystack handles your card or M-Pesa details, and we never see them</li>
         <li>Your application, if you apply to teach</li>
@@ -26,6 +27,8 @@ export default function PrivacyPage() {
       <h2>Who can see it</h2>
       <ul>
         <li>Instructors see the names, progress and work of students in their own courses</li>
+        <li>If you join a group, its leader sees your name and your progress in that group&apos;s courses, until you leave</li>
+        <li>If you share your skills profile, anyone with the link sees your name, certificates, badges and what you wrote on it</li>
         <li>Other students in a course see your name on discussion posts</li>
         <li>Anyone with your certificate number can see your name, the course and the date</li>
         <li>Reports we share with partners contain totals only, never names</li>

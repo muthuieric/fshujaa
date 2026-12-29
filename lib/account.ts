@@ -5,7 +5,7 @@ import { deleteLocalFolder, usesLocalFiles } from "@/lib/localFiles";
 /** Everything stored about one person, for them to download. */
 export async function exportAccount(userId: string) {
   const course = { select: { title: true } };
-  const [enrollments, progress, quizAttempts, submissions, certificates, reviews, discussions, payments, notifications, reminders, instructor] =
+  const [enrollments, progress, quizAttempts, submissions, certificates, reviews, discussions, payments, notifications, reminders, instructor, notes, savedCourses, groups, skillsProfile] =
     await Promise.all([
       db.enrollment.findMany({ where: { studentId: userId }, select: { enrolledAt: true, completedAt: true, course } }),
       db.progress.findMany({ where: { studentId: userId }, select: { isCompleted: true, completedAt: true, section: { select: { title: true, course } } } }),
@@ -21,6 +21,10 @@ export async function exportAccount(userId: string) {
       db.notification.findMany({ where: { userId }, select: { title: true, body: true, createdAt: true } }),
       db.reminderSettings.findUnique({ where: { userId }, select: { email: true, sms: true, phone: true, language: true, lastSentAt: true } }),
       db.instructor.findUnique({ where: { userId }, select: { name: true, email: true, bio: true, status: true } }),
+      db.lessonNote.findMany({ where: { studentId: userId }, select: { body: true, updatedAt: true, section: { select: { title: true, course } } } }),
+      db.savedCourse.findMany({ where: { studentId: userId }, select: { createdAt: true, course } }),
+      db.groupMember.findMany({ where: { studentId: userId }, select: { joinedAt: true, group: { select: { name: true } } } }),
+      db.skillsProfile.findUnique({ where: { userId }, select: { slug: true, name: true, headline: true, portfolioUrl: true, isPublic: true } }),
     ]);
 
   return {
@@ -37,6 +41,10 @@ export async function exportAccount(userId: string) {
     notifications,
     reminders,
     instructorApplication: instructor,
+    notes,
+    savedCourses,
+    groups,
+    skillsProfile,
   };
 }
 
@@ -74,5 +82,10 @@ export async function eraseAccount(userId: string) {
     db.reminderSettings.deleteMany({ where: { userId } }),
     db.aiUsage.deleteMany({ where: { userId } }),
     db.instructor.deleteMany({ where: { userId } }),
+    db.lessonNote.deleteMany({ where: { studentId: userId } }),
+    db.savedCourse.deleteMany({ where: { studentId: userId } }),
+    db.groupMember.deleteMany({ where: { studentId: userId } }),
+    db.group.deleteMany({ where: { leaderId: userId } }),
+    db.skillsProfile.deleteMany({ where: { userId } }),
   ]);
 }

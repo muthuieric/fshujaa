@@ -59,6 +59,10 @@ Add these in Vercel under Settings → Environment Variables, then redeploy.
 ## Where things are
 
 - `/admin` approves instructors and courses. `/admin/reports` is the impact report.
+- `/admin/paths` puts courses in order as learning paths.
+- `/instructor/groups` is where instructors follow a class or centre. Members join with a code at `/groups`.
+- A lesson gets a code editor when its "Code practice" field is filled in. Student code runs in a sandboxed frame (`lib/practice.ts`).
+- Points, streaks and badges are worked out from progress in `lib/achievements.ts`, not stored.
 - `/teach` is where people apply to become instructors.
 - `lib/i18n/sw.ts` holds the Kiswahili text. Anything missing shows in English.
 - `public/sw.js` makes saved lessons work offline.

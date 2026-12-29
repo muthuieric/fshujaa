@@ -10,22 +10,25 @@ import ProgressButton from "./ProgressButton";
 import SectionMenu from "../layout/SectionMenu";
 import ReadText from "@/components/custom/ReadText";
 import CourseDiscussions from "@/components/discussions/CourseDiscussions";
+import CodePractice from "@/components/learning/CodePractice";
+import PrivateNote from "@/components/learning/PrivateNote";
 import LessonNotes from "@/components/sections/LessonNotes";
 import LessonVideo from "@/components/sections/LessonVideo";
 import { useT } from "@/lib/i18n/client";
 
 interface SectionsDetailsProps {
   course: { id: string; title: string; sections: { id: string; title: string }[] };
-  section: { id: string; title: string; html: string; youtubeUrl: string | null; summary: string | null };
+  section: { id: string; title: string; html: string; youtubeUrl: string | null; summary: string | null; practiceCode: string | null };
   // False on a free preview lesson of a course the student hasn't bought
   hasAccess: boolean;
   playbackId?: string | null;
   resources: Resource[];
   isCompleted: boolean;
   aiEnabled: boolean;
+  note: string;
 }
 
-const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, isCompleted, aiEnabled }: SectionsDetailsProps) => {
+const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, isCompleted, aiEnabled, note }: SectionsDetailsProps) => {
   const t = useT();
   const [summary, setSummary] = useState(section.summary || "");
   const [loading, setLoading] = useState(false);
@@ -65,6 +68,10 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
       <LessonVideo playbackId={playbackId} youtubeUrl={section.youtubeUrl} title={section.title} />
 
       <ReadText html={section.html} />
+
+      {section.practiceCode && <CodePractice key={section.id} sectionId={section.id} starter={section.practiceCode} />}
+
+      {hasAccess && <PrivateNote key={section.id} sectionId={section.id} initial={note} />}
 
       {(summary || (aiEnabled && hasAccess)) && (
       <div className="border rounded-lg p-4 space-y-2">

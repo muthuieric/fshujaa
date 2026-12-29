@@ -10,6 +10,7 @@ const tabs = [
   ["Quizzes", "quizzes"],
   ["Assignments", "assignments"],
   ["Announcements", "announcements"],
+  ["Live classes", "live"],
   ["Students", "students"],
 ] as const;
 

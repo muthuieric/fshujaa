@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart4, BookOpen, ShieldCheck } from "lucide-react";
+import { BarChart4, BookOpen, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -14,6 +14,7 @@ const Sidebar = ({ isAdmin }: { isAdmin: boolean }) => {
       label: "Performance",
       path: "/instructor/performance",
     },
+    { icon: <Users />, label: "Groups", path: "/instructor/groups" },
     ...(isAdmin ? [{ icon: <ShieldCheck />, label: "Admin", path: "/admin" }] : []),
   ];
 

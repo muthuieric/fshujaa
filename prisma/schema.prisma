@@ -118,6 +118,10 @@ model Course {
   discussions   Discussion[]
   announcements Announcement[]
   coupons       Coupon[]
+  liveClasses   LiveClass[]
+  paths         LearningPathCourse[]
+  groups        GroupCourse[]
+  savedBy       SavedCourse[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -164,6 +168,8 @@ model Section {
   titleSw       String?
   descriptionSw String? @db.Text
   summary     String?   @db.Text
+  // Starter HTML for the practice editor. Empty means the lesson has none
+  practiceCode String?  @db.Text
   position    Int
   isPublished Boolean   @default(false)
   isFree      Boolean   @default(false)
@@ -179,6 +185,7 @@ model Section {
   quizzes     Quiz[]
   assignments Assignment[]
   discussions Discussion[]
+  notes       LessonNote[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -531,4 +538,111 @@ model AiUsage {
   count  Int    @default(0)
 
   @@id([userId, day])
+}
+
+/// Courses to take in order, such as "Become a web developer". Made by admins.
+model LearningPath {
+  id          String  @id @default(uuid())
+  title       String
+  description String  @db.Text
+  isPublished Boolean @default(false)
+  courses     LearningPathCourse[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model LearningPathCourse {
+  pathId   String
+  path     LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+  courseId String
+  course   Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  position Int
+
+  @@id([pathId, courseId])
+  @@index([courseId])
+}
+
+/// A school, youth centre or class. Its leader sees members' progress in the group's courses only.
+model Group {
+  id       String @id @default(uuid())
+  name     String
+  leaderId String
+  joinCode String @unique
+
+  courses GroupCourse[]
+  members GroupMember[]
+
+  createdAt DateTime @default(now())
+
+  @@index([leaderId])
+}
+
+model GroupCourse {
+  groupId  String
+  group    Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, courseId])
+  @@index([courseId])
+}
+
+model GroupMember {
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  studentId String
+  joinedAt  DateTime @default(now())
+
+  @@id([groupId, studentId])
+  @@index([studentId])
+}
+
+/// A lesson held at a set time on Google Meet, Zoom or similar.
+model LiveClass {
+  id              String   @id @default(uuid())
+  courseId        String
+  course          Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title           String
+  startsAt        DateTime
+  durationMinutes Int
+  joinUrl         String   @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@index([courseId, startsAt])
+}
+
+/// A student's own note on a lesson. Nobody else can read it.
+model LessonNote {
+  studentId String
+  sectionId String
+  section   Section  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  body      String   @db.Text
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@id([studentId, sectionId])
+  @@index([sectionId])
+}
+
+model SavedCourse {
+  studentId String
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([studentId, courseId])
+  @@index([courseId])
+}
+
+/// A page a student can share with employers. Private until they turn it on.
+model SkillsProfile {
+  userId       String  @id
+  slug         String  @unique
+  name         String
+  headline     String?
+  portfolioUrl String?
+  isPublic     Boolean @default(false)
+
+  updatedAt DateTime @default(now()) @updatedAt
 }

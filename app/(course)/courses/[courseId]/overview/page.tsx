@@ -4,6 +4,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import EnrollButton from "@/components/courses/EnrollButton";
+import SaveCourseButton from "@/components/courses/SaveCourseButton";
+import LiveClassCard from "@/components/live/LiveClassCard";
+import { getUpcoming, startedRecently } from "@/lib/calendar";
 import { aiEnabled } from "@/lib/ai";
 import { getCourseAccess } from "@/lib/access";
 import { db } from "@/lib/db";
@@ -71,6 +74,11 @@ const CourseOverview = async (props: {
     ? (await db.certificate.findUnique({ where: { studentId_courseId: { studentId: userId, courseId: course.id } } })) ||
       (isEnrolled ? await issueCertificateIfEligible(userId, course.id) : null)
     : null;
+  const [saved, liveClasses] = await Promise.all([
+    userId ? db.savedCourse.findUnique({ where: { studentId_courseId: { studentId: userId, courseId: course.id } } }) : null,
+    hasAccess ? db.liveClass.findMany({ where: { courseId: course.id, startsAt: { gt: startedRecently() } } }) : [],
+  ]);
+  const upcomingClasses = getUpcoming(liveClasses);
   const nextStep = getNextStep(course);
   const avgRating = course.reviews.length
     ? (course.reviews.reduce((a, r) => a + r.rating, 0) / course.reviews.length).toFixed(1)
@@ -125,6 +133,7 @@ const CourseOverview = async (props: {
       {!isEnrolled && !isInstructor && searchParams.payment !== "pending" && (
         <div className="flex flex-wrap items-center gap-3">
           <EnrollButton courseId={course.id} price={course.price} />
+          {userId && <SaveCourseButton courseId={course.id} initial={!!saved} />}
           <p className="text-muted-foreground">{t(course.quizzes.length > 0
               ? "Complete every lesson and pass every quiz to earn a certificate."
               : "Complete every lesson to earn a certificate.")}</p>
@@ -135,6 +144,13 @@ const CourseOverview = async (props: {
         <Link href={nextStep.href} className="self-start">
           <Button>{t("Continue: {title}", { title: nextStep.title })}</Button>
         </Link>
+      )}
+
+      {upcomingClasses.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="font-bold">{t("Live classes")}:</p>
+          {upcomingClasses.map((live) => <LiveClassCard key={live.id} live={live} />)}
+        </div>
       )}
 
       {hasAccess && course.announcements.map((item) => (

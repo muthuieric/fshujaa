@@ -33,9 +33,18 @@ const Topbar = () => {
     { label: "Certificates", path: "/certificates" },
   ];
 
+  // Shown in the phone menu. On larger screens these are on the Learning page
+  const learningRoutes = [
+    { label: "Learning paths", path: "/paths" },
+    { label: "Calendar", path: "/calendar" },
+    { label: "My groups", path: "/groups" },
+    { label: "My skills profile", path: "/settings/profile" },
+  ];
+
   const sidebarRoutes = [
     { label: "Lessons", path: "/instructor/courses" },
     { label: "Performance", path: "/instructor/performance" },
+    { label: "Groups", path: "/instructor/groups" },
   ];
 
   // Checks for new notifications whenever the page changes
@@ -131,6 +140,12 @@ const Topbar = () => {
                 ))}
               </div>
               
+              <div className="flex flex-col gap-4 border-t pt-4">
+                {learningRoutes.map((route) => (
+                  <Link href={route.path} key={route.path} className="text-sm font-medium hover:text-shujaa">{t(route.label)}</Link>
+                ))}
+              </div>
+
               {pathName.startsWith("/instructor") && (
                 <div className="flex flex-col gap-4">
                   {sidebarRoutes.map((route) => (

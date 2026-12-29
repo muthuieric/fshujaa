@@ -1,4 +1,6 @@
 import CourseCard from "@/components/courses/CourseCard";
+import Achievements from "@/components/learning/Achievements";
+import { cardInclude, getRecommended } from "@/lib/catalogue";
 import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
 import { Button } from "@/components/ui/button";
@@ -17,8 +19,18 @@ const LearningPage = async () => {
   const t = await getT();
 
   let coursesWithProgress: any[] = [];
+  let saved: Awaited<ReturnType<typeof getRecommended>> = [];
+  let recommended: Awaited<ReturnType<typeof getRecommended>> = [];
   let dbError = false;
   try {
+    [saved, recommended] = await Promise.all([
+      db.course.findMany({
+        where: { isPublished: true, savedBy: { some: { studentId: userId } }, enrollments: { none: { studentId: userId } }, purchases: { none: { customerId: userId } } },
+        include: cardInclude(userId),
+      }),
+      getRecommended(userId),
+    ]);
+    recommended = recommended.filter((course) => !saved.some((item) => item.id === course.id));
     coursesWithProgress = await db.course.findMany({
       where: {
         isPublished: true,
@@ -53,15 +65,20 @@ const LearningPage = async () => {
 
   return (
     <div className="px-4 py-6 md:mt-5 md:px-10 xl:px-16">
-      <div className="flex justify-between items-center gap-3">
+      <div className="flex flex-wrap justify-between items-center gap-3">
         <h1 className="text-2xl font-bold">{t("My Learning")}</h1>
         <div className="flex flex-wrap gap-4 text-sm underline">
+          <Link href="/calendar">{t("Calendar")}</Link>
+          <Link href="/paths">{t("Learning paths")}</Link>
+          <Link href="/groups">{t("My groups")}</Link>
+          <Link href="/settings/profile">{t("My skills profile")}</Link>
           <Link href="/certificates">{t("My certificates")}</Link>
           <Link href="/offline">{t("Offline lessons")}</Link>
           <Link href="/settings/reminders">{t("Reminders")}</Link>
           <Link href="/settings/account">{t("Privacy and data")}</Link>
         </div>
       </div>
+      {coursesWithProgress.length > 0 && <Achievements studentId={userId} />}
       {dbError ? (
         <div className="mt-7 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded p-3">
           {t("We couldn't load your courses. Please try again in a moment.")}
@@ -98,6 +115,16 @@ const LearningPage = async () => {
             );
           })}
         </div>
+      )}
+      {[{ title: "Saved courses", courses: saved }, { title: "Recommended for you", courses: recommended }].map(({ title, courses }) =>
+        courses.length > 0 && (
+          <section key={title} className="mt-12">
+            <h2 className="text-xl font-bold">{t(title)}</h2>
+            <div className="flex flex-wrap gap-7 mt-5">
+              {courses.map((course) => <CourseCard key={course.id} course={course} />)}
+            </div>
+          </section>
+        )
       )}
     </div>
   );

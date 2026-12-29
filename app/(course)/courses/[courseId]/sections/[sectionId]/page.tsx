@@ -65,10 +65,11 @@ const SectionDetailsPage = async (props: {
     );
   }
 
-  const [muxData, resources, progress] = await Promise.all([
+  const [muxData, resources, progress, note] = await Promise.all([
     db.muxData.findUnique({ where: { sectionId } }),
     db.resource.findMany({ where: { sectionId } }),
     db.progress.findUnique({ where: { studentId_sectionId: { studentId: userId, sectionId } } }),
+    db.lessonNote.findUnique({ where: { studentId_sectionId: { studentId: userId, sectionId } }, select: { body: true } }),
   ]);
 
   return (
@@ -80,12 +81,14 @@ const SectionDetailsPage = async (props: {
         html: cleanHtml((language === "sw" && section.descriptionSw) || section.description),
         youtubeUrl: section.youtubeUrl,
         summary: section.summary,
+        practiceCode: section.practiceCode,
       }}
       hasAccess={hasAccess}
       playbackId={muxData?.playbackId}
       resources={resources}
       isCompleted={!!progress?.isCompleted}
       aiEnabled={aiEnabled()}
+      note={note?.body || ""}
     />
   );
 };

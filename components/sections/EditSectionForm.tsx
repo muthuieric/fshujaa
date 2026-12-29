@@ -36,6 +36,7 @@ const formSchema = z.object({
   description: z.string().optional(),
   titleSw: z.string().optional(),
   descriptionSw: z.string().optional(),
+  practiceCode: z.string().max(20_000).optional(),
   youtubeUrl: z.string().optional(), 
   isFree: z.boolean().optional(),
 });
@@ -61,6 +62,7 @@ const EditSectionForm = ({
       description: section.description || "",
       titleSw: section.titleSw || "",
       descriptionSw: section.descriptionSw || "",
+      practiceCode: section.practiceCode || "",
       youtubeUrl: section.youtubeUrl || "", 
       isFree: section.isFree,
     },
@@ -212,6 +214,23 @@ const EditSectionForm = ({
 />
 
 
+
+          <FormField
+            control={form.control}
+            name="practiceCode"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Code practice (optional)</FormLabel>
+                <FormDescription>
+                  Students get an editor that starts with this code, and see the result when they press Run. Use HTML, with CSS in a style tag and JavaScript in a script tag.
+                </FormDescription>
+                <FormControl>
+                  <textarea rows={8} spellCheck={false} placeholder={"<h1>Hello, Kenya!</h1>\n<style>\n  h1 { color: green; }\n</style>"} className="w-full border rounded-md px-3 py-2 font-mono text-sm" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
           <div className="border rounded-lg p-4 space-y-5">
             <div>

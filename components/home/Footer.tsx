@@ -25,7 +25,7 @@ const Footer: React.FC = () => {
         <div className="p-2">
           <ul>
             <p className="text-gray-800 font-bold text-lg pb-2">{t("Sections")}</p>
-            {[["Home", "/"], ["Courses", "/coursescategory"], ["Teach on F-Shujaa", "/teach"], ["Privacy", "/privacy"], ["Terms of use", "/terms"]].map(([label, href]) => (
+            {[["Home", "/"], ["Courses", "/coursescategory"], ["Learning paths", "/paths"], ["Teach on F-Shujaa", "/teach"], ["Privacy", "/privacy"], ["Terms of use", "/terms"]].map(([label, href]) => (
               <li key={href} className="text-gray-500 text-sm pb-1 font-semibold">
                 <Link href={href} className="hover:text-shujaa-dark">{t(label)}</Link>
               </li>

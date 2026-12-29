@@ -1,35 +1,6 @@
-import { db } from "@/lib/db";
-import getCoursesByCategory from "@/app/actions/getCourses";
-import Categories from "@/components/custom/Categories";
-import CourseCard from "@/components/courses/CourseCard";
+import Catalogue from "@/components/courses/Catalogue";
+import type { CatalogueSearch } from "@/lib/catalogue";
 
-// Read the database on every visit, not once at build time
-export const dynamic = "force-dynamic";
-
-export default async function Coursescategory() {
-  const categories = await db.category.findMany({
-    orderBy: {
-      name: "asc",
-    },
-    include: {
-      subCategories: {
-        orderBy: {
-          name: "asc",
-        },
-      },
-    },
-  });
-
-  const courses = await getCoursesByCategory(null);
-  return (
-    <div className="md:mt-5 md:px-10 xl:px-16 pb-16">
-      <Categories categories={categories} selectedCategory={null} />
-      <div className="flex flex-wrap gap-7 justify-center">
-        {courses.map((course) => (
-          <CourseCard key={course.id} course={course} />
-        ))}
-      </div>
-      
-    </div>
-  );
+export default async function CoursesPage(props: { searchParams: Promise<CatalogueSearch> }) {
+  return <Catalogue categoryId={null} search={await props.searchParams} />;
 }

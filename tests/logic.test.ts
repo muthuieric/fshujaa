@@ -2,13 +2,16 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { test } from "node:test";
 
+import { getBadges, getPoints, getStreaks } from "@/lib/achievements";
+import { toCalendarFile } from "@/lib/calendar";
+import { createJoinCode, tidyJoinCode } from "@/lib/groups";
 import { translate } from "@/lib/i18n";
 import { isPaystackWebhook } from "@/lib/paystack";
 import { toKenyanMobile } from "@/lib/phone";
 import { gradeQuiz, quizSchema } from "@/lib/quiz";
 import { cleanHtml } from "@/lib/richText";
 import { getNextStep } from "@/lib/steps";
-import { submissionSchema } from "@/lib/validation";
+import { liveClassSchema, submissionSchema } from "@/lib/validation";
 
 const questions = [
   { id: "a", points: 1, correctAnswer: [0] },
@@ -82,4 +85,41 @@ test("submitted files must be uploads on this site", () => {
 test("translations fill in values and fall back to English", () => {
   assert.equal(translate("sw", "{count} lessons", { count: 3 }), "Masomo 3");
   assert.equal(translate("sw", "Not translated yet"), "Not translated yet");
+});
+
+test("streaks use Kenyan days and survive until the end of today", () => {
+  const at = (text: string) => new Date(text);
+  // 22:30 UTC is already the next day in Kenya
+  const days = [at("2026-12-26T10:00:00Z"), at("2026-12-27T22:30:00Z"), at("2026-12-27T08:00:00Z"), at("2026-12-29T07:00:00Z")];
+  assert.deepEqual(getStreaks(days, at("2026-12-30T12:00:00Z")), { current: 4, best: 4 });
+  assert.deepEqual(getStreaks(days, at("2026-12-30T21:30:00Z")), { current: 0, best: 4 });
+  assert.deepEqual(getStreaks([], at("2026-12-30T12:00:00Z")), { current: 0, best: 0 });
+});
+
+test("points and badges follow the work done", () => {
+  const totals = { lessons: 10, quizzes: 1, hasFullMarks: false, certificates: 1, bestStreak: 6 };
+  assert.equal(getPoints(totals), 220);
+  assert.deepEqual(getBadges(totals).filter((badge) => badge.isEarned).map((badge) => badge.name), ["First lesson", "10 lessons", "First quiz passed", "First certificate"]);
+});
+
+test("calendar files are valid and safe", () => {
+  const file = toCalendarFile({
+    id: "x", title: "Maswali; week 2, part 1\nBEGIN:VEVENT " + "é".repeat(80), joinUrl: "https://meet.google.com/abc",
+    startsAt: new Date("2027-01-05T14:00:00Z"), durationMinutes: 90, createdAt: new Date("2026-12-30T00:00:00Z"),
+  });
+  assert.match(file, /DTSTART:20270105T140000Z\r\nDTEND:20270105T153000Z\r\n/);
+  assert.match(file, /SUMMARY:Maswali\\; week 2\\, part 1\\nBEGIN/);
+  assert.equal(file.split("\r\n").filter((line) => line === "BEGIN:VEVENT").length, 1);
+  assert.ok(file.split("\r\n").every((line) => Buffer.byteLength(line) <= 75));
+});
+
+test("join codes are easy to copy and forgiving to type", () => {
+  assert.match(createJoinCode(), /^[A-HJ-NP-Z2-9]{8}$/);
+  assert.equal(tidyJoinCode(" abcd-2345 "), "ABCD2345");
+});
+
+test("links people add must be https", () => {
+  const live = (joinUrl: string) => liveClassSchema.safeParse({ courseId: "c", title: "Live", startsAt: "2999-01-01T10:00:00+03:00", durationMinutes: 60, joinUrl }).success;
+  assert.equal(live("https://meet.google.com/abc"), true);
+  for (const bad of ["javascript:alert(1)", "http://x.example", "meet.google.com/abc", ""]) assert.equal(live(bad), false);
 });
