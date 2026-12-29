@@ -12,10 +12,6 @@ const CourseDetailsLayout = async (props: {
   const params = await props.params;
   const { userId } = await auth();
 
-  if (!userId) {
-    return redirect("/sign-in");
-  }
-
   const course = await db.course.findUnique({
     where: {
       id: params.courseId,
@@ -32,7 +28,8 @@ const CourseDetailsLayout = async (props: {
     },
   });
 
-  if (!course) {
+  // Drafts are for their instructor only
+  if (!course || (!course.isPublished && course.instructorId !== userId)) {
     return redirect("/");
   }
 

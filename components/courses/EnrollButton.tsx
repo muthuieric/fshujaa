@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
+import { useAuth } from "@clerk/nextjs";
 import axios from "axios";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -15,9 +16,14 @@ const EnrollButton = ({ courseId, price }: { courseId: string; price: number | n
   const t = useT();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const { isSignedIn } = useAuth();
   const isFree = !price || price <= 0;
 
   const onClick = async () => {
+    if (!isSignedIn) {
+      window.location.assign(`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname)}`);
+      return;
+    }
     try {
       setIsLoading(true);
       if (isFree) {

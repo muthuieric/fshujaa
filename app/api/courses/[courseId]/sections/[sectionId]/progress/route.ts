@@ -4,6 +4,7 @@ import { getCourseWithAccess } from "@/lib/access";
 import { NextRequest, NextResponse } from "next/server";
 import { ensureEnrollment, issueCertificateIfEligible } from "@/lib/learning";
 import { errorResponse } from "@/lib/api";
+import { requireReady } from "@/lib/accountSetup";
 
 export const POST = async (
   req: NextRequest,
@@ -16,6 +17,7 @@ export const POST = async (
     if (!userId) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
+    await requireReady(userId);
 
     const { courseId, sectionId } = params;
 

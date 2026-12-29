@@ -1,4 +1,5 @@
 import { clerkClient, auth } from "@clerk/nextjs/server";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -15,12 +16,23 @@ import { issueCertificateIfEligible } from "@/lib/learning";
 import { DEFAULT_PASS_SCORE } from "@/lib/quiz";
 import { getT } from "@/lib/i18n/server";
 import { cleanHtml } from "@/lib/richText";
+import { siteUrl } from "@/lib/site";
 import { getNextStep } from "@/lib/steps";
 import { Button } from "@/components/ui/button";
 import ReadText from "@/components/custom/ReadText";
 import SectionMenu from "@/components/layout/SectionMenu";
 import CourseReviews from "@/components/reviews/CourseReviews";
 import AITutor from "@/components/ai/AITutor";
+
+/** What search engines and shared links show. */
+export async function generateMetadata(props: { params: Promise<{ courseId: string }> }): Promise<Metadata> {
+  const { courseId } = await props.params;
+  const course = await db.course.findUnique({ where: { id: courseId, isPublished: true }, select: { title: true, subtitle: true, description: true, imageUrl: true } });
+  if (!course) return {};
+  const description = (course.subtitle || cleanHtml(course.description).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).slice(0, 160);
+  const images = course.imageUrl && siteUrl() ? [`${siteUrl()}${course.imageUrl}`] : undefined;
+  return { title: `${course.title} | F-Shujaa`, description, openGraph: { title: course.title, description, images } };
+}
 
 const CourseOverview = async (props: {
   params: Promise<{ courseId: string }>;

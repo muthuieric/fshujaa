@@ -10,6 +10,8 @@ export const auditActions = {
   "post.kept": "Kept a reported post",
   "path.saved": "Saved a learning path",
   "path.deleted": "Deleted a learning path",
+  "payment.refunded": "Started a refund",
+  "consent.confirmed": "Confirmed a parent's consent",
   "role.changed": "Changed someone's role",
 };
 

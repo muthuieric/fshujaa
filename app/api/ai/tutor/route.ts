@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { z } from "zod";
 import { AI_LIMIT_MESSAGE, aiEnabled, generateAIResponse, takeAiRequest } from "@/lib/ai";
 import { errorResponse } from "@/lib/api";
+import { requireReady } from "@/lib/accountSetup";
 
 const schema = z.object({ courseId: z.string().min(1), question: z.string().trim().min(1).max(1000) });
 
@@ -12,6 +13,7 @@ export async function POST(req: NextRequest) {
   try {
     const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
+    await requireReady(userId);
     if (!aiEnabled()) return new NextResponse("AI is not set up", { status: 503 });
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) return new NextResponse("Ask a question of up to 1,000 characters", { status: 400 });

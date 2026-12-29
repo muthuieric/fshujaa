@@ -9,7 +9,7 @@ import { getLanguage, getT } from "@/lib/i18n/server";
 const AssignmentPage = async (props: { params: Promise<{ courseId: string; assignmentId: string }> }) => {
   const { courseId, assignmentId } = await props.params;
   const { userId } = await auth();
-  if (!userId) return redirect("/sign-in");
+  if (!userId) return redirect(`/sign-in?redirect_url=${encodeURIComponent(`/courses/${courseId}/assignments/${assignmentId}`)}`);
   const [t, language] = await Promise.all([getT(), getLanguage()]);
 
   const assignment = await db.assignment.findUnique({

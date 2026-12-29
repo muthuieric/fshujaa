@@ -17,6 +17,10 @@ export async function exportAccount(userId: string) {
     certificates: await tx.certificate.findMany({ ...own, select: { certificateNo: true, studentName: true, courseTitle: true, issuedAt: true } }),
     reviews: await tx.review.findMany({ ...own, select: { courseId: true, rating: true, comment: true, createdAt: true } }),
     discussions: await tx.discussion.findMany({ where: { authorId: userId }, select: { courseId: true, title: true, body: true, createdAt: true } }),
+    accountSetup: await tx.accountSetup.findUnique({
+      where: { userId },
+      select: { isAdult: true, guardianName: true, guardianContact: true, agreedAt: true, createdAt: true },
+    }),
     // Amounts are in cents: 10000 is KES 100
     payments: await tx.payment.findMany({ ...own, select: { reference: true, amount: true, currency: true, status: true, paidAt: true, courseTitle: true } }),
     notifications: await tx.notification.findMany({ where: { userId }, select: { title: true, body: true, createdAt: true } }),
@@ -98,6 +102,7 @@ export async function eraseAccount(userId: string) {
     db.groupMember.deleteMany({ where: { studentId: userId } }),
     db.group.deleteMany({ where: { leaderId: userId } }),
     db.skillsProfile.deleteMany({ where: { userId } }),
+    db.accountSetup.deleteMany({ where: { userId } }),
     db.staffMember.deleteMany({ where: { userId } }),
   ]);
 }

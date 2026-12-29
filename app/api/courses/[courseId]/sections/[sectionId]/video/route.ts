@@ -19,9 +19,13 @@ export async function POST(req: NextRequest, props: Props) {
     const section = await findOwnSection(props);
     if (!section) return new NextResponse("Section Not Found", { status: 404 });
 
+    const { captions } = await req.json().catch(() => ({ captions: false }));
     const upload = await mux().video.uploads.create({
       cors_origin: req.nextUrl.origin,
-      new_asset_settings: { playback_policy: ["public"], passthrough: section.id },
+      new_asset_settings: { playback_policy: ["public"], passthrough: section.id,
+        // Mux writes these from the speech. It has no Kiswahili, so instructors choose when to use it
+        ...(captions === true ? { inputs: [{ generated_subtitles: [{ language_code: "en", name: "English" }] }] } : {}),
+      },
     });
     return NextResponse.json({ uploadId: upload.id, url: upload.url });
   } catch (err) {

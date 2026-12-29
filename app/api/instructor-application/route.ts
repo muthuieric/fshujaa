@@ -4,6 +4,8 @@ import { z } from "zod";
 import { hasPermission } from "@/lib/roles";
 import { db } from "@/lib/db";
 import { errorResponse } from "@/lib/api";
+import { requireReady } from "@/lib/accountSetup";
+import { limitRequests } from "@/lib/rateLimit";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Add your full name").max(120),
@@ -15,6 +17,8 @@ export async function POST(req: NextRequest) {
     const user = await currentUser();
     const email = user?.primaryEmailAddress?.emailAddress;
     if (!user || !email) return new NextResponse("Unauthorized", { status: 401 });
+    await limitRequests("application", user.id);
+    await requireReady(user.id);
 
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) return new NextResponse(parsed.error.issues[0].message, { status: 400 });

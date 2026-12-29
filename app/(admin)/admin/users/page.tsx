@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { db } from "@/lib/db";
 import { paginate, pick, readSearch, type SearchParams } from "@/lib/listing";
 import type { Role } from "@/lib/permissions";
-import { isMainAdmin, mainAdminEmails, requirePage } from "@/lib/roles";
+import { mainAdminEmails } from "@/lib/adminEmails";
+import { isMainAdmin, requirePage } from "@/lib/roles";
 import { getUsers, searchUsers } from "@/lib/users";
 
 const filters: ListFilter[] = [

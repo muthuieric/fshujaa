@@ -3,6 +3,7 @@ import { z } from "zod";
 import { handle, refuse } from "@/lib/api";
 import { recordAction } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { emailAbout } from "@/lib/eventEmail";
 import { createNotification } from "@/lib/notifications";
 import { requirePermission } from "@/lib/roles";
 
@@ -29,12 +30,12 @@ export const PATCH = (req: NextRequest, props: { params: Promise<{ courseId: str
       await tx.course.update({ where: { id: course.id }, data: { reviewStatus: status, reviewNote: note || null, isPublished: approved } });
       await recordAction(actorId, approved ? "course.approved" : "course.rejected", [course.title, note].filter(Boolean).join(": "), tx);
     });
-    await createNotification({
-      userId: course.instructorId,
-      type: "COURSE_UPDATE",
+    const event = {
       title: approved ? "Your course is live" : "Your course needs changes",
       body: approved ? `"${course.title}" was approved and published.` : `"${course.title}": ${note || "It wasn't approved."}`,
       link: `/instructor/courses/${course.id}/basic`,
-    });
+    };
+    await createNotification({ userId: course.instructorId, type: "COURSE_UPDATE", ...event });
+    emailAbout([course.instructorId], event);
     return NextResponse.json({ ok: true });
   });

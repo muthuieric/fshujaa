@@ -5,6 +5,8 @@ import { handle, refuse } from "@/lib/api";
 import { db } from "@/lib/db";
 import { tidyJoinCode } from "@/lib/groups";
 import { getUserNames } from "@/lib/users";
+import { requireReady } from "@/lib/accountSetup";
+import { limitRequests } from "@/lib/rateLimit";
 
 const schema = z.object({ code: z.string().max(50), confirm: z.boolean() });
 
@@ -13,6 +15,8 @@ export const POST = (req: NextRequest) =>
   handle("GROUPS_JOIN", async () => {
     const { userId } = await auth();
     if (!userId) return refuse("Unauthorized", 401);
+    await limitRequests("join-group", userId);
+    await requireReady(userId);
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) return refuse("Enter the group code", 400);
 

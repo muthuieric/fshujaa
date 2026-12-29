@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { useT } from "@/lib/i18n/client";
 import { errorMessage } from "@/lib/errorMessage";
 
-const ReminderForm = (initial: { email: boolean; sms: boolean; phone: string }) => {
+const ReminderForm = (initial: { email: boolean; events: boolean; sms: boolean; phone: string }) => {
   const t = useT();
   const [values, setValues] = useState(initial);
   const [isSaving, setIsSaving] = useState(false);
@@ -34,6 +34,10 @@ const ReminderForm = (initial: { email: boolean; sms: boolean; phone: string }) 
       <label className="flex items-center justify-between gap-3 border rounded-lg p-4 text-sm font-medium">
         {t("Email reminders")}
         <Switch checked={values.email} onCheckedChange={(email) => setValues({ ...values, email })} />
+      </label>
+      <label className="flex items-center justify-between gap-3 border rounded-lg p-4 text-sm font-medium">
+        {t("Emails about grades, live classes and announcements")}
+        <Switch checked={values.events} onCheckedChange={(events) => setValues({ ...values, events })} />
       </label>
       <div className="border rounded-lg p-4 space-y-4">
         <label className="flex items-center justify-between gap-3 text-sm font-medium">

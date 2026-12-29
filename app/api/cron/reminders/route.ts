@@ -3,16 +3,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { translate, type Language } from "@/lib/i18n";
 import { channels, sendEmail, sendSms } from "@/lib/messaging";
+import { siteUrl } from "@/lib/site";
 import { getNextStep } from "@/lib/steps";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const MAX_PER_RUN = 100;
-const WEEK = 7 * 24 * 60 * 60 * 1000;
-
-const siteUrl = () =>
-  process.env.APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+const DAY = 24 * 60 * 60 * 1000;
+const WEEK = 7 * DAY;
 
 /**
  * Reminds students who joined a course but stopped for 3 days or more.
@@ -23,6 +22,13 @@ export async function GET(req: NextRequest) {
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
+
+  // Tidy up things nobody needs any more
+  await Promise.all([
+    db.rateLimit.deleteMany({ where: { expiresAt: { lt: new Date() } } }),
+    db.errorLog.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 30 * DAY) } } }),
+    db.contact.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 365 * DAY) } } }),
+  ]);
 
   const ready = channels();
   const base = siteUrl();

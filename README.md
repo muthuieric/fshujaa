@@ -42,9 +42,9 @@ Add these in Vercel under Settings → Environment Variables, then redeploy.
 | `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET` | Uploaded videos (Mux) | For uploads |
 | `PAYSTACK_SECRET_KEY`, `PAYSTACK_WEBHOOK_SECRET` | M-Pesa and card payments. Webhook: `/api/payments/webhook` | For paid courses |
 | `CRON_SECRET` | Protects the daily reminder job. Any random text of 16+ letters and numbers | For reminders |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Email reminders (Resend) | Optional |
-| `AT_API_KEY`, `AT_USERNAME`, `AT_SENDER_ID` | SMS reminders (Africa's Talking) | Optional |
-| `APP_URL` | Site address used in reminders, if it isn't the main Vercel domain | Optional |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Emails (Resend): parent permission, grades, live classes, announcements, reminders, and alerts to you when something breaks | Needed before under-18s join |
+| `AT_API_KEY`, `AT_USERNAME`, `AT_SENDER_ID` | SMS (Africa's Talking): parent permission and reminders | Optional |
+| `APP_URL` | Site address used in messages and search engines, if it isn't the main Vercel domain | Optional |
 | `OPENAI_API_KEY` | AI tutor and lesson summaries | Optional |
 | `AI_DAILY_LIMIT` | AI requests each person can make per day (20 if unset) | Optional |
 
@@ -68,6 +68,15 @@ Plain `db` skips those rules. Use it only for work that crosses people, such as 
 
 - Have someone qualified check the drafts in `app/(home)/privacy/page.tsx` and `app/(home)/terms/page.tsx` against Kenyan law, and agree a refund policy.
 - Reported posts wait for you on `/admin/posts`.
+
+## Running the site
+
+- **Refunds:** `/admin/payments`. In Paystack, keep the webhook pointed at `/api/payments/webhook`, which also receives refund updates. Test one with test keys first, and ask Paystack how M-Pesa refunds work for your account.
+- **Parent permission:** students under 18 can't start until a guardian agrees through the link we send. `/admin/consents` is for signed paper forms.
+- **Errors:** `/admin/errors` lists unexpected failures from the last 30 days, and the main admins get an email. Point a free uptime monitor at `/api/health` to hear when the site is down.
+- **Messages:** `/admin/messages` holds what people send from `/contact`.
+- **Social media:** add your links at the top of `components/home/Footer.tsx`.
+- **Request limits:** `lib/rateLimit.ts`.
 
 ## Checks
 

@@ -42,7 +42,7 @@ const CourseQuizzesPage = async (props: { params: Promise<{ courseId: string }>;
     orderBy: [sort === "title" ? { title: "asc" } : { createdAt: sort === "newest" ? "desc" : "asc" }, { id: "asc" }],
     skip: list.skip,
     take: list.take,
-    select: { id: true, title: true, isPublished: true, passScore: true, _count: { select: { questions: true, attempts: true } } },
+    select: { id: true, title: true, isPublished: true, passScore: true, _count: { select: { questions: true, attempts: { where: { submittedAt: { not: null } } } } } },
   });
 
   const base = `/instructor/courses/${course.id}`;

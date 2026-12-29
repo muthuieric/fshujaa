@@ -13,6 +13,10 @@ export const permissions = {
   "paths:manage": ["ADMIN"],
   "reports:view": ["ADMIN"],
   "log:view": ["ADMIN"],
+  "payments:manage": ["ADMIN"],
+  "messages:manage": ["ADMIN"],
+  "consents:manage": ["ADMIN"],
+  "errors:view": ["ADMIN"],
 } satisfies Record<string, Role[]>;
 
 export type Permission = keyof typeof permissions;

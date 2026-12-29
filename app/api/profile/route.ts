@@ -4,11 +4,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { handle, refuse } from "@/lib/api";
 import { asUser } from "@/lib/asUser";
 import { profileSchema } from "@/lib/validation";
+import { requireReady } from "@/lib/accountSetup";
 
 export const PUT = (req: NextRequest) =>
   handle("PROFILE_PUT", async () => {
     const user = await currentUser();
     if (!user) return refuse("Unauthorized", 401);
+    await requireReady(user.id);
     const parsed = profileSchema.safeParse(await req.json());
     if (!parsed.success) return refuse(parsed.error.issues[0].message, 400);
 

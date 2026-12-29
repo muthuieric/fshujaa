@@ -70,6 +70,8 @@ model ReminderSettings {
   userId     String    @id
   email      Boolean   @default(true)
   sms        Boolean   @default(false)
+  // Emails about grades, live classes and announcements
+  events     Boolean   @default(true)
   phone      String?
   language   String    @default("en")
   token      String    @unique @default(uuid())
@@ -82,6 +84,8 @@ model ReminderSettings {
 enum PaymentStatus {
   PENDING
   SUCCESS
+  REFUND_PENDING
+  REFUNDED
 }
 
 model Course {
@@ -272,7 +276,10 @@ model Quiz {
   title       String
   description String? @db.Text
   isPublished Boolean @default(false)
+  // Minutes
   timeLimit   Int?
+  maxAttempts Int?
+  shuffle     Boolean @default(false)
   passScore   Int?    @default(70)
 
   courseId  String
@@ -493,6 +500,9 @@ model Payment {
   status    PaymentStatus @default(PENDING)
   paidAt    DateTime?
 
+  refundReason String?   @db.Text
+  refundedAt   DateTime?
+
   // Payment records are kept even if the course is deleted
   courseTitle String  @db.Text
   courseId    String?
@@ -511,6 +521,7 @@ model Contact {
   email     String
   phone     String?
   message   String
+  handledAt DateTime?
   createdAt DateTime @default(now())
 }
 
@@ -668,4 +679,46 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([action, createdAt])
+}
+
+/// Whether someone may use the site: adults say so themselves, and a parent or guardian agrees for under-18s.
+model AccountSetup {
+  userId            String    @id
+  isAdult           Boolean
+  guardianName      String?
+  guardianContact   String?
+  // The link sent to the guardian holds the token itself. Only its fingerprint is kept
+  guardianTokenHash String?   @unique
+  // Empty until they may use the site
+  agreedAt          DateTime?
+  declinedAt        DateTime?
+  // An admin's id, when they hold a signed paper form
+  confirmedBy       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([isAdult, agreedAt])
+}
+
+/// Counts requests per person in a period of time, to stop flooding and guessing.
+model RateLimit {
+  key       String
+  period    Int
+  count     Int
+  expiresAt DateTime
+
+  @@id([key, period])
+  @@index([expiresAt])
+}
+
+/// Unexpected failures. The id is the reference people see.
+model ErrorLog {
+  id      String @id
+  source  String
+  message String @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

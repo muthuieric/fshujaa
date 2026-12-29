@@ -12,8 +12,12 @@ const links: [label: string, href: string, permission: Permission][] = [
   ["Instructors", "/admin/instructors", "approvals:manage"],
   ["Reported posts", "/admin/posts", "posts:moderate"],
   ["Learning paths", "/admin/paths", "paths:manage"],
+  ["Payments", "/admin/payments", "payments:manage"],
+  ["Messages", "/admin/messages", "messages:manage"],
+  ["Parent consent", "/admin/consents", "consents:manage"],
   ["Impact report", "/admin/reports", "reports:view"],
   ["Activity log", "/admin/log", "log:view"],
+  ["Errors", "/admin/errors", "errors:view"],
 ];
 
 const AdminLayout = async ({ children }: { children: React.ReactNode }) => {

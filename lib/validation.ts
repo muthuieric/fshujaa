@@ -22,6 +22,7 @@ export const sectionUpdateSchema = z.object({
   titleSw: z.string().trim().max(190).optional(),
   descriptionSw: z.string().optional(),
   practiceCode: z.string().max(20_000).optional(),
+  transcript: z.string().max(100_000).optional(),
 });
 
 export const resourceSchema = z.object({ name: z.string().trim().min(2).max(190), fileUrl: uploadUrl("resources") });

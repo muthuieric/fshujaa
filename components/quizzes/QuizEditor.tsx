@@ -128,6 +128,23 @@ const QuizEditor = ({ courseId, quizId, initial }: { courseId: string; quizId?: 
         />
       </label>
 
+      <div className="flex flex-wrap gap-5">
+        <label className="block space-y-2 text-sm font-medium">
+          <span>Time limit in minutes (optional)</span>
+          <Input type="number" min={1} max={300} className="w-28" value={quiz.timeLimit ?? ""} onChange={(e) => setQuiz({ ...quiz, timeLimit: e.target.value ? Number(e.target.value) : null })} />
+        </label>
+        <label className="block space-y-2 text-sm font-medium">
+          <span>Attempts allowed (optional)</span>
+          <Input type="number" min={1} max={20} className="w-28" value={quiz.maxAttempts ?? ""} onChange={(e) => setQuiz({ ...quiz, maxAttempts: e.target.value ? Number(e.target.value) : null })} />
+        </label>
+      </div>
+      {quiz.maxAttempts && (
+        <p className="text-sm text-muted-foreground">Students who use every attempt without passing can&apos;t earn the certificate. Raise this number to give everyone another go.</p>
+      )}
+      <label className="flex items-center gap-3 text-sm font-medium">
+        <Switch aria-label="Shuffle" checked={!!quiz.shuffle} onCheckedChange={(shuffle) => setQuiz({ ...quiz, shuffle })} /> Mix up the order of questions and answers
+      </label>
+
       {quiz.questions.map((question, index) => (
         <fieldset key={index} className="border rounded-lg p-4 space-y-4">
           <legend className="px-1 font-semibold">Question {index + 1}</legend>

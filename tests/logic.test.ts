@@ -9,6 +9,9 @@ import { errorResponse, HttpError } from "@/lib/api";
 import { errorMessage } from "@/lib/errorMessage";
 import { paginate, pick, readSearch } from "@/lib/listing";
 import { can, permissions, type Permission, type Role } from "@/lib/permissions";
+import { secondsLeft } from "@/lib/attempts";
+import { describeError } from "@/lib/reportError";
+import { shuffled } from "@/lib/shuffle";
 import { translate } from "@/lib/i18n";
 import { isPaystackWebhook } from "@/lib/paystack";
 import { toKenyanMobile } from "@/lib/phone";
@@ -193,4 +196,22 @@ test("people see a helpful message when a request fails", () => {
   assert.equal(errorMessage(failure(500, "Internal Server Error")), "Something went wrong!");
   assert.equal(errorMessage(failure(404, "<!DOCTYPE html>")), "Something went wrong!");
   assert.match(errorMessage(failure()), /Check your internet/);
+});
+
+test("the quiz clock runs from when it started", () => {
+  const start = new Date("2026-12-30T10:00:00Z");
+  assert.equal(secondsLeft(start, 10, new Date("2026-12-30T10:04:00Z")), 360);
+  assert.equal(secondsLeft(start, 10, new Date("2026-12-30T11:00:00Z")), 0);
+});
+
+test("shuffling keeps every item and leaves the original alone", () => {
+  const items = [0, 1, 2, 3, 4, 5, 6, 7];
+  assert.deepEqual([...shuffled(items)].sort(), items);
+  assert.ok(Array.from({ length: 20 }, () => shuffled(items).join()).some((order) => order !== items.join()));
+});
+
+test("error reports keep the reason and drop email addresses", () => {
+  const err = Object.assign(new Error("Invalid call\n\n  data for amina@example.com\nCan't reach amina@example.com"), { code: "P1001" });
+  assert.equal(describeError(err), "Error P1001: Can't reach [email]");
+  assert.equal(describeError("text"), "Unknown error");
 });

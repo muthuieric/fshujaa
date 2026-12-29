@@ -7,6 +7,8 @@ import { db } from "@/lib/db";
 import { CURRENCY } from "@/lib/formatPrice";
 import { startTransaction } from "@/lib/paystack";
 import { errorResponse } from "@/lib/api";
+import { requireReady } from "@/lib/accountSetup";
+import { limitRequests } from "@/lib/rateLimit";
 
 export const POST = async (
   req: NextRequest,
@@ -19,6 +21,8 @@ export const POST = async (
     if (!user || !email) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
+    await limitRequests("checkout", user.id);
+    await requireReady(user.id);
 
     const access = await getCourseWithAccess(user.id, params.courseId);
 

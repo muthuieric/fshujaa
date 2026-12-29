@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { emailAbout } from "@/lib/eventEmail";
 import { createNotification } from "@/lib/notifications";
 import { getInstructorId } from "@/lib/roles";
 import { gradeSchema } from "@/lib/validation";
@@ -31,13 +32,13 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ submiss
       where: { id: submission.id },
       data: { status, grade, feedback: feedback || null, gradedAt: new Date() },
     });
-    await createNotification({
-      userId: submission.studentId,
-      type: "ASSIGNMENT_GRADED",
+    const event = {
       title: status === "GRADED" ? "Your assignment was graded" : "Your assignment needs changes",
       body: status === "GRADED" ? `${assignment.title}: ${grade} out of ${assignment.points}` : `${assignment.title}: ${feedback}`,
       link: `/courses/${assignment.courseId}/assignments/${assignment.id}`,
-    });
+    };
+    await createNotification({ userId: submission.studentId, type: "ASSIGNMENT_GRADED", ...event });
+    emailAbout([submission.studentId], event);
     return NextResponse.json({ ok: true });
   } catch (err) {
     return errorResponse("SUBMISSION_PATCH", err);

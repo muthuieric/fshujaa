@@ -5,14 +5,14 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
 
-const UnsubscribeButton = ({ token }: { token: string }) => {
+const UnsubscribeButton = ({ token, isEvents }: { token: string; isEvents: boolean }) => {
   const t = useT();
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "failed">("idle");
 
   const stop = async () => {
     setStatus("sending");
     try {
-      await axios.post(`/api/reminders/unsubscribe?token=${encodeURIComponent(token)}`);
+      await axios.post(`/api/reminders/unsubscribe?token=${encodeURIComponent(token)}${isEvents ? "&kind=events" : ""}`);
       setStatus("done");
     } catch {
       setStatus("failed");

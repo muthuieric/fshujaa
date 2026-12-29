@@ -4,11 +4,15 @@ import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { paginate, pick } from "@/lib/listing";
 import { errorResponse } from "@/lib/api";
+import { requireReady } from "@/lib/accountSetup";
+import { limitRequests } from "@/lib/rateLimit";
 
 export async function POST(req: NextRequest) {
   try {
     const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
+    await limitRequests("review", userId);
+    await requireReady(userId);
     const { courseId, rating, comment: rawComment } = await req.json();
     const comment = typeof rawComment === "string" ? rawComment.trim().slice(0, 2000) : "";
     if (!courseId || !rating) return new NextResponse("Missing fields", { status: 400 });

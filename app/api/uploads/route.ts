@@ -1,6 +1,9 @@
 import { auth } from "@clerk/nextjs/server";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextRequest, NextResponse } from "next/server";
+import { requireReady } from "@/lib/accountSetup";
+import { limitRequests } from "@/lib/rateLimit";
+import { errorResponse, HttpError } from "@/lib/api";
 import { getUploadRules } from "@/lib/files";
 import { saveLocalFile, usesLocalFiles } from "@/lib/localFiles";
 
@@ -13,13 +16,15 @@ export async function POST(req: NextRequest) {
       request: req,
       onBeforeGenerateToken: async (pathname) => {
         const { userId } = await auth();
-        const rules = userId && (await getUploadRules(userId, pathname));
+        if (userId) await Promise.all([requireReady(userId), limitRequests("upload", userId)]);
+    const rules = userId && (await getUploadRules(userId, pathname));
         if (!rules) throw new Error("Not allowed");
         return { ...rules, addRandomSuffix: true };
       },
     });
     return NextResponse.json(result);
   } catch (err) {
+    if (err instanceof HttpError) return errorResponse("uploads_POST", err);
     console.log("[uploads_POST]", err);
     return new NextResponse("Upload not allowed", { status: 400 });
   }
@@ -31,6 +36,7 @@ export async function PUT(req: NextRequest) {
   try {
     const requested = req.nextUrl.searchParams.get("pathname") || "";
     const { userId } = await auth();
+    if (userId) await Promise.all([requireReady(userId), limitRequests("upload", userId)]);
     const rules = userId && (await getUploadRules(userId, requested));
     const type = (req.headers.get("content-type") || "").split(";")[0];
     const isAllowed = rules && rules.allowedContentTypes.some((allowed) => (allowed.endsWith("*") ? type.startsWith(allowed.slice(0, -1)) : allowed === type));
@@ -44,6 +50,7 @@ export async function PUT(req: NextRequest) {
     await saveLocalFile(pathname, contents);
     return NextResponse.json({ pathname });
   } catch (err) {
+    if (err instanceof HttpError) return errorResponse("uploads_PUT", err);
     console.log("[uploads_PUT]", err);
     return new NextResponse("Upload not allowed", { status: 400 });
   }

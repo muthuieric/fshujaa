@@ -40,10 +40,12 @@ before(async () => {
     await db.notification.create({ data: { userId: studentId, type: "ANNOUNCEMENT", title: "Hi", body: "x" } });
     await db.payment.create({ data: { studentId, courseId: course, courseTitle: "Open", reference: `${studentId}-ref`, amount: 100, currency: "KES" } });
   }
+  await db.accountSetup.createMany({ data: [ann, ben].map((userId) => ({ userId, isAdult: false, guardianName: "G", guardianContact: "0", guardianTokenHash: `hash-${userId}` })) });
   await db.submission.create({ data: { assignmentId, studentId: ben, content: "Ben's work", status: "GRADED", grade: 50 } });
 });
 
 after(async () => {
+  await db.accountSetup.deleteMany({ where: { userId: { in: [ann, ben] } } });
   await db.payment.deleteMany({ where: { studentId: { in: [ann, ben] } } });
   await db.notification.deleteMany({ where: { userId: { in: [ann, ben] } } });
   await db.certificate.deleteMany({ where: { studentId: ben } });
@@ -92,6 +94,13 @@ test("lesson content, quiz answers, join codes and staff tables are out of reach
   await refused(asUser(ann, (tx) => tx.staffMember.findMany()));
   await refused(asUser(ann, (tx) => tx.staffMember.create({ data: { userId: ann, addedBy: ann } })));
   await refused(asUser(ann, (tx) => tx.auditLog.findMany()));
+});
+
+test("students can't approve themselves as a guardian or see the private link", async () => {
+  assert.deepEqual(await asUser(ann, (tx) => tx.accountSetup.findMany({ select: { userId: true } })), [{ userId: ann }]);
+  await refused(asUser(ann, (tx) => tx.accountSetup.findMany({ select: { guardianTokenHash: true } })));
+  await refused(asUser(ann, (tx) => tx.accountSetup.updateMany({ data: { agreedAt: new Date() } })));
+  await refused(asUser(ann, (tx) => tx.rateLimit.deleteMany()));
 });
 
 test("drafts and other courses' live classes stay hidden", async () => {

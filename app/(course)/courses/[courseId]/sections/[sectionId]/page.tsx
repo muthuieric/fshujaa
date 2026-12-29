@@ -20,7 +20,7 @@ const SectionDetailsPage = async (props: {
   const { userId } = await auth();
 
   if (!userId) {
-    return redirect("/sign-in");
+    return redirect(`/sign-in?redirect_url=${encodeURIComponent(`/courses/${courseId}/sections/${sectionId}`)}`);
   }
 
   // Only menu fields for the other lessons: this object is sent to the browser
@@ -87,6 +87,7 @@ const SectionDetailsPage = async (props: {
         youtubeUrl: section.youtubeUrl,
         summary: section.summary,
         practiceCode: section.practiceCode,
+        transcript: section.transcript,
       }}
       hasAccess={hasAccess}
       playbackId={muxData?.playbackId}

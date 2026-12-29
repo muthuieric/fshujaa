@@ -2,10 +2,9 @@ import { auth, currentUser, type User } from "@clerk/nextjs/server";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { HttpError } from "@/lib/api";
+import { mainAdminEmails } from "@/lib/adminEmails";
 import { db } from "@/lib/db";
 import { can, type Permission, type Role } from "@/lib/permissions";
-
-export const mainAdminEmails = () => (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((email) => email.trim()).filter(Boolean);
 
 /** Main admins are named in ADMIN_EMAILS. Only an address they've verified counts. */
 export const isMainAdmin = (user: Pick<User, "emailAddresses"> | null) => {

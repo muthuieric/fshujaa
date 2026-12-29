@@ -8,6 +8,8 @@ import { getUserNames } from "@/lib/users";
 import { z } from "zod";
 import { createNotification } from "@/lib/notifications";
 import { errorResponse } from "@/lib/api";
+import { requireReady } from "@/lib/accountSetup";
+import { limitRequests } from "@/lib/rateLimit";
 
 const postSchema = z.object({
   courseId: z.string().min(1),
@@ -66,6 +68,8 @@ export async function POST(req: NextRequest) {
   try {
     const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
+    await limitRequests("discussion", userId);
+    await requireReady(userId);
     const parsed = postSchema.safeParse(await req.json());
     if (!parsed.success) return new NextResponse("Write a message of up to 5,000 characters", { status: 400 });
     const { courseId, sectionId, parentId, title, body } = parsed.data;

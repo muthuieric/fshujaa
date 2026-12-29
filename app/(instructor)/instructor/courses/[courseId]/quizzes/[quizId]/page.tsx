@@ -38,6 +38,9 @@ const QuizEditorPage = async (props: { params: Promise<{ courseId: string; quizI
                 description: quiz.description || "",
                 passScore: quiz.passScore ?? DEFAULT_PASS_SCORE,
                 isPublished: quiz.isPublished,
+                timeLimit: quiz.timeLimit,
+                maxAttempts: quiz.maxAttempts,
+                shuffle: quiz.shuffle,
                 questions: quiz.questions.map((question) => ({
                   prompt: question.prompt,
                   type: question.type === "MULTI_SELECT" ? "MULTI_SELECT" : "MCQ",

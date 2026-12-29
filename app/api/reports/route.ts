@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { errorResponse } from "@/lib/api";
+import { limitRequests } from "@/lib/rateLimit";
 
 const schema = z
   .object({ discussionId: z.string().optional(), reviewId: z.string().optional(), reason: z.string().trim().min(3).max(1000) })
@@ -13,6 +14,7 @@ export async function POST(req: NextRequest) {
   try {
     const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
+    await limitRequests("report", userId);
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) return new NextResponse("Say what's wrong", { status: 400 });
 

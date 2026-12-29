@@ -19,7 +19,7 @@ import { errorMessage } from "@/lib/errorMessage";
 
 interface SectionsDetailsProps {
   course: { id: string; title: string; sections: { id: string; title: string }[] };
-  section: { id: string; title: string; html: string; youtubeUrl: string | null; summary: string | null; practiceCode: string | null };
+  section: { id: string; title: string; html: string; youtubeUrl: string | null; summary: string | null; practiceCode: string | null; transcript: string | null };
   // False on a free preview lesson of a course the student hasn't bought
   hasAccess: boolean;
   playbackId?: string | null;
@@ -66,6 +66,13 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
       <LessonNotes id={section.id} course={course.title} title={section.title} html={section.html} />
 
       <LessonVideo playbackId={playbackId} youtubeUrl={section.youtubeUrl} title={section.title} />
+
+      {section.transcript && (
+        <details className="border rounded-lg p-4 max-w-[800px]">
+          <summary className="cursor-pointer font-semibold">{t("Read the video instead")}</summary>
+          <p className="mt-3 whitespace-pre-wrap">{section.transcript}</p>
+        </details>
+      )}
 
       <ReadText html={section.html} />
 

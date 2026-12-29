@@ -8,6 +8,6 @@ export function errorMessage(err: unknown) {
   const { status, data } = err.response;
   if (status === 401) return "Sign in again to continue.";
   if (status === 403) return "You don't have permission to do that.";
-  if ([400, 404, 409, 429, 503].includes(status) && typeof data === "string" && data.length > 0 && data.length < 200 && !data.startsWith("<")) return data;
+  if ([400, 404, 409, 428, 429, 503].includes(status) && typeof data === "string" && data.length > 0 && data.length < 200 && !data.startsWith("<")) return data;
   return "Something went wrong!";
 }

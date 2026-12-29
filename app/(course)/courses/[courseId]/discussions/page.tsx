@@ -8,7 +8,7 @@ import CourseDiscussions from "@/components/discussions/CourseDiscussions";
 export default async function DiscussionsPage(props: { params: Promise<{ courseId: string }> }) {
   const params = await props.params;
   const { userId } = await auth();
-  if (!userId) return redirect("/sign-in");
+  if (!userId) return redirect(`/sign-in?redirect_url=${encodeURIComponent(`/courses/${params.courseId}/discussions`)}`);
   const t = await getT();
 
   let course: any = null;

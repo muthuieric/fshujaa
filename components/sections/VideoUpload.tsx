@@ -20,10 +20,11 @@ const VideoUpload = ({ courseId, sectionId, playbackId }: VideoUploadProps) => {
   const router = useRouter();
   const url = `/api/courses/${courseId}/sections/${sectionId}/video`;
   const uploadId = useRef("");
+  const [captions, setCaptions] = useState(true);
   const [isFinishing, setIsFinishing] = useState(false);
 
   const start = async () => {
-    const res = await axios.post(url);
+    const res = await axios.post(url, { captions });
     uploadId.current = res.data.uploadId;
     return res.data.url as string;
   };
@@ -69,6 +70,11 @@ const VideoUpload = ({ courseId, sectionId, playbackId }: VideoUploadProps) => {
           <Button type="button" variant="outline" size="sm" onClick={remove}>Remove video</Button>
         </>
       )}
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={captions} onChange={(e) => setCaptions(e.target.checked)} className="h-4 w-4 accent-shujaa" />
+        The video is in English, so write captions automatically
+      </label>
+      <p className="text-sm text-muted-foreground">For a Kiswahili video, untick this and add a transcript below instead.</p>
       <MuxUploader endpoint={start} onSuccess={finish} pausable />
       {isFinishing && <p role="status" className="text-sm">Finishing up...</p>}
     </div>

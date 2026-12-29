@@ -5,6 +5,13 @@ import Link from "next/link";
 import React from "react";
 import { FaInstagram, FaLinkedin, FaYoutube } from "react-icons/fa";
 
+/** Add your pages here, such as "https://www.instagram.com/yourname". Empty ones stay hidden. */
+const socialLinks = [
+  { name: "Instagram", href: "", Icon: FaInstagram },
+  { name: "LinkedIn", href: "", Icon: FaLinkedin },
+  { name: "YouTube", href: "", Icon: FaYoutube },
+];
+
 const Footer: React.FC = () => {
   const t = useT();
   return (
@@ -16,16 +23,16 @@ const Footer: React.FC = () => {
               F-<span className="text-shujaa hover:text-shujaa-dark">Shujaa</span>
             </p>
             <div className="flex gap-4 pb-3">
-              <FaInstagram className="text-xl cursor-pointer hover:text-fuchsia-800" />
-              <FaLinkedin className="text-xl cursor-pointer hover:text-blue-600" />
-              <FaYoutube className="text-xl cursor-pointer hover:text-red-600" />
+              {socialLinks.filter(({ href }) => href).map(({ name, href, Icon }) => (
+                <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name}><Icon className="text-xl hover:text-shujaa-dark" /></a>
+              ))}
             </div>
           </ul>
         </div>
         <div className="p-2">
           <ul>
             <p className="text-gray-800 font-bold text-lg pb-2">{t("Sections")}</p>
-            {[["Home", "/"], ["Courses", "/coursescategory"], ["Learning paths", "/paths"], ["Teach on F-Shujaa", "/teach"], ["Privacy", "/privacy"], ["Terms of use", "/terms"]].map(([label, href]) => (
+            {[["Home", "/"], ["Courses", "/coursescategory"], ["Learning paths", "/paths"], ["Teach on F-Shujaa", "/teach"], ["Contact us", "/contact"], ["Privacy", "/privacy"], ["Terms of use", "/terms"]].map(([label, href]) => (
               <li key={href} className="text-gray-500 text-sm pb-1 font-semibold">
                 <Link href={href} className="hover:text-shujaa-dark">{t(label)}</Link>
               </li>

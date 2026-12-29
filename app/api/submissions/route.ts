@@ -6,11 +6,15 @@ import { ensureEnrollment } from "@/lib/learning";
 import { submissionSchema } from "@/lib/validation";
 import { asUser } from "@/lib/asUser";
 import { errorResponse, HttpError } from "@/lib/api";
+import { requireReady } from "@/lib/accountSetup";
+import { limitRequests } from "@/lib/rateLimit";
 
 export async function POST(req: NextRequest) {
   try {
     const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
+    await limitRequests("submission", userId);
+    await requireReady(userId);
 
     const parsed = submissionSchema.safeParse(await req.json());
     if (!parsed.success) return new NextResponse(parsed.error.issues[0].message, { status: 400 });

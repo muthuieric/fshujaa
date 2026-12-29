@@ -17,6 +17,10 @@ export const quizSchema = z.object({
   description: z.string().trim().max(2000).optional(),
   passScore: z.number().int().min(1, "Pass mark must be 1 to 100").max(100, "Pass mark must be 1 to 100"),
   isPublished: z.boolean(),
+  // Minutes, or empty for no limit
+  timeLimit: z.number().int().min(1, "The time limit must be 1 to 300 minutes").max(300, "The time limit must be 1 to 300 minutes").nullish(),
+  maxAttempts: z.number().int().min(1, "Attempts must be 1 to 20").max(20, "Attempts must be 1 to 20").nullish(),
+  shuffle: z.boolean().optional(),
   questions: z.array(questionSchema).min(1, "Add at least one question").max(100),
 });
 

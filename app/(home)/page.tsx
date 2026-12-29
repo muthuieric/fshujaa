@@ -1,6 +1,5 @@
 import { getT } from "@/lib/i18n/server";
 import Footer from '@/components/home/Footer';
-import TestimonialsSection from '@/components/home/TestimonialSection';
 import HeroSection from '@/components/home/HeroSection';
 import Image from 'next/image';
 
@@ -98,7 +97,6 @@ export default async function Home() {
   </div>
 </section> 
  
-    <TestimonialsSection />
    </div> 
    
       <Footer />

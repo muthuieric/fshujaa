@@ -5,20 +5,55 @@ import axios from "axios";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
+import { useAction } from "@/lib/useAction";
 import { errorMessage } from "@/lib/errorMessage";
 
 interface QuizPlayerProps {
   quizId: string;
-  questions: { id: string; prompt: string; isMulti: boolean; options: string[] }[];
+  questions: { id: string; prompt: string; isMulti: boolean; options: { text: string; value: number }[] }[];
+  /** For timed quizzes. secondsLeft is null until the student starts. */
+  timer: { secondsLeft: number | null; minutes: number; attempt: number } | null;
+  /** Null when there's no limit. */
+  attemptsLeft: number | null;
 }
 
 type Result = { score: number; passed: boolean; correctCount: number; total: number; certificateNo: string | null };
 
-const QuizPlayer = ({ quizId, questions }: QuizPlayerProps) => {
+/** Counts down, then hands the quiz in. Uses the clock instead of counting ticks, which slow down in the background. */
+const Countdown = ({ seconds, onEnd }: { seconds: number; onEnd: () => void }) => {
+  const t = useT();
+  const [left, setLeft] = useState(seconds);
+  const finish = useRef(onEnd);
+  useEffect(() => {
+    finish.current = onEnd;
+  });
+  useEffect(() => {
+    const end = Date.now() + seconds * 1000;
+    const timer = setInterval(() => {
+      const now = Math.max(0, Math.round((end - Date.now()) / 1000));
+      setLeft(now);
+      if (now === 0) {
+        clearInterval(timer);
+        finish.current();
+      }
+    }, 500);
+    return () => clearInterval(timer);
+    // The first value is the one that counts. A refresh starts a new countdown through the key
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <p className={`sticky top-0 z-10 border rounded-lg p-3 font-semibold bg-white tabular-nums ${left <= 60 ? "text-red-700" : ""}`}>
+      {t("Time left: {time}", { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` })}
+    </p>
+  );
+};
+
+const QuizPlayer = ({ quizId, questions, timer, attemptsLeft }: QuizPlayerProps) => {
   const t = useT();
   const router = useRouter();
   const [answers, setAnswers] = useState<Record<string, number[]>>({});
@@ -37,8 +72,17 @@ const QuizPlayer = ({ quizId, questions }: QuizPlayerProps) => {
       };
     });
 
-  const onSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const { isBusy: isStarting, run } = useAction();
+  const start = () =>
+    run(async () => {
+      await axios.post(`/api/quizzes/${quizId}/start`);
+      setAnswers({});
+      setResult(null);
+      router.refresh();
+    });
+
+  const send = async () => {
+    if (isLoading) return;
     try {
       setIsLoading(true);
       const res = await axios.post(`/api/quizzes/${quizId}/attempts`, { answers });
@@ -48,6 +92,8 @@ const QuizPlayer = ({ quizId, questions }: QuizPlayerProps) => {
     } catch (err) {
       console.log("Failed to submit quiz", err);
       toast.error(t(errorMessage(err)));
+      // The time may be up, or the last attempt used in another tab
+      if (timer || attemptsLeft !== null) router.refresh();
     } finally {
       setIsLoading(false);
     }
@@ -67,41 +113,67 @@ const QuizPlayer = ({ quizId, questions }: QuizPlayerProps) => {
               <Button>{t("View your certificate")}</Button>
             </Link>
           )}
-          <Button
-            variant="outline"
-            onClick={() => {
-              setAnswers({});
-              setResult(null);
-            }}
-          >
-            {t("Retake quiz")}
-          </Button>
+          {attemptsLeft !== 0 && (
+            <Button
+              variant="outline"
+              disabled={isStarting}
+              onClick={() => {
+                if (timer) return start();
+                setAnswers({});
+                setResult(null);
+              }}
+            >
+              {t("Retake quiz")}
+            </Button>
+          )}
         </div>
       </div>
     );
   }
 
+  // A running attempt was already counted when it started
+  const isRunning = !!timer && timer.secondsLeft !== null;
+  if (attemptsLeft === 0 && !isRunning) {
+    return <p className="border rounded-lg p-5 font-medium">{t("You've used all your attempts")}</p>;
+  }
+  if (timer && !isRunning) {
+    return (
+      <div className="border rounded-lg p-6 space-y-4">
+        <p>{t("You'll have {count} minutes. The clock keeps going if you close the page, and your answers are handed in when it ends.", { count: timer.minutes })}</p>
+        {attemptsLeft !== null && <p className="text-sm">{t("Attempts left: {count}", { count: attemptsLeft })}</p>}
+        <Button disabled={isStarting} onClick={start}>{t("Start quiz")}</Button>
+      </div>
+    );
+  }
+
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        send();
+      }}
+      className="space-y-5"
+    >
+      {timer && timer.secondsLeft !== null && <Countdown key={timer.attempt} seconds={timer.secondsLeft} onEnd={send} />}
       {questions.map((question, index) => (
         <fieldset key={question.id} className="border rounded-lg p-4">
           <legend className="px-1 text-sm text-muted-foreground">{t("Question {number}", { number: index + 1 })}</legend>
           <p className="font-medium whitespace-pre-wrap">{question.prompt}</p>
           {question.isMulti && <p className="text-sm text-muted-foreground">{t("Choose all that apply")}</p>}
           <div className="mt-3 space-y-2">
-            {question.options.map((option, optionIndex) => (
+            {question.options.map(({ text, value }) => (
               <label
-                key={optionIndex}
+                key={value}
                 className="flex items-center gap-3 border rounded-md p-3 cursor-pointer hover:bg-[#FFF8EB] has-[:checked]:border-shujaa has-[:checked]:bg-[#FFF8EB]"
               >
                 <input
                   type={question.isMulti ? "checkbox" : "radio"}
                   name={question.id}
-                  checked={!!answers[question.id]?.includes(optionIndex)}
-                  onChange={() => choose(question.id, optionIndex, question.isMulti)}
+                  checked={!!answers[question.id]?.includes(value)}
+                  onChange={() => choose(question.id, value, question.isMulti)}
                   className="h-4 w-4 shrink-0 accent-shujaa"
                 />
-                <span>{option}</span>
+                <span>{text}</span>
               </label>
             ))}
           </div>
@@ -109,7 +181,7 @@ const QuizPlayer = ({ quizId, questions }: QuizPlayerProps) => {
       ))}
 
       <div className="flex items-center gap-4">
-        <Button type="submit" disabled={isLoading || answeredCount < questions.length}>
+        <Button type="submit" disabled={isLoading || (!timer && answeredCount < questions.length)}>
           {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("Submit answers")}
         </Button>
         <p className="text-sm text-muted-foreground">

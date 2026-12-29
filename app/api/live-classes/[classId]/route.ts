@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { handle, refuse } from "@/lib/api";
 import { formatDateTime, getUpcoming } from "@/lib/calendar";
 import { db } from "@/lib/db";
+import { emailAbout } from "@/lib/eventEmail";
 import { notifyUsers } from "@/lib/notifications";
 import { getInstructorId } from "@/lib/roles";
 
@@ -18,12 +19,14 @@ export const DELETE = (req: NextRequest, props: { params: Promise<{ classId: str
     await db.liveClass.delete({ where: { id: live.id } });
     // Nobody needs to hear that a finished class was tidied away
     if (getUpcoming([live]).length > 0) {
-      await notifyUsers(live.course.enrollments.map((item) => item.studentId), {
-        type: "COURSE_UPDATE",
+      const students = live.course.enrollments.map((item) => item.studentId);
+      const event = {
         title: "Live class cancelled",
         body: `${live.course.title}: ${live.title}, ${formatDateTime(live.startsAt)}`,
         link: "/calendar",
-      });
+      };
+      await notifyUsers(students, { type: "COURSE_UPDATE", ...event });
+      emailAbout(students, event);
     }
     return NextResponse.json({ ok: true });
   });

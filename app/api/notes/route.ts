@@ -5,11 +5,13 @@ import { handle, refuse } from "@/lib/api";
 import { asUser } from "@/lib/asUser";
 import { db } from "@/lib/db";
 import { noteSchema } from "@/lib/validation";
+import { requireReady } from "@/lib/accountSetup";
 
 export const PUT = (req: NextRequest) =>
   handle("NOTES_PUT", async () => {
     const { userId } = await auth();
     if (!userId) return refuse("Unauthorized", 401);
+    await requireReady(userId);
     const parsed = noteSchema.safeParse(await req.json());
     if (!parsed.success) return refuse("Notes can be up to 10,000 characters", 400);
 

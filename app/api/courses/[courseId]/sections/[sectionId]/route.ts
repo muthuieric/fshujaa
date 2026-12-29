@@ -43,6 +43,7 @@ export const POST = async (
       data: {
         ...values,
         practiceCode: values.practiceCode?.trim() || null,
+        transcript: values.transcript?.trim() || null,
         // The lesson may have changed, so the next request writes a new summary
         summary: null,
       },

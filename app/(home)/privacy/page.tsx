@@ -15,6 +15,9 @@ export default function PrivacyPage() {
         <li>Your name, email address and sign-in details</li>
         <li>The courses you join, lessons you finish, quiz answers and scores, assignments and certificates</li>
         <li>What you post in discussions and reviews, and your private lesson notes</li>
+        <li>Whether you&apos;re 18 or older and, if you aren&apos;t, your parent or guardian&apos;s name, contact and answer</li>
+        <li>Messages you send us from the contact page, for up to a year</li>
+        <li>For a short time, a scrambled form of your internet address, to stop people flooding the contact form</li>
         <li>Groups you join, courses you save, and your skills profile if you make one</li>
         <li>Your phone number, if you turn on SMS reminders</li>
         <li>What you paid for and when. Paystack handles your card or M-Pesa details, and we never see them</li>
@@ -51,7 +54,7 @@ export default function PrivacyPage() {
       <p>We keep your data until you delete your account. Payment records stay after that, without your name.</p>
 
       <h2>Under 18</h2>
-      <p>If you&apos;re under 18, a parent or guardian must agree before you create an account.</p>
+      <p>If you&apos;re under 18, we ask for a parent or guardian&apos;s name and contact and send them a private link. You can&apos;t join courses or post until they agree. They can change their mind with the same link.</p>
 
       <h2>On your device</h2>
       <p>We use cookies to keep you signed in and remember your language. Lessons you save for offline stay on your device until you remove them, so remove them if you share a phone or computer.</p>

@@ -23,7 +23,7 @@ export default function TermsPage() {
       <p>Lessons and files belong to their instructors. You can use them to learn, but not copy, share or sell them.</p>
 
       <h2>Paid courses</h2>
-      <p>Prices are in Kenyan shillings. A course unlocks once your payment is confirmed. If something goes wrong with a payment, email <a href="mailto:futureshujaa@gmail.com">futureshujaa@gmail.com</a>.</p>
+      <p>Prices are in Kenyan shillings. A course unlocks once your payment is confirmed. If we refund you, the money goes back through Paystack and the course closes. If something goes wrong with a payment, email <a href="mailto:futureshujaa@gmail.com">futureshujaa@gmail.com</a>.</p>
 
       <h2>Certificates</h2>
       <p>A certificate shows that you finished a course on F-Shujaa. It isn&apos;t a government or university qualification.</p>

@@ -2,6 +2,9 @@ import { createHmac, timingSafeEqual } from "crypto";
 
 const API = "https://api.paystack.co";
 
+/** Paystack clearly refused, so nothing happened. */
+export class PaystackRefusal extends Error {}
+
 async function request<T>(path: string, init?: { method: string; body: string }): Promise<T> {
   const key = process.env.PAYSTACK_SECRET_KEY;
   if (!key) throw new Error("PAYSTACK_SECRET_KEY is not set");
@@ -13,6 +16,8 @@ async function request<T>(path: string, init?: { method: string; body: string })
   });
   const json = await res.json().catch(() => null);
   if (!res.ok || !json?.status) {
+    // A 4xx answer means Paystack understood and said no. Anything else leaves the outcome unknown
+    if (res.status >= 400 && res.status < 500 && ![408, 409].includes(res.status) && json?.message) throw new PaystackRefusal(String(json.message));
     throw new Error(`Paystack request failed (${res.status}): ${json?.message || "no message"}`);
   }
   return json.data;
@@ -35,6 +40,10 @@ export const verifyTransaction = (reference: string) =>
   request<{ status: string; amount: number; currency: string; reference: string }>(
     `/transaction/verify/${encodeURIComponent(reference)}`
   );
+
+/** Refunds a whole transaction. Leaving the amount out means all of it. */
+export const createRefund = (reference: string, note: string) =>
+  request<{ status: string }>("/refund", { method: "POST", body: JSON.stringify({ transaction: reference, merchant_note: note }) });
 
 const hmacMatches = (key: string, body: string, signature: string) => {
   const expected = Buffer.from(createHmac("sha512", key).update(body).digest("hex"));

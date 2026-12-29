@@ -17,6 +17,7 @@ const AccountPage = async () => {
         <p className="text-sm text-muted-foreground">{t("Get a copy of everything we hold about your learning.")}</p>
         <div className="flex flex-wrap gap-4 text-sm">
           <a href="/api/account" download className="font-medium underline">{t("Download my data")}</a>
+          <Link href="/settings/payments" className="underline">{t("My payments")}</Link>
           <Link href="/privacy" className="underline">{t("Privacy")}</Link>
         </div>
       </section>

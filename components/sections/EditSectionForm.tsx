@@ -38,6 +38,7 @@ const formSchema = z.object({
   titleSw: z.string().optional(),
   descriptionSw: z.string().optional(),
   practiceCode: z.string().max(20_000).optional(),
+  transcript: z.string().max(100_000).optional(),
   youtubeUrl: z.string().optional(), 
   isFree: z.boolean().optional(),
 });
@@ -64,6 +65,7 @@ const EditSectionForm = ({
       titleSw: section.titleSw || "",
       descriptionSw: section.descriptionSw || "",
       practiceCode: section.practiceCode || "",
+      transcript: section.transcript || "",
       youtubeUrl: section.youtubeUrl || "", 
       isFree: section.isFree,
     },
@@ -215,6 +217,19 @@ const EditSectionForm = ({
 />
 
 
+
+          <FormField
+            control={form.control}
+            name="transcript"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Video transcript (optional)</FormLabel>
+                <FormDescription>What&apos;s said in the video. It helps students who can&apos;t hear it, or can&apos;t afford the data.</FormDescription>
+                <FormControl><textarea rows={6} className="w-full border rounded-md px-3 py-2 text-sm" {...field} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
           <FormField
             control={form.control}

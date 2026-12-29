@@ -4,11 +4,13 @@ import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { AI_LIMIT_MESSAGE, aiEnabled, summarizeText, takeAiRequest } from "@/lib/ai";
 import { errorResponse } from "@/lib/api";
+import { requireReady } from "@/lib/accountSetup";
 
 export async function POST(req: NextRequest) {
   try {
     const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
+    await requireReady(userId);
     if (!aiEnabled()) return new NextResponse("AI is not set up", { status: 503 });
     const { sectionId } = await req.json();
     if (typeof sectionId !== "string") return new NextResponse("Missing id", { status: 400 });

@@ -11,6 +11,8 @@ export async function confirmPayment(reference: string) {
   if (!payment || !payment.courseId) return null;
   const { studentId, courseId } = payment;
   if (payment.status === "SUCCESS") return { courseId, status: "SUCCESS" as const };
+  // Paystack still knows about the original payment, but it must not unlock the course again
+  if (payment.status !== "PENDING") return { courseId, status: "REFUNDED" as const };
 
   const transaction = await verifyTransaction(reference);
 
@@ -28,9 +30,11 @@ export async function confirmPayment(reference: string) {
       where: { reference, status: "PENDING" },
       data: { status: "SUCCESS", paidAt: new Date() },
     });
+    // Someone else confirmed it, or it has been refunded since
+    if (count === 0) return false;
     await tx.purchase.createMany({ data: [{ customerId: studentId, courseId }], skipDuplicates: true });
     await tx.enrollment.createMany({ data: [{ studentId, courseId }], skipDuplicates: true });
-    return count === 1;
+    return true;
   });
 
   if (isFirst) {

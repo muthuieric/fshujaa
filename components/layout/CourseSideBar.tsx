@@ -1,14 +1,15 @@
 import { getLanguage, getT } from "@/lib/i18n/server";
 import { db } from "@/lib/db";
 import { Course, Section } from "@prisma/client";
-import { getCourseAccess } from "@/lib/access";
+import { getCourseAccess, isFreeCourse } from "@/lib/access";
 import { CheckCircle, ClipboardList, Lock } from "lucide-react";
 import Link from "next/link";
 import { Progress } from "../ui/progress";
 
 interface CourseSideBarProps {
   course: Course & { sections: Section[] };
-  studentId: string;
+  /** Null for a visitor who hasn't signed in. */
+  studentId: string | null;
 }
 
 const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
@@ -26,7 +27,7 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
     });
     const publishedSectionIds = publishedSections.map((section) => section.id);
     const completed = await db.progress.findMany({
-      where: { studentId, sectionId: { in: publishedSectionIds }, isCompleted: true },
+      where: { studentId: studentId || "", sectionId: { in: publishedSectionIds }, isCompleted: true },
       select: { sectionId: true },
     });
     completedIds = new Set(completed.map((item) => item.sectionId));
@@ -36,11 +37,11 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
       select: {
         id: true,
         title: true,
-        attempts: { where: { studentId, passed: true }, select: { id: true }, take: 1 },
+        attempts: { where: { studentId: studentId || "", passed: true }, select: { id: true }, take: 1 },
       },
     });
     certificate = await db.certificate.findUnique({
-      where: { studentId_courseId: { studentId, courseId: course.id } },
+      where: { studentId_courseId: { studentId: studentId || "", courseId: course.id } },
     }).catch(() => null);
   } catch (err) {
     console.log("[CourseSideBar]", err);
@@ -55,8 +56,12 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
       <div className="flex flex-col w-64 border-r shadow-md px-3 py-4 text-sm font-medium overflow-y-auto">
         <h1 className="text-lg font-bold text-center mb-4">{course.title}</h1>
         <div className="px-2 space-y-1">
-          <Progress value={progressPercentage} className="h-2" />
-          <p className="text-xs">{t("{percent}% complete", { percent: Math.round(progressPercentage) })}</p>
+          {studentId && (
+            <>
+              <Progress value={progressPercentage} className="h-2" />
+              <p className="text-xs">{t("{percent}% complete", { percent: Math.round(progressPercentage) })}</p>
+            </>
+          )}
           {certificate && (
             <Link href={`/certificates/verify/${certificate.certificateNo}`} className="block text-xs text-green-700 font-medium underline">
               {t("View certificate")}
@@ -80,7 +85,7 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
             >
               {(language === "sw" && section.titleSw) || section.title}
               {completedIds.has(section.id) && <CheckCircle className="h-4 w-4 shrink-0 text-green-700" aria-label={t("Completed")} />}
-              {!hasAccess && !section.isFree && <Lock className="h-4 w-4 shrink-0" aria-label={t("Locked")} />}
+              {!hasAccess && !(studentId && section.isFree) && !(!studentId && isFreeCourse(course)) && <Lock className="h-4 w-4 shrink-0" aria-label={t("Locked")} />}
             </Link>
           ))}
           {quizzes.map((quiz) => (

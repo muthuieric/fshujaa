@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { unstable_rethrow } from "next/navigation";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { ZodError } from "zod";
 
 /** Throw this anywhere in an API route to stop with a message that's safe to show. */
@@ -42,6 +42,12 @@ export function errorResponse(name: string, err: unknown) {
   // The same reference is in the log and the response, so a report can be traced
   const reference = randomUUID().slice(0, 8);
   console.error(`[${name}] ${reference}`, err);
+  try {
+    // Imported here because reporting uses the database, which uses nothing from this file
+    after(async () => (await import("@/lib/reportError")).reportError(name, reference, err));
+  } catch {
+    // Not inside a request, such as in tests
+  }
   const response = known ? refuse(known[1], known[0]) : refuse("Internal Server Error", 500);
   response.headers.set("X-Error-Reference", reference);
   return response;

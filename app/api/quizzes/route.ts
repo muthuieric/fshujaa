@@ -29,7 +29,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       quizzes.map((quiz) => ({
         ...quiz,
-        questions: quiz.questions.map(({ correctAnswer, explanation, ...question }) => question),
+        // Timed questions stay hidden until the clock starts, on the quiz page
+        questions: quiz.timeLimit ? [] : quiz.questions.map(({ correctAnswer, explanation, ...question }) => question),
       }))
     );
   } catch (err) {

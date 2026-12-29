@@ -27,13 +27,23 @@ const Topbar = () => {
   const pathName = usePathname();
 
   const [role, setRole] = useState<Role | null>(null);
+  const [isReady, setIsReady] = useState(true);
   useEffect(() => {
     if (!isSignedIn) return;
     fetch("/api/me")
       .then((res) => (res.ok ? res.json() : { role: null }))
-      .then((me) => setRole(me.role))
+      .then((me) => {
+        setRole(me.role);
+        setIsReady(me.isReady !== false);
+      })
       .catch(() => {});
   }, [isSignedIn]);
+
+  // New accounts say whether they're an adult first. The server refuses to save anything until then
+  useEffect(() => {
+    const isOpen = ["/welcome", "/privacy", "/terms", "/contact", "/guardian", "/settings/account"].includes(pathName);
+    if (!isReady && !isOpen) router.replace("/welcome");
+  }, [isReady, pathName, router]);
 
   const topRoutes = [
     { label: "Courses", path: "/coursescategory" }, 

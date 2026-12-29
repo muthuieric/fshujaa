@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { emailAbout } from "@/lib/eventEmail";
 import { getInstructorId } from "@/lib/roles";
 import { announcementSchema } from "@/lib/validation";
 import { errorResponse } from "@/lib/api";
+import { limitRequests } from "@/lib/rateLimit";
 
 export async function POST(req: NextRequest) {
   try {
     const userId = await getInstructorId();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
+    await limitRequests("announcement", userId);
 
     const parsed = announcementSchema.safeParse(await req.json());
     if (!parsed.success) return new NextResponse(parsed.error.issues[0].message, { status: 400 });
@@ -31,6 +34,7 @@ export async function POST(req: NextRequest) {
         })),
       }),
     ]);
+    emailAbout(course.enrollments.map(({ studentId }) => studentId), { title: `${course.title}: ${title}`, body, link: `/courses/${courseId}/overview` });
     return NextResponse.json({ sentTo: course.enrollments.length });
   } catch (err) {
     return errorResponse("ANNOUNCEMENTS_POST", err);

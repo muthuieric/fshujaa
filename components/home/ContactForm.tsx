@@ -1,111 +1,48 @@
-// components/ContactForm.tsx
-'use client';
+"use client";
 
-import React, { useState } from 'react';
+import axios from "axios";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useT } from "@/lib/i18n/client";
+import { useAction } from "@/lib/useAction";
 
-const ContactForm: React.FC = () => {
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submissionStatus, setSubmissionStatus] = useState<string | null>(null);
+const ContactForm = ({ initial }: { initial: { name: string; email: string } }) => {
+  const t = useT();
+  const [values, setValues] = useState({ ...initial, phone: "", message: "", website: "" });
+  const [isSent, setIsSent] = useState(false);
+  const { isBusy, run } = useAction();
+  const set = (change: Partial<typeof values>) => setValues((current) => ({ ...current, ...change }));
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData((prevData) => ({ ...prevData, [name]: value }));
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (await run(() => axios.post("/api/contact", values))) setIsSent(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setSubmissionStatus(null);
-
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-
-      if (response.ok) {
-        setSubmissionStatus('Thank you for your message!');
-        setFormData({ name: '', email: '', phone: '', message: '' });
-      } else {
-        setSubmissionStatus('Something went wrong. Please try again.');
-      }
-    } catch (error) {
-      setSubmissionStatus('An error occurred. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
+  if (isSent) return <p role="status" className="border rounded-lg p-5 bg-green-50 font-medium">{t("Thank you. We got your message and will reply by email.")}</p>;
   return (
-    <div className="w-full flex items-center justify-center min-h-screen ">
-      <form onSubmit={handleSubmit} className="w-full max-w-3xl p-6 bg-white rounded-lg shadow-md">
-        <h2 className="text-2xl font-semibold text-center mb-4">Send a Message</h2>
-        <div className="mb-4">
-          <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-            className="w-full mt-1 p-2 border border-gray-300 rounded-md"
-          />
-        </div>
-        <div className="mb-4">
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-            className="w-full mt-1 p-2 border border-gray-300 rounded-md"
-          />
-        </div>
-        <div className="mb-4">
-          <label htmlFor="phone" className="block text-sm font-medium text-gray-700">Phone</label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-            required
-            className="w-full mt-1 p-2 border border-gray-300 rounded-md"
-          />
-        </div>
-        <div className="mb-4">
-          <label htmlFor="message" className="block text-sm font-medium text-gray-700">Message</label>
-          <textarea
-            id="message"
-            name="message"
-            value={formData.message}
-            onChange={handleChange}
-            required
-            rows={4}
-            className="w-full mt-1 p-2 border border-gray-300 rounded-md"
-          />
-        </div>
-        {submissionStatus && (
-          <p className={`text-center ${submissionStatus.includes('Thank you') ? 'text-green-600' : 'text-red-600'}`}>
-            {submissionStatus}
-          </p>
-        )}
-        <div className="flex justify-center">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className={`w-full py-2 mt-4 text-white font-semibold rounded-md ${isSubmitting ? 'bg-gray-400' : 'bg-shujaa hover:bg-shujaa-dark'}`}
-          >
-            {isSubmitting ? 'Submitting...' : 'Send Message'}
-          </button>
-        </div>
-      </form>
-    </div>
+    <form onSubmit={onSubmit} className="space-y-4">
+      <label className="block space-y-2 text-sm font-medium">
+        <span>{t("Name")}</span>
+        <Input required maxLength={120} autoComplete="name" value={values.name} onChange={(e) => set({ name: e.target.value })} />
+      </label>
+      <label className="block space-y-2 text-sm font-medium">
+        <span>{t("Email")}</span>
+        <Input required type="email" maxLength={200} autoComplete="email" value={values.email} onChange={(e) => set({ email: e.target.value })} />
+      </label>
+      <label className="block space-y-2 text-sm font-medium">
+        <span>{t("Phone number (optional)")}</span>
+        <Input type="tel" maxLength={30} autoComplete="tel" value={values.phone} onChange={(e) => set({ phone: e.target.value })} />
+      </label>
+      <label className="block space-y-2 text-sm font-medium">
+        <span>{t("Message")}</span>
+        <textarea required rows={6} maxLength={5000} value={values.message} onChange={(e) => set({ message: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm" />
+      </label>
+      <div aria-hidden="true" className="absolute -left-[9999px]">
+        <label>Website<input tabIndex={-1} autoComplete="off" value={values.website} onChange={(e) => set({ website: e.target.value })} /></label>
+      </div>
+      <Button type="submit" disabled={isBusy}>{t("Send message")}</Button>
+    </form>
   );
 };
 

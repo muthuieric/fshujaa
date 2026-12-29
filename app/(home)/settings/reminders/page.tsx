@@ -16,7 +16,7 @@ const ReminderSettingsPage = async () => {
         <h1 className="text-2xl font-bold">{t("Reminders")}</h1>
         <p className="mt-1 text-muted-foreground">{t("We remind you about unfinished courses, once a week at most.")}</p>
       </div>
-      <ReminderForm email={settings?.email ?? true} sms={settings?.sms ?? false} phone={settings?.phone || ""} />
+      <ReminderForm email={settings?.email ?? true} events={settings?.events ?? true} sms={settings?.sms ?? false} phone={settings?.phone || ""} />
     </div>
   );
 };
