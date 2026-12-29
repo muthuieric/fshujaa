@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
+import { quizSchema, toQuestionRows } from "@/lib/quiz";
 
 export async function GET(req: NextRequest) {
   try {
@@ -39,22 +40,18 @@ export async function POST(req: NextRequest) {
   try {
     const { userId } = auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
-    const body = await req.json();
-    const { courseId, sectionId, title, description, questions = [] } = body;
-    if (!courseId || !title) return new NextResponse("Missing fields", { status: 400 });
+    const { courseId, ...body } = await req.json();
+    if (typeof courseId !== "string") return new NextResponse("Missing courseId", { status: 400 });
+
+    const parsed = quizSchema.safeParse(body);
+    if (!parsed.success) return new NextResponse(parsed.error.issues[0].message, { status: 400 });
+
     const course = await db.course.findUnique({ where: { id: courseId, instructorId: userId } });
     if (!course) return new NextResponse("Forbidden", { status: 403 });
+
+    const { questions, ...quizData } = parsed.data;
     const quiz = await db.quiz.create({
-      data: {
-        courseId, sectionId: sectionId || null, title, description: description || null,
-        questions: {
-          create: questions.map((q: any, i: number) => ({
-            prompt: q.prompt, type: q.type || "MCQ", options: q.options ?? null, correctAnswer: q.correctAnswer ?? null,
-            explanation: q.explanation || null, points: q.points || 1, position: i,
-          })),
-        },
-      },
-      include: { questions: true },
+      data: { ...quizData, courseId, questions: { create: toQuestionRows(questions) } },
     });
     return NextResponse.json(quiz);
   } catch (err) {

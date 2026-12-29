@@ -26,6 +26,13 @@ export async function ensureEnrollment(studentId: string, courseId: string) {
   });
 }
 
+export async function hasPassedAllQuizzes(studentId: string, courseId: string) {
+  const remaining = await db.quiz.count({
+    where: { courseId, isPublished: true, attempts: { none: { studentId, passed: true } } },
+  });
+  return remaining === 0;
+}
+
 async function getDisplayName(userId: string) {
   const user = await clerkClient().users.getUser(userId).catch(() => null);
   return user?.fullName || user?.username || null;
@@ -36,7 +43,7 @@ export async function issueCertificateIfEligible(studentId: string, courseId: st
   if (!access || !access.hasAccess || access.isInstructor) return null;
 
   const completion = await getCourseCompletion(studentId, courseId);
-  if (!completion.isComplete) return null;
+  if (!completion.isComplete || !(await hasPassedAllQuizzes(studentId, courseId))) return null;
 
   await db.enrollment.updateMany({
     where: { studentId, courseId, completedAt: null },

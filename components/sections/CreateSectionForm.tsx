@@ -42,6 +42,7 @@ const CreateSectionForm = ({
       path: `/instructor/courses/${course.id}/basic`,
     },
     { label: "Curriculum", path: `/instructor/courses/${course.id}/sections` },
+    { label: "Quizzes", path: `/instructor/courses/${course.id}/quizzes` },
   ];
 
   // 1. Define your form.
@@ -85,7 +86,7 @@ const CreateSectionForm = ({
 
   return (
     <div className="px-10 py-6">
-      <div className="flex gap-5">
+      <div className="flex flex-wrap gap-5">
         {routes.map((route) => (
           <Link key={route.path} href={route.path}>
             <Button variant={pathname === route.path ? "default" : "outline"}>
