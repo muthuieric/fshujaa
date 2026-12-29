@@ -1,17 +1,35 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider     = "mysql"
+  provider     = "postgresql"
   url          = env("DATABASE_URL")
-  relationMode = "prisma"
+}
+
+enum NotificationType {
+  ANNOUNCEMENT
+  DISCUSSION_REPLY
+  QUIZ_GRADED
+  ASSIGNMENT_GRADED
+  CERTIFICATE_ISSUED
+  COURSE_UPDATE
+  PURCHASE
+}
+
+enum QuestionType {
+  MCQ
+  MULTI_SELECT
+  SHORT_ANSWER
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  GRADED
+  RETURNED
 }
 
 model Course {
@@ -33,16 +51,24 @@ model Course {
   levelId String?
   level   Level?  @relation(fields: [levelId], references: [id])
 
-  sections Section[]
-
-  purchases Purchase[]
+  sections      Section[]
+  purchases     Purchase[]
+  enrollments   Enrollment[]
+  quizzes       Quiz[]
+  assignments   Assignment[]
+  certificates  Certificate[]
+  reviews       Review[]
+  discussions   Discussion[]
+  announcements Announcement[]
+  coupons       Coupon[]
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@index([categoryId])
   @@index([subCategoryId])
   @@index([levelId])
+  @@index([instructorId])
 }
 
 model Category {
@@ -71,26 +97,31 @@ model Level {
 }
 
 model Section {
-  id          String  @id @default(uuid())
+  id          String    @id @default(uuid())
   title       String
-  description String? @db.Text
-  videoUrl    String? @db.Text
-  youtubeUrl    String? @db.Text
+  description String?   @db.Text
+  videoUrl    String?   @db.Text
+  youtubeUrl  String?   @db.Text
+  transcript  String?   @db.Text
+  summary     String?   @db.Text
   position    Int
-  isPublished Boolean @default(false)
-  isFree      Boolean @default(false)
+  isPublished Boolean   @default(false)
+  isFree      Boolean   @default(false)
+  releaseAt   DateTime?
+  dripDays    Int?
 
   courseId String
   course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
-  muxData MuxData?
-
-  resources Resource[]
-
-  progress Progress[]
+  muxData     MuxData?
+  resources   Resource[]
+  progress    Progress[]
+  quizzes     Quiz[]
+  assignments Assignment[]
+  discussions Discussion[]
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@index([courseId])
 }
@@ -115,39 +146,265 @@ model Resource {
   section   Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@index([sectionId])
 }
 
 model Progress {
-  id        String @id @default(uuid())
-  studentId String 
+  id          String    @id @default(uuid())
+  studentId   String
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
 
   sectionId String
   section   Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
 
-  isCompleted Boolean @default(false)
-
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
-  @@index([sectionId])
   @@unique([studentId, sectionId])
+  @@index([sectionId])
 }
 
 model Purchase {
   id         String @id @default(uuid())
-  customerId String 
+  customerId String
 
   courseId String
   course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([customerId, courseId])
+  @@index([courseId])
+}
+
+model Enrollment {
+  id          String    @id @default(uuid())
+  studentId   String
+  courseId    String
+  course      Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  enrolledAt  DateTime  @default(now())
+  completedAt DateTime?
+  dripAnchor  DateTime? @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([studentId, courseId])
+  @@index([courseId])
+}
+
+model Quiz {
+  id          String  @id @default(uuid())
+  title       String
+  description String? @db.Text
+  isPublished Boolean @default(false)
+  timeLimit   Int?
+  passScore   Int?    @default(70)
+
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  sectionId String?
+  section   Section? @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  questions Question[]
+  attempts  Attempt[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@index([courseId])
-  @@unique([customerId, courseId])
+  @@index([sectionId])
+}
+
+model Question {
+  id            String       @id @default(uuid())
+  quizId        String
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  prompt        String       @db.Text
+  type          QuestionType @default(MCQ)
+  options       Json?
+  correctAnswer Json?
+  explanation   String?      @db.Text
+  points        Int          @default(1)
+  position      Int          @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([quizId])
+}
+
+model Attempt {
+  id          String    @id @default(uuid())
+  quizId      String
+  quiz        Quiz      @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  studentId   String
+  answers     Json
+  score       Float?
+  passed      Boolean   @default(false)
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+  feedback    String?   @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([quizId])
+  @@index([studentId])
+}
+
+model Assignment {
+  id          String    @id @default(uuid())
+  title       String
+  description String?   @db.Text
+  dueAt       DateTime?
+  points      Int       @default(100)
+  isPublished Boolean   @default(false)
+
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  sectionId String?
+  section   Section? @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  submissions Submission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([courseId])
+  @@index([sectionId])
+}
+
+model Submission {
+  id           String           @id @default(uuid())
+  assignmentId String
+  assignment   Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  studentId    String
+  content      String?          @db.Text
+  fileUrl      String?          @db.Text
+  status       SubmissionStatus @default(SUBMITTED)
+  grade        Float?
+  feedback     String?          @db.Text
+  submittedAt  DateTime         @default(now())
+  gradedAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([assignmentId, studentId])
+  @@index([assignmentId])
+  @@index([studentId])
+}
+
+model Certificate {
+  id              String   @id @default(uuid())
+  studentId       String
+  courseId        String
+  course          Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  certificateNo   String   @unique
+  issuedAt        DateTime @default(now())
+  pdfUrl          String?  @db.Text
+  verificationUrl String?  @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([studentId, courseId])
+  @@index([courseId])
+}
+
+model Review {
+  id        String  @id @default(uuid())
+  courseId  String
+  course    Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  studentId String
+  rating    Int
+  comment   String? @db.Text
+  isVisible Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([studentId, courseId])
+  @@index([courseId])
+}
+
+model Discussion {
+  id        String       @id @default(uuid())
+  courseId  String
+  course    Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  sectionId String?
+  section   Section?     @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    Discussion?  @relation("DiscussionThread", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  replies   Discussion[] @relation("DiscussionThread")
+  authorId  String
+  title     String?
+  body      String       @db.Text
+  isPinned  Boolean      @default(false)
+  isAnswer  Boolean      @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([courseId])
+  @@index([sectionId])
+  @@index([parentId])
+  @@index([authorId])
+}
+
+model Announcement {
+  id        String  @id @default(uuid())
+  courseId  String
+  course    Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  authorId  String
+  title     String
+  body      String  @db.Text
+  published Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([courseId])
+}
+
+model Notification {
+  id       String           @id @default(uuid())
+  userId   String
+  type     NotificationType
+  title    String
+  body     String           @db.Text
+  link     String?          @db.Text
+  readAt   DateTime?
+  metadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([userId])
+  @@index([readAt])
+}
+
+model Coupon {
+  id        String    @id @default(uuid())
+  code      String    @unique
+  courseId  String?
+  course    Course?   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  discount  Float
+  isPercent Boolean   @default(true)
+  maxUses   Int?
+  usedCount Int       @default(0)
+  expiresAt DateTime?
+  active    Boolean   @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([courseId])
 }
 
 model StripeCustomer {
@@ -156,15 +413,14 @@ model StripeCustomer {
   stripeCustomerId String @unique
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
 
-
 model Contact {
-  id      Int     @id @default(autoincrement())
-  name    String
-  email   String
-  phone   String?
-  message String
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  phone     String?
+  message   String
   createdAt DateTime @default(now())
 }

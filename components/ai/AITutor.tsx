@@ -1,0 +1,31 @@
+"use client";
+import { useState } from "react";
+import axios from "axios";
+
+export default function AITutor({ courseId }: { courseId: string }) {
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const ask = async () => {
+    if (!question.trim()) return;
+    try {
+      setLoading(true);
+      const res = await axios.post("/api/ai/tutor", { courseId, question });
+      setAnswer(res.data?.text || "No response");
+    } catch {
+      setAnswer("Could not get a response. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="border rounded-lg p-4 space-y-3">
+      <h3 className="font-semibold">AI Course Tutor</h3>
+      <textarea className="w-full border rounded p-2 text-sm" rows={3} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Ask about this course..." />
+      <button onClick={ask} disabled={loading} className="bg-shujaa text-white px-3 py-2 rounded text-sm disabled:opacity-50">{loading ? "Thinking..." : "Ask"}</button>
+      {answer && <div className="text-sm whitespace-pre-wrap bg-[#FFF8EB] p-3 rounded">{answer}</div>}
+    </div>
+  );
+}

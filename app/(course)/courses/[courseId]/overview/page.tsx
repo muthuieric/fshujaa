@@ -1,12 +1,15 @@
-import { clerkClient } from "@clerk/nextjs/server";
+import { clerkClient, auth } from "@clerk/nextjs/server";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 
 import { db } from "@/lib/db";
 import ReadText from "@/components/custom/ReadText";
 import SectionMenu from "@/components/layout/SectionMenu";
+import CourseReviews from "@/components/reviews/CourseReviews";
+import AITutor from "@/components/ai/AITutor";
 
 const CourseOverview = async ({ params }: { params: { courseId: string } }) => {
+  const { userId } = auth();
   const course = await db.course.findUnique({
     where: {
       id: params.courseId,
@@ -14,10 +17,10 @@ const CourseOverview = async ({ params }: { params: { courseId: string } }) => {
     },
     include: {
       sections: {
-        where: {
-          isPublished: true,
-        },
+        where: { isPublished: true },
+        orderBy: { position: "asc" },
       },
+      reviews: { where: { isVisible: true } },
     },
   });
 
@@ -26,36 +29,31 @@ const CourseOverview = async ({ params }: { params: { courseId: string } }) => {
   }
 
   const instructor = await clerkClient().users.getUser(course.instructorId);
- 
-
-  
-
-  let level;
-
-  if (course.levelId) {
-    level = await db.level.findUnique({
-      where: {
-        id: course.levelId,
-      },
-    });
-  }
+  const level = course.levelId ? await db.level.findUnique({ where: { id: course.levelId } }) : null;
+  const purchase = userId
+    ? await db.purchase.findUnique({ where: { customerId_courseId: { customerId: userId, courseId: course.id } } })
+    : null;
+  const certificate = userId
+    ? await db.certificate.findUnique({ where: { studentId_courseId: { studentId: userId, courseId: course.id } } }).catch(() => null)
+    : null;
+  const avgRating = course.reviews.length
+    ? (course.reviews.reduce((a, r) => a + r.rating, 0) / course.reviews.length).toFixed(1)
+    : null;
 
   return (
-    <div className="px-6 py-4 flex flex-col gap-5 text-sm">
-      <div className="flex justify-between">
-        <h1 className="text-2xl font-bold">{course.title}</h1>
+    <div className="px-6 py-4 flex flex-col gap-6 text-sm">
+      <div className="flex justify-between items-start gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">{course.title}</h1>
+          <p className="font-medium mt-1">{course.subtitle}</p>
+          {avgRating && <p className="text-sm mt-1">Rating: {avgRating} / 5 ({course.reviews.length} reviews)</p>}
+        </div>
         <SectionMenu course={course} />
       </div>
 
-      <p className="font-medium">{course.subtitle}</p>
-
       <div className="flex gap-2 items-center">
         <Image
-          src={
-            instructor.imageUrl
-              ? instructor.imageUrl
-              : "/avatar_placeholder.jpg"
-          }
+          src={instructor.imageUrl ? instructor.imageUrl : "/avatar_placeholder.jpg"}
           alt={instructor.fullName ? instructor.fullName : "Instructor photo"}
           width={30}
           height={30}
@@ -65,19 +63,20 @@ const CourseOverview = async ({ params }: { params: { courseId: string } }) => {
         <p>{instructor.fullName}</p>
       </div>
 
-      {/* <div className="flex gap-2">
-        <p className="font-bold">Price:</p>
-        <p>${course.price}</p>
-      </div> */}
-
-      <div className="flex gap-2">
-        <p className="font-bold">Level:</p>
-        <p>{level?.name}</p>
+      <div className="flex gap-4 flex-wrap">
+        <div className="flex gap-2"><p className="font-bold">Level:</p><p>{level?.name || "All levels"}</p></div>
+        <div className="flex gap-2"><p className="font-bold">Lessons:</p><p>{course.sections.length}</p></div>
+        {certificate && <div className="text-green-700 font-medium">Certificate earned: {certificate.certificateNo}</div>}
       </div>
 
       <div className="flex flex-col gap-2">
         <p className="font-bold">Description:</p>
         <ReadText value={course.description!} />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <CourseReviews courseId={course.id} canReview={!!purchase} />
+        {userId && <AITutor courseId={course.id} />}
       </div>
     </div>
   );

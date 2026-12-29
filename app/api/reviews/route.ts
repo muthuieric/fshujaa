@@ -1,0 +1,44 @@
+import { auth } from "@clerk/nextjs/server";
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/lib/db";
+
+export async function POST(req: NextRequest) {
+  try {
+    const { userId } = auth();
+    if (!userId) return new NextResponse("Unauthorized", { status: 401 });
+    const { courseId, rating, comment } = await req.json();
+    if (!courseId || !rating) return new NextResponse("Missing fields", { status: 400 });
+
+    const enrolled = await db.purchase.findUnique({
+      where: { customerId_courseId: { customerId: userId, courseId } },
+    }).catch(() => null);
+    if (!enrolled) return new NextResponse("Enrollment required to review", { status: 403 });
+
+    const review = await db.review.upsert({
+      where: { studentId_courseId: { studentId: userId, courseId } },
+      update: { rating: Number(rating), comment: comment || null },
+      create: { studentId: userId, courseId, rating: Number(rating), comment: comment || null },
+    });
+    return NextResponse.json(review);
+  } catch (err) {
+    console.log("[REVIEWS_POST]", err);
+    return new NextResponse("Internal Server Error", { status: 500 });
+  }
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const courseId = searchParams.get("courseId");
+    if (!courseId) return new NextResponse("Missing courseId", { status: 400 });
+    const reviews = await db.review.findMany({
+      where: { courseId, isVisible: true },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    });
+    return NextResponse.json(reviews);
+  } catch (err) {
+    console.log("[REVIEWS_GET]", err);
+    return new NextResponse("Internal Server Error", { status: 500 });
+  }
+}

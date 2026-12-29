@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { ensureEnrollment, issueCertificateIfEligible } from "@/lib/learning";
 
 export const POST = async (
   req: NextRequest,
@@ -17,9 +18,8 @@ export const POST = async (
     const { courseId, sectionId } = params;
 
     const course = await db.course.findUnique({
-      where: {
-        id: courseId,
-      },
+      where: { id: courseId },
+      select: { id: true, isPublished: true },
     });
 
     if (!course) {
@@ -27,45 +27,37 @@ export const POST = async (
     }
 
     const section = await db.section.findUnique({
-      where: {
-        id: sectionId,
-        courseId,
-      },
+      where: { id: sectionId, courseId },
+      select: { id: true },
     });
 
     if (!section) {
       return new NextResponse("Section Not Found", { status: 404 });
     }
 
-    let progress = await db.progress.findUnique({
+    await ensureEnrollment(userId, courseId);
+
+    const progress = await db.progress.upsert({
       where: {
         studentId_sectionId: {
           studentId: userId,
           sectionId,
         },
       },
+      update: {
+        isCompleted: !!isCompleted,
+        completedAt: isCompleted ? new Date() : null,
+      },
+      create: {
+        studentId: userId,
+        sectionId,
+        isCompleted: !!isCompleted,
+        completedAt: isCompleted ? new Date() : null,
+      },
     });
 
-    if (progress) {
-      progress = await db.progress.update({
-        where: {
-          studentId_sectionId: {
-            studentId: userId,
-            sectionId,
-          },
-        },
-        data: {
-          isCompleted,
-        },
-      });
-    } else {
-      progress = await db.progress.create({
-        data: {
-          studentId: userId,
-          sectionId,
-          isCompleted,
-        },
-      });
+    if (isCompleted) {
+      await issueCertificateIfEligible(userId, courseId);
     }
 
     return NextResponse.json(progress, { status: 200 });

@@ -9,11 +9,11 @@ const Sidebar = () => {
 
   const sidebarRoutes = [
     { icon: <BookOpen />, label: "Lessons", path: "/instructor/courses" },
-    // {
-    //   icon: <BarChart4 />,
-    //   label: "Performance",
-    //   path: "/instructor/performance",
-    // },
+    {
+      icon: <BarChart4 />,
+      label: "Performance",
+      path: "/instructor/performance",
+    },
   ];
 
   return (

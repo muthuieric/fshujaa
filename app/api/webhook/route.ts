@@ -3,6 +3,8 @@ import { stripe } from "@/lib/stripe";
 import { headers } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
+import { ensureEnrollment } from "@/lib/learning";
+import { createNotification } from "@/lib/notifications";
 
 export const POST = async (req: NextRequest) => {
   const rawBody = await req.text();
@@ -29,11 +31,19 @@ export const POST = async (req: NextRequest) => {
       return new NextResponse("Missing metadata", { status: 400 });
     }
 
-    await db.purchase.create({
-      data: {
-        customerId,
-        courseId,
-      },
+    await db.purchase.upsert({
+      where: { customerId_courseId: { customerId, courseId } },
+      update: {},
+      create: { customerId, courseId },
+    });
+    await ensureEnrollment(customerId, courseId);
+    await createNotification({
+      userId: customerId,
+      type: "PURCHASE",
+      title: "Enrollment confirmed",
+      body: "Your course purchase was successful and you are enrolled.",
+      link: `/courses/${courseId}/overview`,
+      metadata: { courseId },
     });
   } else {
     return new NextResponse(`Unhandled event type: ${event.type}`, {

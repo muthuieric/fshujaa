@@ -84,7 +84,7 @@ export default function Home() {
 </section>
 
 <section className="py-8 md:py-12 bg-white">
-  <div className="container mx-auto px-4 md:px-6 max-w-7xl">
+  <div className="container mx-auto px-2 md:px-6 max-w-7xl">
     <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12"> 
       {/* Text Content */}
       <div className="w-full md:w-1/2 order-2 md:order-1">
