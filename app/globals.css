@@ -90,7 +90,6 @@ body,
   background-color: #f97316;
 }
 
-@import "@uploadthing/react/styles.css";
 
 @media print {
   @page {
@@ -114,4 +113,25 @@ body,
     position: absolute;
     inset: 0 0 auto 0;
   }
+}
+
+/* Lesson text from the editor */
+.rich-text { line-height: 1.7; overflow-wrap: anywhere; }
+.rich-text > * + * { margin-top: 0.75rem; }
+.rich-text h1 { font-size: 1.5rem; font-weight: 700; }
+.rich-text h2 { font-size: 1.25rem; font-weight: 700; }
+.rich-text h3, .rich-text h4 { font-size: 1.1rem; font-weight: 600; }
+.rich-text a { color: #c2410c; text-decoration: underline; }
+.rich-text img { max-width: 100%; height: auto; border-radius: 0.5rem; }
+.rich-text ul, .rich-text ol { padding-left: 1.5rem; }
+.rich-text ul { list-style: disc; }
+.rich-text ol { list-style: decimal; }
+.rich-text li[data-list="bullet"] { list-style: disc; }
+.rich-text blockquote { border-left: 4px solid #f97316; padding-left: 1rem; }
+.rich-text pre, .rich-text .ql-code-block-container { background: #f3f4f6; padding: 0.75rem; border-radius: 0.5rem; overflow-x: auto; font-family: monospace; }
+.rich-text .ql-align-center { text-align: center; }
+.rich-text .ql-align-right { text-align: right; }
+
+@media print {
+  .no-print { display: none !important; }
 }

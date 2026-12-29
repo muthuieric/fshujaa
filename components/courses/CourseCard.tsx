@@ -1,4 +1,5 @@
 // components/courses/CourseCard.tsx
+import { getT } from "@/lib/i18n/server";
 import { db } from "@/lib/db";
 import { clerkClient } from "@clerk/nextjs/server";
 import { Course, Level } from "@prisma/client";
@@ -29,9 +30,10 @@ interface CourseCardProps {
 }
 
 const CourseCard = async ({ course, progress, totalSections, href = `/courses/${course.id}/overview` }: CourseCardProps) => {
-  const { userId } = auth();
+  const t = await getT();
+  const { userId } = await auth();
   // A deleted Clerk account shouldn't take the whole page down
-  const instructor = await clerkClient().users.getUser(course.instructorId).catch(() => null);
+  const instructor = await (await clerkClient()).users.getUser(course.instructorId).catch(() => null);
 
   let level: Level | null = null;
   if (course.levelId) {
@@ -71,7 +73,7 @@ const CourseCard = async ({ course, progress, totalSections, href = `/courses/${
             <div className="absolute bottom-0 left-0 right-0 bg-background/80 p-2">
               <Progress value={completionPercentage} className="h-2" />
               <p className="text-xs text-center mt-1">
-                {completionPercentage}% complete
+                {t("{percent}% complete", { percent: completionPercentage })}
               </p>
             </div>
           )}
@@ -84,7 +86,7 @@ const CourseCard = async ({ course, progress, totalSections, href = `/courses/${
           <p className="text-sm text-muted-foreground flex items-center gap-1.5">
             {course.category?.name && (
               <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded-full text-xs font-medium">
-                {course.category.name}
+                {t(course.category.name)}
               </span>
             )}
             {course.subCategory?.name && (
@@ -98,12 +100,12 @@ const CourseCard = async ({ course, progress, totalSections, href = `/courses/${
           </p>
           {userId && calculatedTotalSections > 0 && (
             <div className="text-sm text-muted-foreground">
-              {calculatedProgress} of {calculatedTotalSections} sections completed
+              {t("{done} of {total} lessons completed", { done: calculatedProgress, total: calculatedTotalSections })}
             </div>
           )}
 
           <p className="text-sm font-semibold">
-            {isFreeCourse(course) ? "Free" : formatPrice(course.price!)}
+            {isFreeCourse(course) ? t("Free") : formatPrice(course.price!)}
           </p>
 
           <div className="flex justify-between items-center mt-2">
@@ -125,7 +127,7 @@ const CourseCard = async ({ course, progress, totalSections, href = `/courses/${
             {level && (
               <div className="flex gap-1 items-center text-sm">
                 <Gem size={16} />
-                <span>{level.name}</span>
+                <span>{t(level.name)}</span>
               </div>
             )}
           </div>

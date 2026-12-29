@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import axios from "axios";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/formatPrice";
 
 const EnrollButton = ({ courseId, price }: { courseId: string; price: number | null }) => {
+  const t = useT();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const isFree = !price || price <= 0;
@@ -19,7 +21,7 @@ const EnrollButton = ({ courseId, price }: { courseId: string; price: number | n
       setIsLoading(true);
       if (isFree) {
         await axios.post(`/api/courses/${courseId}/enroll`);
-        toast.success("You're enrolled!");
+        toast.success(t("You're enrolled!"));
         router.refresh();
         setIsLoading(false);
       } else {
@@ -28,7 +30,7 @@ const EnrollButton = ({ courseId, price }: { courseId: string; price: number | n
       }
     } catch (err) {
       console.log("Failed to enroll", err);
-      toast.error("Something went wrong!");
+      toast.error(t("Something went wrong!"));
       setIsLoading(false);
     }
   };
@@ -38,9 +40,9 @@ const EnrollButton = ({ courseId, price }: { courseId: string; price: number | n
       {isLoading ? (
         <Loader2 className="h-4 w-4 animate-spin" />
       ) : isFree ? (
-        "Enroll for free"
+        t("Enroll for free")
       ) : (
-        `Buy course for ${formatPrice(price)}`
+        t("Buy course for {price}", { price: formatPrice(price) })
       )}
     </Button>
   );

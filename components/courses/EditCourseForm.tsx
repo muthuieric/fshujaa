@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Course } from "@prisma/client";
 
+import CourseTabs from "@/components/instructor/CourseTabs";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -20,7 +21,7 @@ import { ComboBox } from "../custom/ComboBox";
 import FileUpload from "../custom/FileUpload";
 import Link from "next/link";
 import axios from "axios";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Loader2, Trash } from "lucide-react";
 import Delete from "../custom/Delete";
@@ -40,7 +41,7 @@ const formSchema = z.object({
   }),
   levelId: z.string().optional(),
   imageUrl: z.string().optional(),
-  price: z.coerce.number().min(0, { message: "Price can't be negative." }).optional(),
+  price: z.coerce.number<number>().min(0, { message: "Price can't be negative." }).optional(),
 });
 
 interface EditCourseFormProps {
@@ -61,7 +62,6 @@ const EditCourseForm = ({
   isCompleted,
 }: EditCourseFormProps) => {
   const router = useRouter();
-  const pathname = usePathname();
 
   // 1. Define your form.
   const form = useForm<z.infer<typeof formSchema>>({
@@ -92,38 +92,30 @@ const EditCourseForm = ({
     }
   };
 
-  const routes = [
-    {
-      label: "Basic Information",
-      path: `/instructor/courses/${course.id}/basic`,
-    },
-    { label: "Curriculum", path: `/instructor/courses/${course.id}/sections` },
-    { label: "Quizzes", path: `/instructor/courses/${course.id}/quizzes` },
-  ];
 
   return (
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-between mb-7">
-        <div className="flex flex-wrap gap-5">
-          {routes.map((route) => (
-            <Link key={route.path} href={route.path}>
-              <Button variant={pathname === route.path ? "default" : "outline"}>
-                {route.label}
-              </Button>
-            </Link>
-          ))}
-        </div>
+        <CourseTabs courseId={course.id} />
 
         <div className="flex gap-5 items-start">
           <PublishButton
             disabled={!isCompleted}
             courseId={course.id}
             isPublished={course.isPublished}
+            reviewStatus={course.reviewStatus}
             page="Course"
           />
           <Delete item="course" courseId={course.id} />
         </div>
       </div>
+
+      {course.reviewStatus === "REJECTED" && (
+        <div className="mb-7 border rounded-lg p-4 bg-[#FFF8EB]">
+          <p className="font-semibold">This course needs changes before it can go live</p>
+          {course.reviewNote && <p className="mt-1 text-sm whitespace-pre-wrap">{course.reviewNote}</p>}
+        </div>
+      )}
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -252,8 +244,7 @@ const EditCourseForm = ({
                   <FileUpload
                     value={field.value || ""}
                     onChange={(url) => field.onChange(url)}
-                    endpoint="courseBanner"
-                    page="Edit Course"
+                    folder={`images/${course.id}`}
                   />
                 </FormControl>
                 <FormMessage />

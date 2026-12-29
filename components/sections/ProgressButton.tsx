@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -19,6 +20,7 @@ const ProgressButton = ({
   sectionId,
   isCompleted,
 }: ProgressButtonProps) => {
+  const t = useT();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -28,11 +30,11 @@ const ProgressButton = ({
       await axios.post(`/api/courses/${courseId}/sections/${sectionId}/progress`, {
         isCompleted: !isCompleted,
       });
-      toast.success("Progress updated!");
+      toast.success(t("Progress updated!"));
       router.refresh();
     } catch (err) {
       console.log("Failed to update progress", err);
-      toast.error("Something went wrong!");
+      toast.error(t("Something went wrong!"));
     } finally {
       setIsLoading(false);
     }
@@ -45,10 +47,10 @@ const ProgressButton = ({
       ) : isCompleted ? (
         <div className="flex items-center">
           <CheckCircle className="h-4 w-4 mr-2" />
-          <span>Completed</span>
+          <span>{t("Completed")}</span>
         </div>
       ) : (
-        "Mark as complete"
+        t("Mark as complete")
       )}
     </Button>
   );

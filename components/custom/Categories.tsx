@@ -1,5 +1,6 @@
 "use client"
 
+import { useT } from "@/lib/i18n/client";
 import { Category } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -10,6 +11,7 @@ interface CategoriesProps {
 }
 
 const Categories = ({ categories, selectedCategory }: CategoriesProps) => {
+  const t = useT();
   const router = useRouter();
 
   const onClick = (categoryId: string | null) => {
@@ -22,7 +24,7 @@ const Categories = ({ categories, selectedCategory }: CategoriesProps) => {
         variant={selectedCategory === null ? "default" : "outline"}
         onClick={() => onClick(null)}
       >
-        All Categories
+        {t("All Categories")}
       </Button>
       {categories.map((category) => (
         <Button
@@ -30,7 +32,7 @@ const Categories = ({ categories, selectedCategory }: CategoriesProps) => {
           variant={selectedCategory === category.id ? "default" : "outline"}
           onClick={() => onClick(category.id)}
         >
-          {category.name}
+          {t(category.name)}
         </Button>
       ))}
     </div>

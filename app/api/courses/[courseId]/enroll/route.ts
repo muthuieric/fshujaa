@@ -3,9 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCourseWithAccess } from "@/lib/access";
 import { ensureEnrollment } from "@/lib/learning";
 
-export const POST = async (req: NextRequest, { params }: { params: { courseId: string } }) => {
+export const POST = async (req: NextRequest, props: { params: Promise<{ courseId: string }> }) => {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
 
     const access = await getCourseWithAccess(userId, params.courseId);

@@ -1,13 +1,14 @@
-import { auth } from "@clerk/nextjs/server";
+import { getInstructorId } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { quizSchema, toQuestionRows } from "@/lib/quiz";
 
-type Params = { params: { quizId: string } };
+type Params = { params: Promise<{ quizId: string }> };
 
-export async function PUT(req: NextRequest, { params }: Params) {
+export async function PUT(req: NextRequest, props: Params) {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getInstructorId();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
 
     const parsed = quizSchema.safeParse(await req.json());
@@ -29,9 +30,10 @@ export async function PUT(req: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: Params) {
+export async function DELETE(req: NextRequest, props: Params) {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getInstructorId();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
 
     const { count } = await db.quiz.deleteMany({ where: { id: params.quizId, course: { instructorId: userId } } });

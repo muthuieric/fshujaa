@@ -4,12 +4,11 @@ import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 
-const SectionDetailsPage = async ({
-  params,
-}: {
-  params: { courseId: string; sectionId: string };
+const SectionDetailsPage = async (props: {
+  params: Promise<{ courseId: string; sectionId: string }>;
 }) => {
-  const { userId } = auth();
+  const params = await props.params;
+  const { userId } = await auth();
 
   if (!userId) {
     return redirect("/sign-in");

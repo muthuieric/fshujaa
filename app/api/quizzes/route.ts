@@ -2,11 +2,12 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
+import { getInstructorId } from "@/lib/roles";
 import { quizSchema, toQuestionRows } from "@/lib/quiz";
 
 export async function GET(req: NextRequest) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
     const { searchParams } = new URL(req.url);
     const courseId = searchParams.get("courseId");
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = auth();
+    const userId = await getInstructorId();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
     const { courseId, ...body } = await req.json();
     if (typeof courseId !== "string") return new NextResponse("Missing courseId", { status: 400 });

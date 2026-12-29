@@ -5,9 +5,10 @@ import { db } from "@/lib/db";
 import { ensureEnrollment, issueCertificateIfEligible } from "@/lib/learning";
 import { answersSchema, DEFAULT_PASS_SCORE, gradeQuiz } from "@/lib/quiz";
 
-export async function POST(req: NextRequest, { params }: { params: { quizId: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ quizId: string }> }) {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
 
     const quiz = await db.quiz.findUnique({

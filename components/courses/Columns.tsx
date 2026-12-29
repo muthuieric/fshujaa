@@ -24,44 +24,16 @@ export const columns: ColumnDef<Course>[] = [
       );
     },
   },
-  // {
-  //   accessorKey: "price",
-  //   header: ({ column }) => {
-  //     return (
-  //       <Button
-  //         variant="ghost"
-  //         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-  //       >
-  //         Price
-  //         <ArrowUpDown className="ml-2 h-4 w-4" />
-  //       </Button>
-  //     );
-  //   },
-  //   cell: ({ row }) => {
-  //     const price = parseFloat(row.getValue("price"));
-  //     const formatted = new Intl.NumberFormat("en-US", {
-  //       style: "currency",
-  //       currency: "Ksh",
-  //     }).format(price);
-
-  //     return <div>{formatted}</div>;
-  //   },
-  // },
   {
     accessorKey: "isPublished",
     header: "Course Status",
     cell: ({ row }) => {
-      const isPublished = row.getValue("isPublished") || false;
+      const { isPublished, reviewStatus } = row.original;
+      const label = isPublished
+        ? "Published"
+        : { DRAFT: "Draft", PENDING: "In review", APPROVED: "Unpublished", REJECTED: "Needs changes" }[reviewStatus];
 
-      return (
-        <Badge
-          className={`${
-            isPublished && "bg-shujaa text-black hover:bg-shujaa-dark"
-          }`}
-        >
-          {isPublished ? "Published" : "Pending"}
-        </Badge>
-      );
+      return <Badge variant={isPublished ? "default" : "outline"}>{label}</Badge>;
     },
   },
   {

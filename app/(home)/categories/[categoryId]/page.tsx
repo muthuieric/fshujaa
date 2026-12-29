@@ -3,11 +3,10 @@ import CourseCard from "@/components/courses/CourseCard";
 import Categories from "@/components/custom/Categories";
 import { db } from "@/lib/db";
 
-const CoursesByCategory = async ({
-  params,
-}: {
-  params: { categoryId: string };
+const CoursesByCategory = async (props: {
+  params: Promise<{ categoryId: string }>;
 }) => {
+  const params = await props.params;
   const categories = await db.category.findMany({
     orderBy: {
       name: "asc",

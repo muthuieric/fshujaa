@@ -6,8 +6,9 @@ import { db } from "@/lib/db";
 import { asOptions, DEFAULT_PASS_SCORE } from "@/lib/quiz";
 
 /** Edits a quiz, or creates one when the id is "new". */
-const QuizEditorPage = async ({ params }: { params: { courseId: string; quizId: string } }) => {
-  const { userId } = auth();
+const QuizEditorPage = async (props: { params: Promise<{ courseId: string; quizId: string }> }) => {
+  const params = await props.params;
+  const { userId } = await auth();
   if (!userId) return redirect("/sign-in");
 
   const { courseId, quizId } = params;

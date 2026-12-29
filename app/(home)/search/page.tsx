@@ -1,15 +1,18 @@
+import { getT } from "@/lib/i18n/server";
 import CourseCard from "@/components/courses/CourseCard";
 import { db } from "@/lib/db"
 
-const SearchPage = async ({ searchParams }: { searchParams: { query: string }}) => {
+const SearchPage = async (props: { searchParams: Promise<{ query: string }>}) => {
+  const searchParams = await props.searchParams;
+  const t = await getT();
   const queryText = searchParams.query || ''
   const courses = await db.course.findMany({
     where: {
       isPublished: true,
       OR: [
-        { title: { contains: queryText } },
-        { category: { name: { contains: queryText } }},
-        { subCategory: { name: { contains: queryText } }}
+        { title: { contains: queryText, mode: "insensitive" } },
+        { category: { name: { contains: queryText, mode: "insensitive" } }},
+        { subCategory: { name: { contains: queryText, mode: "insensitive" } }}
       ]
     },
     include: {
@@ -29,8 +32,9 @@ const SearchPage = async ({ searchParams }: { searchParams: { query: string }}) 
 
   return (
     <div className="px-4 py-6 md:px-10 xl:px-16">
-      <p className="text-lg md:text-2xl font-semibold mb-10">Relevant courses for {queryText}</p>
+      <p className="text-lg md:text-2xl font-semibold mb-10">{t("Courses for \"{query}\"", { query: queryText })}</p>
       <div className="flex gap-4 flex-wrap">
+        {courses.length === 0 && <p>{t("No courses found.")}</p>}
         {courses.map((course) => (
           <CourseCard 
             key={course.id}

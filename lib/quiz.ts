@@ -30,7 +30,7 @@ export const toQuestionRows = (questions: QuizInput["questions"]) =>
   }));
 
 /** Answers are option positions, keyed by question id. */
-export const answersSchema = z.record(z.array(z.number().int()));
+export const answersSchema = z.record(z.string(), z.array(z.number().int()));
 
 const asNumbers = (value: unknown) =>
   Array.isArray(value) ? value.filter((item): item is number => typeof item === "number") : [];

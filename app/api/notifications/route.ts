@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 
 export async function GET() {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
     const notifications = await db.notification.findMany({
       where: { userId },
@@ -20,7 +20,7 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
     const body = await req.json().catch(() => ({}));
     const id = body?.id as string | undefined;

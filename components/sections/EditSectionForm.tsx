@@ -9,7 +9,6 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { ArrowLeft, Loader2, Trash } from "lucide-react";
-import MuxPlayer from "@mux/mux-player-react";
 import { extractYouTubeId } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
@@ -24,7 +23,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import RichEditor from "@/components/custom/RichEditor";
-import FileUpload from "../custom/FileUpload";
+import VideoUpload from "@/components/sections/VideoUpload";
 import { Switch } from "@/components/ui/switch";
 import ResourceForm from "@/components/sections/ResourceForm";
 import Delete from "@/components/custom/Delete";
@@ -35,7 +34,8 @@ const formSchema = z.object({
     message: "Title is required and must be at least 2 characters long",
   }),
   description: z.string().optional(),
-  videoUrl: z.string().optional(),
+  titleSw: z.string().optional(),
+  descriptionSw: z.string().optional(),
   youtubeUrl: z.string().optional(), 
   isFree: z.boolean().optional(),
 });
@@ -59,7 +59,8 @@ const EditSectionForm = ({
     defaultValues: {
       title: section.title,
       description: section.description || "",
-      videoUrl: section.videoUrl || "",
+      titleSw: section.titleSw || "",
+      descriptionSw: section.descriptionSw || "",
       youtubeUrl: section.youtubeUrl || "", 
       isFree: section.isFree,
     },
@@ -150,34 +151,10 @@ const EditSectionForm = ({
             )}
           />
 
-          {section.videoUrl && (
-            <div className="my-5">
-              <MuxPlayer
-                playbackId={section.muxData?.playbackId || ""}
-                className="md:max-w-[600px]"
-              />
-            </div>
-          )}
-          <FormField
-            control={form.control}
-            name="videoUrl"
-            render={({ field }) => (
-              <FormItem className="flex flex-col">
-                <FormLabel>
-                  Video 
-                </FormLabel>
-                <FormControl>
-                  <FileUpload
-                    value={field.value || ""}
-                    onChange={(url) => field.onChange(url)}
-                    endpoint="sectionVideo"
-                    page="Edit Section"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Video</p>
+            <VideoUpload courseId={courseId} sectionId={section.id} playbackId={section.muxData?.playbackId} />
+          </div>
 
           <FormField
             control={form.control}
@@ -235,6 +212,37 @@ const EditSectionForm = ({
 />
 
 
+
+          <div className="border rounded-lg p-4 space-y-5">
+            <div>
+              <p className="font-semibold">Kiswahili version (optional)</p>
+              <p className="text-sm text-muted-foreground">
+                Students who choose Kiswahili see this instead. Leave it empty to show the English lesson.
+              </p>
+            </div>
+            <FormField
+              control={form.control}
+              name="titleSw"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Title in Kiswahili</FormLabel>
+                  <FormControl><Input {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="descriptionSw"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Lesson in Kiswahili</FormLabel>
+                  <FormControl><RichEditor placeholder="Somo hili linahusu nini?" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
           <div className="flex gap-5">
             <Link href={`/instructor/courses/${courseId}/sections`}>

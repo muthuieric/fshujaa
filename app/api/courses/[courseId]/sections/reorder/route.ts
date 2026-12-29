@@ -1,13 +1,13 @@
 import { db } from "@/lib/db";
-import { auth } from "@clerk/nextjs/server";
+import { getInstructorId } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
 
 export const PUT = async (
   req: NextRequest,
-  { params }: { params: { courseId: string } }
-) => {
+  props: { params: Promise<{ courseId: string }> }) => {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getInstructorId();
 
     if (!userId) {
       return new NextResponse("Unauthorized", { status: 401 });
@@ -30,6 +30,7 @@ export const PUT = async (
       await db.section.update({
         where: {
           id: item.id,
+          courseId: params.courseId,
         },
         data: {
           position: item.position,

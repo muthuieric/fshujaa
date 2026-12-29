@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import { auth } from "@clerk/nextjs/server";
 import { Award } from "lucide-react";
 import Link from "next/link";
@@ -6,11 +7,13 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db";
 
-const CertificatesPage = async ({ searchParams }: { searchParams: { number?: string } }) => {
+const CertificatesPage = async (props: { searchParams: Promise<{ number?: string }> }) => {
+  const searchParams = await props.searchParams;
   const number = typeof searchParams.number === "string" ? searchParams.number.trim() : "";
   if (number) return redirect(`/certificates/verify/${encodeURIComponent(number)}`);
 
-  const { userId } = auth();
+  const t = await getT();
+  const { userId } = await auth();
   const certificates = userId
     ? await db.certificate.findMany({ where: { studentId: userId }, orderBy: { issuedAt: "desc" } })
     : [];
@@ -19,10 +22,10 @@ const CertificatesPage = async ({ searchParams }: { searchParams: { number?: str
     <div className="max-w-3xl mx-auto px-6 py-8 space-y-10">
       {userId && (
         <section className="space-y-4">
-          <h1 className="text-2xl font-bold">My certificates</h1>
+          <h1 className="text-2xl font-bold">{t("My certificates")}</h1>
           {certificates.length === 0 && (
             <p className="text-muted-foreground">
-              Complete every lesson in a course to earn its certificate.
+              {t("Finish a course to earn its certificate.")}
             </p>
           )}
           {certificates.map((certificate) => (
@@ -42,16 +45,16 @@ const CertificatesPage = async ({ searchParams }: { searchParams: { number?: str
       )}
 
       <section className="space-y-3">
-        <h2 className="text-xl font-bold">Check a certificate</h2>
+        <h2 className="text-xl font-bold">{t("Check a certificate")}</h2>
         <form className="flex flex-col sm:flex-row gap-2">
           <input
             name="number"
             required
-            aria-label="Certificate number"
+            aria-label={t("Certificate number")}
             placeholder="FS-2026-XXXXXXXXXX"
             className="flex-1 border rounded-md px-3 py-2 text-sm"
           />
-          <Button type="submit">Check</Button>
+          <Button type="submit">{t("Check")}</Button>
         </form>
       </section>
     </div>

@@ -6,10 +6,10 @@ import { ensureEnrollment, issueCertificateIfEligible } from "@/lib/learning";
 
 export const POST = async (
   req: NextRequest,
-  { params }: { params: { courseId: string; sectionId: string } }
-) => {
+  props: { params: Promise<{ courseId: string; sectionId: string }> }) => {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     const { isCompleted } = await req.json();
 
     if (!userId) {

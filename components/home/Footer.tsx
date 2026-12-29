@@ -1,9 +1,11 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import React from "react";
 import { FaInstagram, FaLinkedin, FaYoutube } from "react-icons/fa";
 
 const Footer: React.FC = () => {
+  const t = useT();
   return (
     <>
       <div className="bg-gray-50 w-full flex md:flex-row flex-col justify-around items-start p-10">
@@ -21,21 +23,21 @@ const Footer: React.FC = () => {
         </div>
         <div className="p-2">
           <ul>
-            <p className="text-gray-800 font-bold text-lg pb-2">Sections</p>
+            <p className="text-gray-800 font-bold text-lg pb-2">{t("Sections")}</p>
             <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              Home
+              {t("Home")}
             </li>
             <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              About
+              {t("About")}
             </li>
             <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              User Testimonials
+              {t("User Testimonials")}
             </li>
           </ul>
         </div>
         <div className="p-2">
           <ul>
-            <p className="text-gray-800 font-bold text-lg pb-2">Contact Us</p>
+            <p className="text-gray-800 font-bold text-lg pb-2">{t("Contact Us")}</p>
             <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
               Email: futureshujaa@gmail.com
             </li>
@@ -47,7 +49,7 @@ const Footer: React.FC = () => {
       </div>
       <div className="flex flex-col justify-center items-center text-center p-3 bg-gray-50">
         <h1 className="text-gray-800 text-sm font-semibold">
-          © 2025 All rights reserved
+          © {new Date().getFullYear()} {t("All rights reserved")}
         </h1>
       </div>
     </>

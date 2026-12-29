@@ -6,7 +6,7 @@ import { generateAIResponse } from "@/lib/ai";
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
     const { courseId, question, history = [] } = await req.json();
     if (!courseId || !question) return new NextResponse("Missing fields", { status: 400 });

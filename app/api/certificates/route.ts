@@ -5,7 +5,7 @@ import { issueCertificateIfEligible } from "@/lib/learning";
 
 export async function GET(req: NextRequest) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
     const { searchParams } = new URL(req.url);
     const courseId = searchParams.get("courseId");
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
     const { courseId } = await req.json();
     if (!courseId) return new NextResponse("Missing courseId", { status: 400 });

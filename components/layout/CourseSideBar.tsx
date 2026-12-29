@@ -1,3 +1,4 @@
+import { getLanguage, getT } from "@/lib/i18n/server";
 import { db } from "@/lib/db";
 import { Course, Section } from "@prisma/client";
 import { getCourseAccess } from "@/lib/access";
@@ -11,6 +12,7 @@ interface CourseSideBarProps {
 }
 
 const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
+  const [t, language] = await Promise.all([getT(), getLanguage()]);
   let publishedSections: Section[] = course.sections || [];
   let completedSections = 0;
   let certificate: any = null;
@@ -54,20 +56,20 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
         <h1 className="text-lg font-bold text-center mb-4">{course.title}</h1>
         <div className="px-2 space-y-1">
           <Progress value={progressPercentage} className="h-2" />
-          <p className="text-xs">{Math.round(progressPercentage)}% completed</p>
+          <p className="text-xs">{t("{percent}% complete", { percent: Math.round(progressPercentage) })}</p>
           {certificate && (
             <Link href={`/certificates/verify/${certificate.certificateNo}`} className="block text-xs text-green-700 font-medium underline">
-              View certificate
+              {t("View certificate")}
             </Link>
           )}
         </div>
         <div className="mt-4 space-y-1">
           <Link href={`/courses/${course.id}/overview`} className="block p-3 rounded-lg hover:bg-[#FFF8EB]">
-            Overview
+            {t("Overview")}
           </Link>
           {hasAccess && (
             <Link href={`/courses/${course.id}/discussions`} className="block p-3 rounded-lg hover:bg-[#FFF8EB]">
-              Discussions & Q&A
+              {t("Discussions & Q&A")}
             </Link>
           )}
           {publishedSections.map((section) => (
@@ -76,8 +78,8 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
               href={`/courses/${course.id}/sections/${section.id}`}
               className="flex items-center justify-between gap-2 p-3 rounded-lg hover:bg-[#FFF8EB]"
             >
-              {section.title}
-              {!hasAccess && !section.isFree && <Lock className="h-4 w-4 shrink-0" aria-label="Locked" />}
+              {(language === "sw" && section.titleSw) || section.title}
+              {!hasAccess && !section.isFree && <Lock className="h-4 w-4 shrink-0" aria-label={t("Locked")} />}
             </Link>
           ))}
           {quizzes.map((quiz) => (
@@ -91,9 +93,9 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
                 {quiz.title}
               </span>
               {!hasAccess ? (
-                <Lock className="h-4 w-4 shrink-0" aria-label="Locked" />
+                <Lock className="h-4 w-4 shrink-0" aria-label={t("Locked")} />
               ) : (
-                quiz.attempts.length > 0 && <CheckCircle className="h-4 w-4 shrink-0 text-green-700" aria-label="Passed" />
+                quiz.attempts.length > 0 && <CheckCircle className="h-4 w-4 shrink-0 text-green-700" aria-label={t("Passed")} />
               )}
             </Link>
           ))}

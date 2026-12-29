@@ -2,13 +2,15 @@ import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import CourseTabs from "@/components/instructor/CourseTabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db";
 import { DEFAULT_PASS_SCORE } from "@/lib/quiz";
 
-const CourseQuizzesPage = async ({ params }: { params: { courseId: string } }) => {
-  const { userId } = auth();
+const CourseQuizzesPage = async (props: { params: Promise<{ courseId: string }> }) => {
+  const params = await props.params;
+  const { userId } = await auth();
   if (!userId) return redirect("/sign-in");
 
   const course = await db.course.findUnique({
@@ -33,11 +35,7 @@ const CourseQuizzesPage = async ({ params }: { params: { courseId: string } }) =
 
   return (
     <div className="px-10 py-6 space-y-6">
-      <div className="flex flex-wrap gap-5">
-        <Link href={`${base}/basic`}><Button variant="outline">Basic Information</Button></Link>
-        <Link href={`${base}/sections`}><Button variant="outline">Curriculum</Button></Link>
-        <Link href={`${base}/quizzes`}><Button>Quizzes</Button></Link>
-      </div>
+      <CourseTabs courseId={course.id} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold">Quizzes</h1>

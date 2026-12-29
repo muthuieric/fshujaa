@@ -1,29 +1,29 @@
 import { db } from "@/lib/db";
-import { auth } from "@clerk/nextjs/server";
+import { getInstructorId } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
-import Mux from "@mux/mux-node";
-
-const { video } = new Mux({
-  tokenId: process.env.MUX_TOKEN_ID,
-  tokenSecret: process.env.MUX_TOKEN_SECRET,
-});
+import { courseUpdateSchema } from "@/lib/validation";
+import { deleteVideo } from "@/lib/video";
 
 export const PATCH = async (
   req: NextRequest,
-  { params }: { params: { courseId: string } }
-) => {
+  props: { params: Promise<{ courseId: string }> }) => {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getInstructorId();
     const { courseId } = params;
-    const values = await req.json();
+    const parsed = courseUpdateSchema.safeParse(await req.json());
 
     if (!userId) {
       return new Response("Unauthorized", { status: 401 });
     }
 
+    if (!parsed.success) {
+      return new Response(parsed.error.issues[0].message, { status: 400 });
+    }
+
     const course = await db.course.update({
       where: { id: courseId, instructorId: userId },
-      data: { ...values },
+      data: { ...parsed.data, levelId: parsed.data.levelId || null },
     });
 
     return NextResponse.json(course, { status: 200 });
@@ -35,10 +35,10 @@ export const PATCH = async (
 
 export const DELETE = async (
   req: NextRequest,
-  { params }: { params: { courseId: string } }
-) => {
+  props: { params: Promise<{ courseId: string }> }) => {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getInstructorId();
     const { courseId } = params;
 
     if (!userId) {
@@ -62,7 +62,7 @@ export const DELETE = async (
 
     for (const section of course.sections) {
       if (section.muxData?.assetId) {
-        await video.assets.delete(section.muxData.assetId);
+        await deleteVideo(section.id);
       }
     }
 

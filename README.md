@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# F-Shujaa
 
-## Getting Started
+An e-learning platform for tech skills, built for students with limited data. Next.js 16, PostgreSQL, Prisma and Clerk.
 
-First, run the development server:
+## Set up
+
+You need Node.js 22 or newer.
 
 ```bash
+npm install
+npx vercel link            # choose the fshujaa project
+npx vercel env pull .env   # replaces your local .env
+npx prisma migrate deploy
+npx tsx scripts/seed.ts    # categories and levels, run once
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Services and settings
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Add these in Vercel under Settings → Environment Variables, then redeploy.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | What it's for | Needed? |
+|---|---|---|
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | PostgreSQL. Set for you when you connect Neon | Yes |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Sign-in (Clerk) | Yes |
+| `ADMIN_EMAILS` | Who can approve instructors and courses. Separate emails with commas | Yes |
+| `BLOB_READ_WRITE_TOKEN` | Files (Vercel Blob). Create a **private** store and connect it | Yes |
+| `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET` | Uploaded videos (Mux) | For uploads |
+| `PAYSTACK_SECRET_KEY`, `PAYSTACK_WEBHOOK_SECRET` | M-Pesa and card payments. Webhook: `/api/payments/webhook` | For paid courses |
+| `CRON_SECRET` | Protects the daily reminder job. Any random text of 16+ letters and numbers | For reminders |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Email reminders (Resend) | Optional |
+| `AT_API_KEY`, `AT_USERNAME`, `AT_SENDER_ID` | SMS reminders (Africa's Talking) | Optional |
+| `APP_URL` | Site address used in reminders, if it isn't the main Vercel domain | Optional |
+| `OPENAI_API_KEY` | AI tutor and lesson summaries | Optional |
 
-## Learn More
+## Where things are
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `/admin` approves instructors and courses. `/admin/reports` is the impact report.
+- `/teach` is where people apply to become instructors.
+- `lib/i18n/sw.ts` holds the Kiswahili text. Anything missing shows in English.
+- `public/sw.js` makes saved lessons work offline.
+- `app/api/cron/reminders` sends reminders daily, on the schedule in `vercel.json`.

@@ -1,25 +1,25 @@
 import { db } from "@/lib/db";
-import { auth } from "@clerk/nextjs/server";
+import { getInstructorId } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
-import Mux from "@mux/mux-node";
-
-const { video } = new Mux({
-  tokenId: process.env.MUX_TOKEN_ID,
-  tokenSecret: process.env.MUX_TOKEN_SECRET,
-});
+import { sectionUpdateSchema } from "@/lib/validation";
+import { deleteVideo } from "@/lib/video";
 
 export const POST = async (
   req: NextRequest,
-  { params }: { params: { courseId: string; sectionId: string } }
-) => {
+  props: { params: Promise<{ courseId: string; sectionId: string }> }) => {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getInstructorId();
 
     if (!userId) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const values = await req.json();
+    const parsed = sectionUpdateSchema.safeParse(await req.json());
+    if (!parsed.success) {
+      return new NextResponse(parsed.error.issues[0].message, { status: 400 });
+    }
+    const values = parsed.data;
 
     const { courseId, sectionId } = params;
 
@@ -44,37 +44,6 @@ export const POST = async (
       },
     });
 
-    if (values.videoUrl) {
-      const existingMuxData = await db.muxData.findFirst({
-        where: {
-          sectionId,
-        },
-      });
-
-      if (existingMuxData) {
-        await video.assets.delete(existingMuxData.assetId);
-        await db.muxData.delete({
-          where: {
-            id: existingMuxData.id,
-          },
-        });
-      }
-
-      const asset = await video.assets.create({
-        input: values.videoUrl,
-        playback_policy: ["public"],
-        test: false,
-      });
-
-      await db.muxData.create({
-        data: {
-          assetId: asset.id,
-          playbackId: asset.playback_ids?.[0]?.id,
-          sectionId,
-        },
-      });
-    }
-
     return NextResponse.json(section, { status: 200 });
   } catch (err) {
     console.log("[sectionId_POST]", err);
@@ -83,10 +52,10 @@ export const POST = async (
 };
 
 export const DELETE = async (req: NextRequest,
-  { params }: { params: { courseId: string; sectionId: string } }
-) => {
+  props: { params: Promise<{ courseId: string; sectionId: string }> }) => {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getInstructorId();
 
     if (!userId) {
       return new NextResponse("Unauthorized", { status: 401 });
@@ -116,22 +85,7 @@ export const DELETE = async (req: NextRequest,
       return new NextResponse("Section Not Found", { status: 404 });
     }
 
-    if (section.videoUrl) {
-      const existingMuxData = await db.muxData.findFirst({
-        where: {
-          sectionId,
-        },
-      });
-
-      if (existingMuxData) {
-        await video.assets.delete(existingMuxData.assetId);
-        await db.muxData.delete({
-          where: {
-            id: existingMuxData.id,
-          },
-        });
-      }
-    }
+    await deleteVideo(sectionId);
 
     await db.section.delete({
       where: {

@@ -6,7 +6,7 @@ import { createNotification } from "@/lib/notifications";
 
 export async function GET(req: NextRequest) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
     const { searchParams } = new URL(req.url);
     const courseId = searchParams.get("courseId");
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
     const { courseId, sectionId, parentId, title, body } = await req.json();
     if (!courseId || !body) return new NextResponse("Missing fields", { status: 400 });

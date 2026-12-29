@@ -2,7 +2,9 @@
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client-js"
+  provider   = "prisma-client-js"
+  // Queries run through the pg driver (lib/db.ts), so no engine binary is needed
+  engineType = "client"
 }
 
 datasource db {
@@ -34,6 +36,49 @@ enum SubmissionStatus {
   RETURNED
 }
 
+enum ReviewStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum InstructorStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// People who have applied to teach. Only approved ones can create courses.
+model Instructor {
+  userId     String           @id
+  name       String
+  email      String
+  bio        String           @db.Text
+  status     InstructorStatus @default(PENDING)
+  note       String?          @db.Text
+  reviewedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([status])
+}
+
+/// How a student wants to be reminded. Email is on until they turn it off; SMS is opt-in.
+model ReminderSettings {
+  userId     String    @id
+  email      Boolean   @default(true)
+  sms        Boolean   @default(false)
+  phone      String?
+  language   String    @default("en")
+  token      String    @unique @default(uuid())
+  lastSentAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
 enum PaymentStatus {
   PENDING
   SUCCESS
@@ -48,6 +93,10 @@ model Course {
   imageUrl     String? @db.Text
   price        Float?
   isPublished  Boolean @default(false)
+
+  // An admin must approve a course before it can first be published
+  reviewStatus ReviewStatus @default(DRAFT)
+  reviewNote   String?      @db.Text
 
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id])
@@ -111,6 +160,9 @@ model Section {
   videoUrl    String?   @db.Text
   youtubeUrl  String?   @db.Text
   transcript  String?   @db.Text
+  // Kiswahili version, shown when a student picks that language
+  titleSw       String?
+  descriptionSw String? @db.Text
   summary     String?   @db.Text
   position    Int
   isPublished Boolean   @default(false)
@@ -197,6 +249,8 @@ model Enrollment {
   enrolledAt  DateTime  @default(now())
   completedAt DateTime?
   dripAnchor  DateTime? @default(now())
+  // Reminders sent since the student last completed a lesson
+  remindersSent Int     @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt

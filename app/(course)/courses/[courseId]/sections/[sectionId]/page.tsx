@@ -6,15 +6,16 @@ import EnrollButton from "@/components/courses/EnrollButton";
 import SectionMenu from "@/components/layout/SectionMenu";
 import SectionsDetails from "@/components/sections/SectionsDetails";
 import { getCourseAccess } from "@/lib/access";
+import { getLanguage, getT } from "@/lib/i18n/server";
+import { cleanHtml } from "@/lib/richText";
 import { db } from "@/lib/db";
 
-const SectionDetailsPage = async ({
-  params,
-}: {
-  params: { courseId: string; sectionId: string };
+const SectionDetailsPage = async (props: {
+  params: Promise<{ courseId: string; sectionId: string }>;
 }) => {
+  const params = await props.params;
   const { courseId, sectionId } = params;
-  const { userId } = auth();
+  const { userId } = await auth();
 
   if (!userId) {
     return redirect("/sign-in");
@@ -44,18 +45,19 @@ const SectionDetailsPage = async ({
 
   if (!section) return redirect(`/courses/${courseId}/overview`);
 
+  const [t, language] = await Promise.all([getT(), getLanguage()]);
   const { hasAccess } = await getCourseAccess(userId, course);
 
   if (!hasAccess && !section.isFree) {
     return (
       <div className="px-6 py-4 flex flex-col gap-5">
         <div className="flex justify-between items-center gap-3">
-          <h1 className="text-2xl font-bold">{section.title}</h1>
+          <h1 className="text-2xl font-bold">{(language === "sw" && section.titleSw) || section.title}</h1>
           <SectionMenu course={course} />
         </div>
         <div className="border rounded-lg p-8 flex flex-col items-center gap-4 text-center">
           <Lock className="h-8 w-8 text-shujaa" />
-          <p>Buy this course to unlock all its lessons, files and certificate.</p>
+          <p>{t("Buy this course to unlock all its lessons, files and certificate.")}</p>
           <EnrollButton courseId={course.id} price={course.price} />
         </div>
       </div>
@@ -71,11 +73,17 @@ const SectionDetailsPage = async ({
   return (
     <SectionsDetails
       course={course}
-      section={section}
+      section={{
+        id: section.id,
+        title: (language === "sw" && section.titleSw) || section.title,
+        html: cleanHtml((language === "sw" && section.descriptionSw) || section.description),
+        youtubeUrl: section.youtubeUrl,
+        summary: section.summary,
+      }}
       hasAccess={hasAccess}
-      muxData={muxData}
+      playbackId={muxData?.playbackId}
       resources={resources}
-      progress={progress}
+      isCompleted={!!progress?.isCompleted}
     />
   );
 };

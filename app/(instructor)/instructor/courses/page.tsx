@@ -8,7 +8,7 @@ import { DataTable } from "@/components/custom/DataTable";
 import { columns } from "@/components/courses/Columns";
 
 const CoursesPage = async () => {
-  const { userId } = auth();
+  const { userId } = await auth();
 
   if (!userId) {
     return redirect("/sign-in");

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import axios from "axios";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -17,6 +18,7 @@ interface QuizPlayerProps {
 type Result = { score: number; passed: boolean; correctCount: number; total: number; certificateNo: string | null };
 
 const QuizPlayer = ({ quizId, questions }: QuizPlayerProps) => {
+  const t = useT();
   const router = useRouter();
   const [answers, setAnswers] = useState<Record<string, number[]>>({});
   const [result, setResult] = useState<Result | null>(null);
@@ -44,7 +46,7 @@ const QuizPlayer = ({ quizId, questions }: QuizPlayerProps) => {
       router.refresh();
     } catch (err) {
       console.log("Failed to submit quiz", err);
-      toast.error("Something went wrong!");
+      toast.error(t("Something went wrong!"));
     } finally {
       setIsLoading(false);
     }
@@ -53,15 +55,15 @@ const QuizPlayer = ({ quizId, questions }: QuizPlayerProps) => {
   if (result) {
     return (
       <div role="status" className={`border rounded-lg p-6 space-y-4 ${result.passed ? "bg-green-50" : "bg-[#FFF8EB]"}`}>
-        <p className="text-2xl font-bold">{result.passed ? "You passed!" : "Not quite yet"}</p>
+        <p className="text-2xl font-bold">{t(result.passed ? "You passed!" : "Not quite yet")}</p>
         <p>
-          You scored {result.score}%, with {result.correctCount} of {result.total} correct.
-          {!result.passed && " Review the lessons and try again."}
+          {t("You scored {score}%, with {correct} of {total} correct.", { score: result.score, correct: result.correctCount, total: result.total })}
+          {!result.passed && ` ${t("Review the lessons and try again.")}`}
         </p>
         <div className="flex flex-wrap gap-3">
           {result.certificateNo && (
             <Link href={`/certificates/verify/${result.certificateNo}`}>
-              <Button>View your certificate</Button>
+              <Button>{t("View your certificate")}</Button>
             </Link>
           )}
           <Button
@@ -71,7 +73,7 @@ const QuizPlayer = ({ quizId, questions }: QuizPlayerProps) => {
               setResult(null);
             }}
           >
-            Retake quiz
+            {t("Retake quiz")}
           </Button>
         </div>
       </div>
@@ -82,9 +84,9 @@ const QuizPlayer = ({ quizId, questions }: QuizPlayerProps) => {
     <form onSubmit={onSubmit} className="space-y-5">
       {questions.map((question, index) => (
         <fieldset key={question.id} className="border rounded-lg p-4">
-          <legend className="px-1 text-sm text-muted-foreground">Question {index + 1}</legend>
+          <legend className="px-1 text-sm text-muted-foreground">{t("Question {number}", { number: index + 1 })}</legend>
           <p className="font-medium whitespace-pre-wrap">{question.prompt}</p>
-          {question.isMulti && <p className="text-sm text-muted-foreground">Choose all that apply</p>}
+          {question.isMulti && <p className="text-sm text-muted-foreground">{t("Choose all that apply")}</p>}
           <div className="mt-3 space-y-2">
             {question.options.map((option, optionIndex) => (
               <label
@@ -107,10 +109,10 @@ const QuizPlayer = ({ quizId, questions }: QuizPlayerProps) => {
 
       <div className="flex items-center gap-4">
         <Button type="submit" disabled={isLoading || answeredCount < questions.length}>
-          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit answers"}
+          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("Submit answers")}
         </Button>
         <p className="text-sm text-muted-foreground">
-          {answeredCount} of {questions.length} answered
+          {t("{count} of {total} answered", { count: answeredCount, total: questions.length })}
         </p>
       </div>
     </form>

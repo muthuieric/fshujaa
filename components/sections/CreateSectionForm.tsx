@@ -2,11 +2,12 @@
 
 import { Course, Section } from "@prisma/client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
+import CourseTabs from "@/components/instructor/CourseTabs";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -33,17 +34,8 @@ const CreateSectionForm = ({
 }: {
   course: Course & { sections: Section[] };
 }) => {
-  const pathname = usePathname();
   const router = useRouter();
 
-  const routes = [
-    {
-      label: "Basic Information",
-      path: `/instructor/courses/${course.id}/basic`,
-    },
-    { label: "Curriculum", path: `/instructor/courses/${course.id}/sections` },
-    { label: "Quizzes", path: `/instructor/courses/${course.id}/quizzes` },
-  ];
 
   // 1. Define your form.
   const form = useForm<z.infer<typeof formSchema>>({
@@ -86,15 +78,7 @@ const CreateSectionForm = ({
 
   return (
     <div className="px-10 py-6">
-      <div className="flex flex-wrap gap-5">
-        {routes.map((route) => (
-          <Link key={route.path} href={route.path}>
-            <Button variant={pathname === route.path ? "default" : "outline"}>
-              {route.label}
-            </Button>
-          </Link>
-        ))}
-      </div>
+      <CourseTabs courseId={course.id} />
 
       <SectionList
         items={course.sections || []}

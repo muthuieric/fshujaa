@@ -9,8 +9,8 @@ import { startTransaction } from "@/lib/paystack";
 
 export const POST = async (
   req: NextRequest,
-  { params }: { params: { courseId: string } }
-) => {
+  props: { params: Promise<{ courseId: string }> }) => {
+  const params = await props.params;
   try {
     const user = await currentUser();
     const email = user?.primaryEmailAddress?.emailAddress || user?.emailAddresses?.[0]?.emailAddress;

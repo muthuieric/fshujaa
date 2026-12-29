@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
     const { courseId, rating, comment } = await req.json();
     if (!courseId || !rating) return new NextResponse("Missing fields", { status: 400 });

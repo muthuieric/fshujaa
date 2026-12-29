@@ -21,7 +21,8 @@ export async function getCourseCompletion(studentId: string, courseId: string) {
 export async function ensureEnrollment(studentId: string, courseId: string) {
   return db.enrollment.upsert({
     where: { studentId_courseId: { studentId, courseId } },
-    update: {},
+    // They're active again, so reminders can start over later
+    update: { remindersSent: 0 },
     create: { studentId, courseId },
   });
 }
@@ -34,7 +35,7 @@ export async function hasPassedAllQuizzes(studentId: string, courseId: string) {
 }
 
 async function getDisplayName(userId: string) {
-  const user = await clerkClient().users.getUser(userId).catch(() => null);
+  const user = await (await clerkClient()).users.getUser(userId).catch(() => null);
   return user?.fullName || user?.username || null;
 }
 

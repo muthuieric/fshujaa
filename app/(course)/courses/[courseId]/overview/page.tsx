@@ -9,19 +9,23 @@ import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/formatPrice";
 import { issueCertificateIfEligible } from "@/lib/learning";
 import { DEFAULT_PASS_SCORE } from "@/lib/quiz";
+import { getT } from "@/lib/i18n/server";
+import { cleanHtml } from "@/lib/richText";
+import { getNextStep } from "@/lib/steps";
+import { Button } from "@/components/ui/button";
 import ReadText from "@/components/custom/ReadText";
 import SectionMenu from "@/components/layout/SectionMenu";
 import CourseReviews from "@/components/reviews/CourseReviews";
 import AITutor from "@/components/ai/AITutor";
 
-const CourseOverview = async ({
-  params,
-  searchParams,
-}: {
-  params: { courseId: string };
-  searchParams: { payment?: string };
+const CourseOverview = async (props: {
+  params: Promise<{ courseId: string }>;
+  searchParams: Promise<{ payment?: string }>;
 }) => {
-  const { userId } = auth();
+  const params = await props.params;
+  const searchParams = await props.searchParams;
+  const { userId } = await auth();
+  const t = await getT();
   const course = await db.course.findUnique({
     where: {
       id: params.courseId,
@@ -31,6 +35,13 @@ const CourseOverview = async ({
       sections: {
         where: { isPublished: true },
         orderBy: { position: "asc" },
+        select: { id: true, title: true, progress: { where: { studentId: userId || "" }, select: { isCompleted: true } } },
+      },
+      announcements: { where: { published: true }, orderBy: { createdAt: "desc" }, take: 3 },
+      assignments: {
+        where: { isPublished: true },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, title: true, submissions: { where: { studentId: userId || "" }, select: { status: true } } },
       },
       reviews: { where: { isVisible: true } },
       quizzes: {
@@ -51,7 +62,7 @@ const CourseOverview = async ({
   }
 
   // A deleted Clerk account shouldn't take the whole page down
-  const instructor = await clerkClient().users.getUser(course.instructorId).catch(() => null);
+  const instructor = await (await clerkClient()).users.getUser(course.instructorId).catch(() => null);
   const level = course.levelId ? await db.level.findUnique({ where: { id: course.levelId } }) : null;
   const { isFree, isInstructor, isEnrolled, hasAccess } = await getCourseAccess(userId, course);
   // Also issues one here, in case the last requirement was removed by the instructor
@@ -59,6 +70,7 @@ const CourseOverview = async ({
     ? (await db.certificate.findUnique({ where: { studentId_courseId: { studentId: userId, courseId: course.id } } })) ||
       (isEnrolled ? await issueCertificateIfEligible(userId, course.id) : null)
     : null;
+  const nextStep = getNextStep(course);
   const avgRating = course.reviews.length
     ? (course.reviews.reduce((a, r) => a + r.rating, 0) / course.reviews.length).toFixed(1)
     : null;
@@ -69,9 +81,10 @@ const CourseOverview = async ({
         <div>
           <h1 className="text-2xl font-bold">{course.title}</h1>
           <p className="font-medium mt-1">{course.subtitle}</p>
-          {avgRating && <p className="text-sm mt-1">Rating: {avgRating} / 5 ({course.reviews.length} reviews)</p>}
+          {avgRating && <p className="text-sm mt-1">{t("Rating: {rating} / 5 ({count} reviews)", { rating: avgRating, count: course.reviews.length })}</p>}
         </div>
-        <SectionMenu course={course} />
+        {/* Runs in the browser, so pass only what the menu shows */}
+        <SectionMenu course={{ id: course.id, title: course.title, sections: course.sections.map(({ id, title }) => ({ id, title })) }} />
       </div>
 
       <div className="flex gap-2 items-center">
@@ -82,49 +95,62 @@ const CourseOverview = async ({
           height={30}
           className="rounded-full"
         />
-        <p className="font-bold">Instructor:</p>
-        <p>{instructor?.fullName || "Unknown"}</p>
+        <p className="font-bold">{t("Instructor")}:</p>
+        <p>{instructor?.fullName || t("Unknown")}</p>
       </div>
 
       <div className="flex gap-4 flex-wrap">
-        <div className="flex gap-2"><p className="font-bold">Level:</p><p>{level?.name || "All levels"}</p></div>
-        <div className="flex gap-2"><p className="font-bold">Price:</p><p>{isFree ? "Free" : formatPrice(course.price!)}</p></div>
-        <div className="flex gap-2"><p className="font-bold">Lessons:</p><p>{course.sections.length}</p></div>
+        <div className="flex gap-2"><p className="font-bold">{t("Level")}:</p><p>{t(level?.name || "All levels")}</p></div>
+        <div className="flex gap-2"><p className="font-bold">{t("Price")}:</p><p>{isFree ? t("Free") : formatPrice(course.price!)}</p></div>
+        <div className="flex gap-2"><p className="font-bold">{t("Lessons")}:</p><p>{course.sections.length}</p></div>
         {certificate && (
           <Link href={`/certificates/verify/${certificate.certificateNo}`} className="text-green-700 font-medium underline">
-            View your certificate
+            {t("View your certificate")}
           </Link>
         )}
       </div>
 
       {searchParams.payment === "pending" && !hasAccess && (
         <p className="bg-[#FFF8EB] border rounded p-3">
-          We&apos;re confirming your payment. Refresh this page in a moment.
+          {t("We're confirming your payment. Refresh this page in a moment.")}
         </p>
       )}
       {searchParams.payment === "failed" && !hasAccess && (
         <p className="bg-red-50 border border-red-200 rounded p-3">
-          Your payment didn&apos;t go through. You can try again below.
+          {t("Your payment didn't go through. You can try again below.")}
         </p>
       )}
 
       {!isEnrolled && !isInstructor && searchParams.payment !== "pending" && (
         <div className="flex flex-wrap items-center gap-3">
           <EnrollButton courseId={course.id} price={course.price} />
-          <p className="text-muted-foreground">{course.quizzes.length > 0
+          <p className="text-muted-foreground">{t(course.quizzes.length > 0
               ? "Complete every lesson and pass every quiz to earn a certificate."
-              : "Complete every lesson to earn a certificate."}</p>
+              : "Complete every lesson to earn a certificate.")}</p>
         </div>
       )}
 
+      {isEnrolled && nextStep && (
+        <Link href={nextStep.href} className="self-start">
+          <Button>{t("Continue: {title}", { title: nextStep.title })}</Button>
+        </Link>
+      )}
+
+      {hasAccess && course.announcements.map((item) => (
+        <article key={item.id} className="border-l-4 border-shujaa bg-[#FFF8EB] rounded-r-lg p-4">
+          <h2 className="font-semibold">{item.title}</h2>
+          <p className="mt-1 whitespace-pre-wrap">{item.body}</p>
+        </article>
+      ))}
+
       <div className="flex flex-col gap-2">
-        <p className="font-bold">Description:</p>
-        <ReadText value={course.description!} />
+        <p className="font-bold">{t("Description")}:</p>
+        <ReadText html={cleanHtml(course.description)} />
       </div>
 
       {hasAccess && course.quizzes.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="font-bold">Quizzes:</p>
+          <p className="font-bold">{t("Quizzes")}:</p>
           {course.quizzes.map((quiz) => (
             <Link
               key={quiz.id}
@@ -133,10 +159,28 @@ const CourseOverview = async ({
             >
               <span className="font-medium">{quiz.title}</span>
               {quiz.attempts.length > 0 ? (
-                <span className="text-green-700 font-medium">Passed</span>
+                <span className="text-green-700 font-medium">{t("Passed")}</span>
               ) : (
-                <span className="text-muted-foreground">Pass mark {quiz.passScore ?? DEFAULT_PASS_SCORE}%</span>
+                <span className="text-muted-foreground">{t("Pass mark {score}%", { score: quiz.passScore ?? DEFAULT_PASS_SCORE })}</span>
               )}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {hasAccess && course.assignments.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="font-bold">{t("Assignments")}:</p>
+          {course.assignments.map((assignment) => (
+            <Link
+              key={assignment.id}
+              href={`/courses/${course.id}/assignments/${assignment.id}`}
+              className="flex justify-between gap-3 border rounded-lg p-3 hover:bg-[#FFF8EB]"
+            >
+              <span className="font-medium">{assignment.title}</span>
+              <span className="text-muted-foreground">
+                {t({ SUBMITTED: "Handed in", GRADED: "Graded", RETURNED: "Needs changes" }[assignment.submissions[0]?.status as string] || "Not started")}
+              </span>
             </Link>
           ))}
         </div>

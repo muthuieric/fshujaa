@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getT } from "@/lib/i18n/server";
 import { BadgeCheck, XCircle } from "lucide-react";
 import Link from "next/link";
 
@@ -10,7 +11,9 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const VerifyCertificatePage = async ({ params }: { params: { certificateNo: string } }) => {
+const VerifyCertificatePage = async (props: { params: Promise<{ certificateNo: string }> }) => {
+  const params = await props.params;
+  const t = await getT();
   const certificate = await db.certificate.findUnique({
     where: { certificateNo: decodeURIComponent(params.certificateNo).trim().toUpperCase() },
   });
@@ -19,11 +22,11 @@ const VerifyCertificatePage = async ({ params }: { params: { certificateNo: stri
     return (
       <div className="max-w-xl mx-auto px-6 py-16 text-center space-y-3">
         <XCircle className="h-10 w-10 mx-auto text-red-600" />
-        <h1 className="text-2xl font-bold">Certificate not found</h1>
+        <h1 className="text-2xl font-bold">{t("Certificate not found")}</h1>
         <p className="text-muted-foreground">
-          No F-Shujaa certificate has this number. Check it and try again.
+          {t("No F-Shujaa certificate has this number. Check it and try again.")}
         </p>
-        <Link href="/certificates" className="text-shujaa underline">Check another number</Link>
+        <Link href="/certificates" className="text-shujaa underline">{t("Check another number")}</Link>
       </div>
     );
   }
@@ -37,7 +40,7 @@ const VerifyCertificatePage = async ({ params }: { params: { certificateNo: stri
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 font-medium text-green-700">
-          <BadgeCheck className="h-5 w-5" /> This certificate is valid
+          <BadgeCheck className="h-5 w-5" /> {t("This certificate is valid")}
         </p>
         <PrintButton />
       </div>

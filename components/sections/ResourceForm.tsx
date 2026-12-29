@@ -140,8 +140,7 @@ const ResourceForm = ({ section, courseId }: ResourceFormProps) => {
                     <FileUpload
                       value={field.value || ""}
                       onChange={(url) => field.onChange(url)}
-                      endpoint="sectionResource"
-                      page="Edit Section"
+                      folder={`resources/${courseId}`}
                     />
                   </FormControl>
                   <FormMessage />

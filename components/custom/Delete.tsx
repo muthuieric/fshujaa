@@ -51,8 +51,8 @@ const Delete = ({ item, courseId, sectionId }: DeleteProps) => {
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger>
-        <Button>
+      <AlertDialogTrigger asChild>
+        <Button aria-label={`Delete ${item}`}>
           {isDeleting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (

@@ -1,0 +1,42 @@
+import { auth } from "@clerk/nextjs/server";
+import { NextRequest, NextResponse } from "next/server";
+import { getCourseWithAccess } from "@/lib/access";
+import { db } from "@/lib/db";
+import { ensureEnrollment } from "@/lib/learning";
+import { submissionSchema } from "@/lib/validation";
+
+export async function POST(req: NextRequest) {
+  try {
+    const { userId } = await auth();
+    if (!userId) return new NextResponse("Unauthorized", { status: 401 });
+
+    const parsed = submissionSchema.safeParse(await req.json());
+    if (!parsed.success) return new NextResponse(parsed.error.issues[0].message, { status: 400 });
+    const { assignmentId, content, fileUrl } = parsed.data;
+    if (fileUrl && !fileUrl.startsWith(`/api/files/submissions/${userId}/`)) {
+      return new NextResponse("Upload the file here first", { status: 400 });
+    }
+
+    const assignment = await db.assignment.findUnique({ where: { id: assignmentId, isPublished: true } });
+    if (!assignment) return new NextResponse("Assignment Not Found", { status: 404 });
+
+    const access = await getCourseWithAccess(userId, assignment.courseId);
+    if (!access?.hasAccess || access.isInstructor) return new NextResponse("Forbidden", { status: 403 });
+
+    const key = { assignmentId_studentId: { assignmentId, studentId: userId } };
+    const existing = await db.submission.findUnique({ where: key });
+    if (existing?.status === "GRADED") return new NextResponse("This work has already been graded", { status: 400 });
+
+    await ensureEnrollment(userId, assignment.courseId);
+    const data = { content: content || null, fileUrl: fileUrl || null, status: "SUBMITTED" as const, submittedAt: new Date() };
+    const submission = await db.submission.upsert({
+      where: key,
+      update: data,
+      create: { ...data, assignmentId, studentId: userId },
+    });
+    return NextResponse.json({ id: submission.id });
+  } catch (err) {
+    console.log("[SUBMISSIONS_POST]", err);
+    return new NextResponse("Internal Server Error", { status: 500 });
+  }
+}

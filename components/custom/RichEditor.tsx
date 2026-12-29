@@ -1,8 +1,9 @@
-"use client"
+"use client";
 
-import "react-quill/dist/quill.snow.css";
+import "react-quill-new/dist/quill.snow.css";
 import dynamic from "next/dynamic";
-import { useMemo } from "react";
+
+const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 
 interface RichEditorProps {
   placeholder: string;
@@ -10,20 +11,8 @@ interface RichEditorProps {
   value?: string;
 }
 
-const RichEditor = ({ placeholder, onChange, value }: RichEditorProps) => {
-  const ReactQuill = useMemo(
-    () => dynamic(() => import("react-quill"), { ssr: false }),
-    []
-  );
-
-  return (
-    <ReactQuill
-      theme="snow"
-      placeholder={placeholder}
-      value={value}
-      onChange={onChange}
-    />
-  );
-};
+const RichEditor = ({ placeholder, onChange, value }: RichEditorProps) => (
+  <ReactQuill theme="snow" placeholder={placeholder} value={value} onChange={onChange} />
+);
 
 export default RichEditor;

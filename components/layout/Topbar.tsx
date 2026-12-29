@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { UserButton, useAuth } from "@clerk/nextjs";
 import { Menu, Search } from "lucide-react";
 import Image from "next/image";
@@ -7,6 +8,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
+import LanguageSwitch from "@/components/layout/LanguageSwitch";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -18,6 +20,7 @@ import {
 } from "@/components/ui/sheet";
 
 const Topbar = () => {
+  const t = useT();
   const { isSignedIn } = useAuth();
   const router = useRouter();
   const pathName = usePathname();
@@ -27,6 +30,7 @@ const Topbar = () => {
     { label: "Instructor", path: "/instructor/courses" },
     { label: "Learning", path: "/learning" },
     { label: "Notifications", path: "/notifications" },
+    { label: "Certificates", path: "/certificates" },
   ];
 
   const sidebarRoutes = [
@@ -38,7 +42,7 @@ const Topbar = () => {
 
   const handleSearch = () => {
     if (searchInput.trim() !== "") {
-      router.push(`/search?query=${searchInput}`);
+      router.push(`/search?query=${encodeURIComponent(searchInput)}`);
     }
     setSearchInput("");
   };
@@ -54,7 +58,8 @@ const Topbar = () => {
       <div className="max-md:hidden w-[400px] rounded-full flex">
         <input
           className="flex-grow bg-[#FFF8EB] rounded-l-full border-none outline-none text-sm pl-4 py-3"
-          placeholder="Search for courses"
+          aria-label={t("Search for courses")}
+          placeholder={t("Search for courses")}
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
         />
@@ -68,24 +73,26 @@ const Topbar = () => {
       </div>
 
       <div className="flex gap-6 items-center">
-        <div className="max-sm:hidden flex gap-6">
+        <div className="max-lg:hidden flex gap-6">
           {topRoutes.map((route) => (
             <Link
               href={route.path}
               key={route.path}
               className="text-sm font-medium hover:text-shujaa"
             >
-              {route.label}
+              {t(route.label)}
             </Link>
           ))}
         </div>
 
-        <div className="z-20 sm:hidden">
+        <div className="z-20 lg:hidden">
           <Sheet>
-            <SheetTrigger>
+            <SheetTrigger aria-label={t("Menu")}>
               <Menu className="w-5 h-5" />
             </SheetTrigger>
             <SheetContent className="flex flex-col gap-4">
+              <SheetTitle className="sr-only">{t("Menu")}</SheetTitle>
+              <SheetDescription className="sr-only">{t("Menu")}</SheetDescription>
               <div className="flex flex-col gap-4">
                 {topRoutes.map((route) => (
                   <Link
@@ -93,7 +100,7 @@ const Topbar = () => {
                     key={route.path}
                     className="text-sm font-medium hover:text-shujaa"
                   >
-                    {route.label}
+                    {t(route.label)}
                   </Link>
                 ))}
               </div>
@@ -106,7 +113,7 @@ const Topbar = () => {
                       key={route.path}
                       className="text-sm font-medium hover:text-shujaa"
                     >
-                      {route.label}
+                      {t(route.label)}
                     </Link>
                   ))}
                 </div>
@@ -115,11 +122,13 @@ const Topbar = () => {
           </Sheet>
         </div>
 
+        <LanguageSwitch />
+
         {isSignedIn ? (
           <UserButton afterSignOutUrl="/sign-in" />
         ) : (
           <Link href="/sign-in">
-            <Button>Sign In</Button>
+            <Button>{t("Sign In")}</Button>
           </Link>
         )}
       </div>

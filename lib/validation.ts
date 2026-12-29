@@ -1,0 +1,60 @@
+import { z } from "zod";
+
+/** Files must come from this app's own uploads, so links can't point anywhere else. */
+const uploadUrl = (folder: string) => z.string().max(500).startsWith(`/api/files/${folder}/`, "Upload the file here first");
+
+export const courseUpdateSchema = z.object({
+  title: z.string().trim().min(2).max(200),
+  subtitle: z.string().max(500).optional(),
+  description: z.string().optional(),
+  categoryId: z.string().min(1),
+  subCategoryId: z.string().min(1),
+  levelId: z.string().optional(),
+  imageUrl: z.union([z.literal(""), uploadUrl("images")]).optional(),
+  price: z.number().min(0).max(1_000_000).optional(),
+});
+
+export const sectionUpdateSchema = z.object({
+  title: z.string().trim().min(2).max(190),
+  description: z.string().optional(),
+  youtubeUrl: z.string().optional(),
+  isFree: z.boolean().optional(),
+  titleSw: z.string().trim().max(190).optional(),
+  descriptionSw: z.string().optional(),
+});
+
+export const resourceSchema = z.object({ name: z.string().trim().min(2).max(190), fileUrl: uploadUrl("resources") });
+
+export const assignmentSchema = z.object({
+  title: z.string().trim().min(2, "The assignment needs a title").max(200),
+  description: z.string().trim().min(1, "Add instructions").max(10_000),
+  dueAt: z.string().datetime({ offset: true }).nullable(),
+  points: z.number().int().min(1, "Points must be 1 to 1000").max(1000, "Points must be 1 to 1000"),
+  isPublished: z.boolean(),
+});
+
+export const submissionSchema = z
+  .object({
+    assignmentId: z.string().min(1),
+    content: z.string().trim().max(20_000).optional(),
+    fileUrl: uploadUrl("submissions").optional().nullable(),
+  })
+  .refine((value) => value.content || value.fileUrl, "Write an answer or attach a file");
+
+export const gradeSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("GRADED"),
+    grade: z.number().min(0),
+    feedback: z.string().trim().max(5000).optional(),
+  }),
+  z.object({
+    status: z.literal("RETURNED"),
+    feedback: z.string().trim().min(1, "Say what needs to change").max(5000),
+  }),
+]);
+
+export const announcementSchema = z.object({
+  courseId: z.string().min(1),
+  title: z.string().trim().min(2, "Add a title").max(150),
+  body: z.string().trim().min(1, "Write a message").max(5000),
+});

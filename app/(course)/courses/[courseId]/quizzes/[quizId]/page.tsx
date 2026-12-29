@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -7,9 +8,11 @@ import { getCourseAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { asOptions, DEFAULT_PASS_SCORE } from "@/lib/quiz";
 
-const QuizPage = async ({ params }: { params: { courseId: string; quizId: string } }) => {
-  const { userId } = auth();
+const QuizPage = async (props: { params: Promise<{ courseId: string; quizId: string }> }) => {
+  const params = await props.params;
+  const { userId } = await auth();
   if (!userId) return redirect("/sign-in");
+  const t = await getT();
 
   // Never load correctAnswer here: what this page selects can reach the browser
   const quiz = await db.quiz.findUnique({
@@ -35,15 +38,15 @@ const QuizPage = async ({ params }: { params: { courseId: string; quizId: string
 
   return (
     <div className="px-6 py-4 max-w-3xl flex flex-col gap-5">
-      <Link href={overview} className="text-sm underline md:hidden">Back to course</Link>
+      <Link href={overview} className="text-sm underline md:hidden">{t("Back to course")}</Link>
       <div>
         <h1 className="text-2xl font-bold">{quiz.title}</h1>
         {quiz.description && <p className="mt-1 whitespace-pre-wrap">{quiz.description}</p>}
         <p className="mt-2 text-sm text-muted-foreground">
-          Pass mark: {quiz.passScore ?? DEFAULT_PASS_SCORE}%. You can retake the quiz.
-          {quiz.attempts[0] && ` Your best score: ${quiz.attempts[0].score}%.`}
+          {t("Pass mark: {score}%. You can retake the quiz.", { score: quiz.passScore ?? DEFAULT_PASS_SCORE })}
+          {quiz.attempts[0] && ` ${t("Your best score: {score}%.", { score: quiz.attempts[0].score ?? 0 })}`}
         </p>
-        {quiz._count.attempts > 0 && <p className="mt-1 text-sm font-medium text-green-700">You passed this quiz.</p>}
+        {quiz._count.attempts > 0 && <p className="mt-1 text-sm font-medium text-green-700">{t("You passed this quiz.")}</p>}
       </div>
       <QuizPlayer
         quizId={quiz.id}

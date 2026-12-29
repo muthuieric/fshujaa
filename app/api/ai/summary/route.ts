@@ -6,7 +6,7 @@ import { summarizeText } from "@/lib/ai";
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
     const { sectionId, courseId } = await req.json();
     if (!sectionId && !courseId) return new NextResponse("Missing id", { status: 400 });

@@ -4,14 +4,13 @@ import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 
-const CourseDetailsLayout = async ({
-  children,
-  params,
-}: {
+const CourseDetailsLayout = async (props: {
   children: React.ReactNode;
-  params: { courseId: string };
+  params: Promise<{ courseId: string }>;
 }) => {
-  const { userId } = auth();
+  const { children } = props;
+  const params = await props.params;
+  const { userId } = await auth();
 
   if (!userId) {
     return redirect("/sign-in");

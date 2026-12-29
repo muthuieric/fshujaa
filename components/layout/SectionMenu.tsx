@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/lib/i18n/client";
 import React from "react";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "../ui/sheet";
 import { Button } from "../ui/button";
@@ -9,13 +12,14 @@ interface SectionMenuProps {
 }
 
 const SectionMenu = ({ course }: SectionMenuProps) => {
+  const t = useT();
   const publishedSections = course.sections;
 
   return (
     <div className="z-60 md:hidden">
       <Sheet>
         <SheetTrigger asChild>
-          <Button>Sections</Button>
+          <Button>{t("Lessons")}</Button>
         </SheetTrigger>
         <SheetContent className="flex flex-col p-0">
           <SheetTitle className="sr-only">Course Sections</SheetTitle>
@@ -33,7 +37,7 @@ const SectionMenu = ({ course }: SectionMenuProps) => {
                 href={`/courses/${course.id}/overview`}
                 className={`block p-3 rounded-lg hover:bg-[#FFF8EB]`}
               >
-                Overview
+                {t("Overview")}
               </Link>
               {publishedSections.map((section) => (
                 <Link
@@ -49,7 +53,7 @@ const SectionMenu = ({ course }: SectionMenuProps) => {
           
           <div className="p-4 border-t">
             <p className="text-sm text-muted-foreground">
-              {publishedSections.length} sections
+              {t("{count} lessons", { count: publishedSections.length })}
             </p>
           </div>
         </SheetContent>
