@@ -14,7 +14,7 @@ interface CourseSideBarProps {
 const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
   const [t, language] = await Promise.all([getT(), getLanguage()]);
   let publishedSections: Section[] = course.sections || [];
-  let completedSections = 0;
+  let completedIds = new Set<string>();
   let certificate: any = null;
   let hasAccess = false;
   let quizzes: { id: string; title: string; attempts: { id: string }[] }[] = [];
@@ -25,11 +25,11 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
       orderBy: { position: "asc" },
     });
     const publishedSectionIds = publishedSections.map((section) => section.id);
-    completedSections = publishedSectionIds.length
-      ? await db.progress.count({
-          where: { studentId, sectionId: { in: publishedSectionIds }, isCompleted: true },
-        })
-      : 0;
+    const completed = await db.progress.findMany({
+      where: { studentId, sectionId: { in: publishedSectionIds }, isCompleted: true },
+      select: { sectionId: true },
+    });
+    completedIds = new Set(completed.map((item) => item.sectionId));
     quizzes = await db.quiz.findMany({
       where: { courseId: course.id, isPublished: true },
       orderBy: { createdAt: "asc" },
@@ -47,7 +47,7 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
   }
 
   const progressPercentage = publishedSections.length
-    ? (completedSections / publishedSections.length) * 100
+    ? (completedIds.size / publishedSections.length) * 100
     : 0;
 
   return (
@@ -79,6 +79,7 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
               className="flex items-center justify-between gap-2 p-3 rounded-lg hover:bg-[#FFF8EB]"
             >
               {(language === "sw" && section.titleSw) || section.title}
+              {completedIds.has(section.id) && <CheckCircle className="h-4 w-4 shrink-0 text-green-700" aria-label={t("Completed")} />}
               {!hasAccess && !section.isFree && <Lock className="h-4 w-4 shrink-0" aria-label={t("Locked")} />}
             </Link>
           ))}

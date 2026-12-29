@@ -69,9 +69,9 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
 
       <ReadText html={section.html} />
 
-      {section.practiceCode && <CodePractice key={section.id} sectionId={section.id} starter={section.practiceCode} />}
+      {section.practiceCode && <CodePractice key={`practice-${section.id}`} sectionId={section.id} starter={section.practiceCode} />}
 
-      {hasAccess && <PrivateNote key={section.id} sectionId={section.id} initial={note} />}
+      {hasAccess && <PrivateNote key={`note-${section.id}`} sectionId={section.id} initial={note} />}
 
       {(summary || (aiEnabled && hasAccess)) && (
       <div className="border rounded-lg p-4 space-y-2">

@@ -9,4 +9,6 @@ export const cleanHtml = (value: string | null | undefined) =>
     allowedSchemes: ["http", "https", "mailto", "tel"],
     allowedSchemesByTag: { img: ["https", "data"] },
     transformTags: { a: sanitizeHtml.simpleTransform("a", { target: "_blank", rel: "noopener noreferrer" }) },
-  });
+  })
+    // The editor saves every space as an unbreakable one, which makes lines split in the middle of words
+    .replace(/&nbsp;|\u00a0/g, " ");

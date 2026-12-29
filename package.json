@@ -10,6 +10,7 @@
     "postinstall": "prisma generate",
     "test": "tsx --test tests/*.test.ts",
     "setup": "node scripts/setup-local.mjs",
+    "sample": "tsx scripts/sample.ts",
     "db:stop": "docker compose stop"
   },
   "dependencies": {

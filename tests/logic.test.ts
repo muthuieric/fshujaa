@@ -9,6 +9,7 @@ import { translate } from "@/lib/i18n";
 import { isPaystackWebhook } from "@/lib/paystack";
 import { toKenyanMobile } from "@/lib/phone";
 import { gradeQuiz, quizSchema } from "@/lib/quiz";
+import { quiz as sampleQuiz, lessons as sampleLessons } from "../scripts/sample/first-web-page";
 import { cleanHtml } from "@/lib/richText";
 import { getNextStep } from "@/lib/steps";
 import { liveClassSchema, submissionSchema } from "@/lib/validation";
@@ -75,6 +76,10 @@ test("lesson text can't carry scripts", () => {
   assert.doesNotMatch(html, /script|onclick|onerror/);
 });
 
+test("spaces from the editor let lines wrap between words", () => {
+  assert.equal(cleanHtml("<p>one&nbsp;two\u00a0three</p>"), "<p>one two three</p>");
+});
+
 test("submitted files must be uploads on this site", () => {
   const check = (fileUrl: string) => submissionSchema.safeParse({ assignmentId: "a", fileUrl }).success;
   assert.equal(check("/api/files/submissions/u/a.pdf"), true);
@@ -122,4 +127,12 @@ test("links people add must be https", () => {
   const live = (joinUrl: string) => liveClassSchema.safeParse({ courseId: "c", title: "Live", startsAt: "2999-01-01T10:00:00+03:00", durationMinutes: 60, joinUrl }).success;
   assert.equal(live("https://meet.google.com/abc"), true);
   for (const bad of ["javascript:alert(1)", "http://x.example", "meet.google.com/abc", ""]) assert.equal(live(bad), false);
+});
+
+test("the sample course is complete and its text survives cleaning", () => {
+  assert.equal(quizSchema.safeParse(sampleQuiz).success, true);
+  for (const { title, html, practice } of sampleLessons) {
+    assert.ok(title && practice.length < 20_000);
+    assert.equal(cleanHtml(html), html);
+  }
 });
