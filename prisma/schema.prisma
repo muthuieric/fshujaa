@@ -34,6 +34,11 @@ enum SubmissionStatus {
   RETURNED
 }
 
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+}
+
 model Course {
   id           String  @id @default(uuid())
   instructorId String
@@ -55,6 +60,7 @@ model Course {
 
   sections      Section[]
   purchases     Purchase[]
+  payments      Payment[]
   enrollments   Enrollment[]
   quizzes       Quiz[]
   assignments   Assignment[]
@@ -413,13 +419,25 @@ model Coupon {
   @@index([courseId])
 }
 
-model StripeCustomer {
-  id               String @id @default(uuid())
-  customerId       String @unique
-  stripeCustomerId String @unique
+model Payment {
+  id        String        @id @default(uuid())
+  reference String        @unique
+  studentId String
+  amount    Int // In cents: KES 100 is 10000
+  currency  String
+  status    PaymentStatus @default(PENDING)
+  paidAt    DateTime?
+
+  // Payment records are kept even if the course is deleted
+  courseTitle String  @db.Text
+  courseId    String?
+  course      Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([courseId])
+  @@index([studentId])
 }
 
 model Contact {
