@@ -1,6 +1,7 @@
 "use client";
 
 import { upload } from "@vercel/blob/client";
+import axios from "axios";
 import { FileCheck, Loader2, Upload } from "lucide-react";
 import Image from "next/image";
 import { useId, useState } from "react";
@@ -29,11 +30,23 @@ const FileUpload = ({ value, onChange, folder }: FileUploadProps) => {
     try {
       setProgress(0);
       const name = file.name.replace(/[^\w.-]+/g, "-").slice(-80);
+      const onUploadProgress = ({ percentage }: { percentage: number }) => setProgress(Math.round(percentage));
+
+      if (process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_LOCAL_FILES === "true") {
+        const { data } = await axios.put("/api/uploads", file, {
+          params: { pathname: `${folder}/${name}` },
+          headers: { "Content-Type": file.type },
+          onUploadProgress: (event) => onUploadProgress({ percentage: (event.progress ?? 0) * 100 }),
+        });
+        onChange(`/api/files/${data.pathname}`);
+        return;
+      }
+
       const blob = await upload(`${folder}/${name}`, file, {
         access: "private",
         handleUploadUrl: "/api/uploads",
         multipart: file.size > 5 * 1024 * 1024,
-        onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage)),
+        onUploadProgress,
       });
       onChange(`/api/files/${blob.pathname}`);
     } catch (err) {

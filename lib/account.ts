@@ -1,5 +1,6 @@
 import { del, list } from "@vercel/blob";
 import { db } from "@/lib/db";
+import { deleteLocalFolder, usesLocalFiles } from "@/lib/localFiles";
 
 /** Everything stored about one person, for them to download. */
 export async function exportAccount(userId: string) {
@@ -39,14 +40,20 @@ export async function exportAccount(userId: string) {
   };
 }
 
-/** Erases a student's data. Payment records stay, without a name, because they prove a transaction happened. */
-export async function eraseAccount(userId: string) {
+async function deleteSubmittedFiles(userId: string) {
+  if (usesLocalFiles()) return deleteLocalFolder(`submissions/${userId}`);
+
   let cursor: string | undefined;
   do {
     const page = await list({ prefix: `submissions/${userId}/`, cursor });
     if (page.blobs.length > 0) await del(page.blobs.map((blob) => blob.url));
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
+}
+
+/** Erases a student's data. Payment records stay, without a name, because they prove a transaction happened. */
+export async function eraseAccount(userId: string) {
+  await deleteSubmittedFiles(userId);
 
   await db.$transaction([
     // Keeps threads that other people replied to, but empties this person's message

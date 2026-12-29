@@ -2,17 +2,30 @@
 
 An e-learning platform for tech skills, built for students with limited data. Next.js 16, PostgreSQL, Prisma and Clerk.
 
-## Set up
+## Run it on your computer
 
-You need Node.js 22 or newer.
+You need Node.js 22 or newer and [Docker](https://docs.docker.com/engine/install/ubuntu/).
 
 ```bash
 npm install
+npm run setup   # starts PostgreSQL in Docker, creates the tables, and writes .env.local
+npm run dev     # http://localhost:3000
+```
+
+- You also need your Clerk **development** keys in `.env` or `.env.local`. Setup tells you if they're missing.
+- Uploaded files are saved in `.local-files`. YouTube videos work, and uploaded videos need Mux keys.
+- After restarting your computer, run `npm run setup` again. `npm run db:stop` stops the database.
+- `docker compose down -v` deletes the local database for good.
+
+## Connect the live database
+
+`.env.local` always wins on your computer, so `npm run dev` keeps using Docker. These commands use `.env`, which is the live site.
+
+```bash
 npx vercel link            # choose the fshujaa project
 npx vercel env pull .env   # replaces your local .env
 npx prisma migrate deploy
-npx tsx scripts/seed.ts    # categories and levels, run once
-npm run dev
+npx tsx scripts/seed.ts    # categories and levels
 ```
 
 ## Services and settings

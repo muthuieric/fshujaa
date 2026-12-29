@@ -37,3 +37,18 @@ jobs:
         run: |
           npx prisma migrate deploy
           npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+
+  local-setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Setup works, and can be run again
+        run: npm run setup && npm run setup
+      - name: Categories were added once
+        run: test "$(docker compose exec -T db psql -U postgres -d fshujaa -Atc 'select count(*) from "Category"')" = 4
