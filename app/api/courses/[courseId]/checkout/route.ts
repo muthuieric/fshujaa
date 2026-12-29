@@ -1,11 +1,11 @@
-import Stripe from "stripe";
-import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "crypto";
 import { currentUser } from "@clerk/nextjs/server";
+import { NextRequest, NextResponse } from "next/server";
 
-import { isFreeCourse } from "@/lib/access";
+import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { CURRENCY } from "@/lib/formatPrice";
-import { stripe } from "@/lib/stripe";
+import { startTransaction } from "@/lib/paystack";
 
 export const POST = async (
   req: NextRequest,
@@ -13,78 +13,43 @@ export const POST = async (
 ) => {
   try {
     const user = await currentUser();
+    const email = user?.primaryEmailAddress?.emailAddress || user?.emailAddresses?.[0]?.emailAddress;
 
-    if (!user || !user.id || !user.emailAddresses?.[0]?.emailAddress) {
+    if (!user || !email) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const course = await db.course.findUnique({
-      where: { id: params.courseId, isPublished: true },
-    });
+    const access = await getCourseWithAccess(user.id, params.courseId);
 
-    if (!course) {
+    if (!access) {
       return new NextResponse("Course Not Found", { status: 404 });
     }
 
-    if (isFreeCourse(course)) {
-      return new NextResponse("Course is free", { status: 400 });
+    // Free, already bought, or the student's own course
+    if (access.hasAccess) {
+      return new NextResponse("You already have access to this course", { status: 400 });
     }
 
-    const purchase = await db.purchase.findUnique({
-      where: {
-        customerId_courseId: { customerId: user.id, courseId: course.id },
+    const payment = await db.payment.create({
+      data: {
+        reference: `fs-${randomUUID()}`,
+        studentId: user.id,
+        courseId: access.course.id,
+        courseTitle: access.course.title,
+        amount: Math.round(access.course.price! * 100),
+        currency: CURRENCY,
       },
     });
 
-    if (purchase) {
-      return new NextResponse("Course Already Purchased", { status: 400 });
-    }
-
-    const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = [
-      {
-        quantity: 1,
-        price_data: {
-          currency: CURRENCY.toLowerCase(),
-          product_data: {
-            name: course.title,
-          },
-          unit_amount: Math.round(course.price! * 100),
-        },
-      }
-    ]
-
-    let stripeCustomer = await db.stripeCustomer.findUnique({
-      where: { customerId: user.id },
-      select: { stripeCustomerId: true },
+    const { authorization_url } = await startTransaction({
+      email,
+      amount: payment.amount,
+      currency: payment.currency,
+      reference: payment.reference,
+      callback_url: `${req.nextUrl.origin}/api/payments/callback`,
     });
 
-    if (!stripeCustomer) {
-      const customer = await stripe.customers.create({
-        email: user.emailAddresses[0].emailAddress,
-      });
-
-      stripeCustomer = await db.stripeCustomer.create({
-        data: {
-          customerId: user.id,
-          stripeCustomerId: customer.id,
-        },
-      });
-    }
-
-    const session = await stripe.checkout.sessions.create({
-      customer: stripeCustomer.stripeCustomerId,
-      payment_method_types: ["card"],
-      line_items,
-      mode: "payment",
-      success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/courses/${course.id}/overview?success=true`,
-      cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/courses/${course.id}/overview?canceled=true`,
-      metadata: {
-        courseId: course.id,
-        customerId: user.id,
-      }
-    });
-
-    return NextResponse.json({ url: session.url })
+    return NextResponse.json({ url: authorization_url });
   } catch (err) {
     console.log("[courseId_checkout_POST]", err);
     return new NextResponse("Internal Server Error", { status: 500 });

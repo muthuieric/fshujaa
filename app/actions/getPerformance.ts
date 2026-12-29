@@ -1,12 +1,12 @@
 import { db } from "@/lib/db";
 
-const groupByCourse = (purchases: any[]) => {
+const groupByCourse = (payments: { amount: number; courseTitle: string; course: { title: string } | null }[]) => {
   const grouped: { [courseTitle: string]: { total: number; count: number } } = {};
 
-  purchases.forEach((purchase) => {
-    const courseTitle = purchase.course?.title || "Untitled course";
+  payments.forEach((payment) => {
+    const courseTitle = payment.course?.title || payment.courseTitle;
     if (!grouped[courseTitle]) grouped[courseTitle] = { total: 0, count: 0 };
-    grouped[courseTitle].total += purchase.course?.price || 0;
+    grouped[courseTitle].total += payment.amount / 100;
     grouped[courseTitle].count += 1;
   });
 
@@ -18,19 +18,19 @@ export const getPerformance = async (userId: string) => {
     const courses = await db.course.findMany({
       where: { instructorId: userId },
       include: {
-        purchases: true,
         enrollments: true,
         reviews: true,
         sections: { where: { isPublished: true }, select: { id: true } },
       },
     });
 
-    const purchases = await db.purchase.findMany({
-      where: { course: { instructorId: userId } },
-      include: { course: true },
+    // What students actually paid, so later price changes don't alter past earnings
+    const payments = await db.payment.findMany({
+      where: { course: { instructorId: userId }, status: "SUCCESS" },
+      include: { course: { select: { title: true } } },
     });
 
-    const groupedEarnings = groupByCourse(purchases);
+    const groupedEarnings = groupByCourse(payments);
     const data = Object.entries(groupedEarnings).map(([courseTitle, { total, count }]) => ({
       name: courseTitle,
       total,
@@ -38,7 +38,7 @@ export const getPerformance = async (userId: string) => {
     }));
 
     const totalRevenue = data.reduce((acc, current) => acc + current.total, 0);
-    const totalSales = purchases.length;
+    const totalSales = payments.length;
     const totalEnrollments = courses.reduce((acc, c) => acc + c.enrollments.length, 0);
     const totalReviews = courses.reduce((acc, c) => acc + c.reviews.length, 0);
     const averageRating =

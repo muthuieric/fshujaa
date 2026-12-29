@@ -17,7 +17,7 @@ const CourseOverview = async ({
   searchParams,
 }: {
   params: { courseId: string };
-  searchParams: { success?: string };
+  searchParams: { payment?: string };
 }) => {
   const { userId } = auth();
   const course = await db.course.findUnique({
@@ -83,13 +83,18 @@ const CourseOverview = async ({
         )}
       </div>
 
-      {searchParams.success && !hasAccess && (
+      {searchParams.payment === "pending" && !hasAccess && (
         <p className="bg-[#FFF8EB] border rounded p-3">
-          Thanks! We&apos;re confirming your payment. Refresh this page in a moment.
+          We&apos;re confirming your payment. Refresh this page in a moment.
+        </p>
+      )}
+      {searchParams.payment === "failed" && !hasAccess && (
+        <p className="bg-red-50 border border-red-200 rounded p-3">
+          Your payment didn&apos;t go through. You can try again below.
         </p>
       )}
 
-      {!isEnrolled && !isInstructor && !searchParams.success && (
+      {!isEnrolled && !isInstructor && searchParams.payment !== "pending" && (
         <div className="flex flex-wrap items-center gap-3">
           <EnrollButton courseId={course.id} price={course.price} />
           <p className="text-muted-foreground">Complete every lesson to earn a certificate.</p>
