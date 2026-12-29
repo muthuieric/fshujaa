@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { summarizeText } from "@/lib/ai";
 
@@ -13,6 +14,7 @@ export async function POST(req: NextRequest) {
     if (sectionId) {
       const section = await db.section.findUnique({ where: { id: sectionId } });
       if (!section) return new NextResponse("Not found", { status: 404 });
+      if (!(await getCourseWithAccess(userId, section.courseId))?.hasAccess) return new NextResponse("Forbidden", { status: 403 });
       const source = [section.title, section.description, section.transcript, section.summary].filter(Boolean).join("\n\n");
       if (!source.trim()) return new NextResponse("No content to summarize", { status: 400 });
       const summary = await summarizeText(source);
@@ -25,6 +27,7 @@ export async function POST(req: NextRequest) {
       include: { sections: { where: { isPublished: true }, orderBy: { position: "asc" } } },
     });
     if (!course) return new NextResponse("Not found", { status: 404 });
+    if (!(await getCourseWithAccess(userId, courseId))?.hasAccess) return new NextResponse("Forbidden", { status: 403 });
     const source = course.sections.map((s) => `${s.title}\n${s.description || ""}\n${s.transcript || ""}\n${s.summary || ""}`).join("\n\n");
     if (!source.trim()) return new NextResponse("No content to summarize", { status: 400 });
     const summary = await summarizeText(source);

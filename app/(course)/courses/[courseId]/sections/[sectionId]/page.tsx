@@ -1,8 +1,12 @@
-import SectionsDetails from "@/components/sections/SectionsDetails";
-import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
-import { Resource } from "@prisma/client";
+import { Lock } from "lucide-react";
 import { redirect } from "next/navigation";
+
+import EnrollButton from "@/components/courses/EnrollButton";
+import SectionMenu from "@/components/layout/SectionMenu";
+import SectionsDetails from "@/components/sections/SectionsDetails";
+import { getCourseAccess } from "@/lib/access";
+import { db } from "@/lib/db";
 
 const SectionDetailsPage = async ({
   params,
@@ -16,47 +20,64 @@ const SectionDetailsPage = async ({
     return redirect("/sign-in");
   }
 
-  try {
-    const course = await db.course.findUnique({
-      where: { id: courseId, isPublished: true },
-      include: { sections: { where: { isPublished: true } } },
-    });
+  // Only menu fields for the other lessons: this object is sent to the browser
+  const course = await db.course.findUnique({
+    where: { id: courseId, isPublished: true },
+    select: {
+      id: true,
+      title: true,
+      price: true,
+      instructorId: true,
+      sections: {
+        where: { isPublished: true },
+        orderBy: { position: "asc" },
+        select: { id: true, title: true },
+      },
+    },
+  });
 
-    if (!course) return redirect("/");
+  if (!course) return redirect("/");
 
-    const section = await db.section.findUnique({
-      where: { id: sectionId, courseId, isPublished: true },
-    });
+  const section = await db.section.findUnique({
+    where: { id: sectionId, courseId, isPublished: true },
+  });
 
-    if (!section) return redirect(`/courses/${courseId}/overview`);
+  if (!section) return redirect(`/courses/${courseId}/overview`);
 
-    const purchase = await db.purchase.findUnique({
-      where: { customerId_courseId: { customerId: userId, courseId } },
-    }).catch(() => null);
+  const { hasAccess } = await getCourseAccess(userId, course);
 
-    let muxData = null;
-    let resources: Resource[] = [];
-    muxData = await db.muxData.findUnique({ where: { sectionId } }).catch(() => null);
-    resources = await db.resource.findMany({ where: { sectionId } }).catch(() => []);
-
-    const progress = await db.progress.findUnique({
-      where: { studentId_sectionId: { studentId: userId, sectionId } },
-    }).catch(() => null);
-
+  if (!hasAccess && !section.isFree) {
     return (
-      <SectionsDetails
-        course={course}
-        section={section}
-        purchase={purchase}
-        muxData={muxData}
-        resources={resources}
-        progress={progress}
-      />
+      <div className="px-6 py-4 flex flex-col gap-5">
+        <div className="flex justify-between items-center gap-3">
+          <h1 className="text-2xl font-bold">{section.title}</h1>
+          <SectionMenu course={course} />
+        </div>
+        <div className="border rounded-lg p-8 flex flex-col items-center gap-4 text-center">
+          <Lock className="h-8 w-8 text-shujaa" />
+          <p>Buy this course to unlock all its lessons, files and certificate.</p>
+          <EnrollButton courseId={course.id} price={course.price} />
+        </div>
+      </div>
     );
-  } catch (err) {
-    console.log("[SectionDetailsPage]", err);
-    return <div className="p-6 max-w-4xl"><h1 className="text-2xl font-bold mb-2">Lesson unavailable</h1><p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded p-3">Unable to load this lesson because the database is unreachable or not synced. Check your database connection and run Prisma migrations/push.</p></div>;
   }
+
+  const [muxData, resources, progress] = await Promise.all([
+    db.muxData.findUnique({ where: { sectionId } }),
+    db.resource.findMany({ where: { sectionId } }),
+    db.progress.findUnique({ where: { studentId_sectionId: { studentId: userId, sectionId } } }),
+  ]);
+
+  return (
+    <SectionsDetails
+      course={course}
+      section={section}
+      hasAccess={hasAccess}
+      muxData={muxData}
+      resources={resources}
+      progress={progress}
+    />
+  );
 };
 
 export default SectionDetailsPage;

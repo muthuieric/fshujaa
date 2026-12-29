@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { generateAIResponse } from "@/lib/ai";
 
@@ -21,6 +22,7 @@ export async function POST(req: NextRequest) {
       },
     });
     if (!course) return new NextResponse("Course not found", { status: 404 });
+    if (!(await getCourseWithAccess(userId, courseId))?.hasAccess) return new NextResponse("Forbidden", { status: 403 });
 
     const context = course.sections
       .map((s) => `Section: ${s.title}\nSummary: ${s.summary || ""}\nTranscript: ${(s.transcript || "").slice(0, 1500)}\nDescription: ${(s.description || "").slice(0, 800)}`)

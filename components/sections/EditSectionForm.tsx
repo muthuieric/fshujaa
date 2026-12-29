@@ -179,15 +179,15 @@ const EditSectionForm = ({
             )}
           />
 
-          {/* <FormField
+          <FormField
             control={form.control}
             name="isFree"
             render={({ field }) => (
               <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                 <div className="space-y-0.5">
-                  <FormLabel>Accessibility</FormLabel>
+                  <FormLabel>Free preview</FormLabel>
                   <FormDescription>
-                    Everyone can access this section for FREE
+                    Students can open this lesson before buying the course
                   </FormDescription>
                 </div>
                 <FormControl>
@@ -198,7 +198,7 @@ const EditSectionForm = ({
                 </FormControl>
               </FormItem>
             )}
-          /> */}
+          />
 
  
 {section.youtubeUrl && (

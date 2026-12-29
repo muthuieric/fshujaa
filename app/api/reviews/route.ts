@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
@@ -9,10 +10,12 @@ export async function POST(req: NextRequest) {
     const { courseId, rating, comment } = await req.json();
     if (!courseId || !rating) return new NextResponse("Missing fields", { status: 400 });
 
-    const enrolled = await db.purchase.findUnique({
-      where: { customerId_courseId: { customerId: userId, courseId } },
-    }).catch(() => null);
-    if (!enrolled) return new NextResponse("Enrollment required to review", { status: 403 });
+    if (!Number.isInteger(Number(rating)) || rating < 1 || rating > 5) {
+      return new NextResponse("Rating must be 1 to 5", { status: 400 });
+    }
+
+    const access = await getCourseWithAccess(userId, courseId);
+    if (!access?.isEnrolled || access.isInstructor) return new NextResponse("Enrollment required to review", { status: 403 });
 
     const review = await db.review.upsert({
       where: { studentId_courseId: { studentId: userId, courseId } },

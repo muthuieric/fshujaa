@@ -1,6 +1,8 @@
+export const CURRENCY = "KES";
+
 export const formatPrice = (price: number) => {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-KE", {
     style: "currency",
-    currency: "CAD",
+    currency: CURRENCY,
   }).format(price)
 }

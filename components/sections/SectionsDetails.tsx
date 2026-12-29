@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Course,
-  MuxData,
-  Progress,
-  Purchase,
-  Resource,
-  Section,
-} from "@prisma/client";
+import { MuxData, Progress, Resource, Section } from "@prisma/client";
 import { File, Sparkles } from "lucide-react";
 import MuxPlayer from "@mux/mux-player-react";
 import Link from "next/link";
@@ -20,9 +13,10 @@ import { extractYouTubeId } from "@/lib/utils";
 import CourseDiscussions from "@/components/discussions/CourseDiscussions";
 
 interface SectionsDetailsProps {
-  course: Course & { sections: Section[] };
+  course: { id: string; title: string; sections: { id: string; title: string }[] };
   section: Section;
-  purchase: Purchase | null;
+  // False on a free preview lesson of a course the student hasn't bought
+  hasAccess: boolean;
   muxData: MuxData | null;
   resources: Resource[] | [];
   progress: Progress | null;
@@ -31,7 +25,7 @@ interface SectionsDetailsProps {
 const SectionsDetails = ({
   course,
   section,
-  purchase,
+  hasAccess,
   muxData,
   resources,
   progress,
@@ -58,11 +52,13 @@ const SectionsDetails = ({
 
         <div className="flex gap-3 flex-wrap">
           <SectionMenu course={course} />
-          <ProgressButton
-            courseId={course.id}
-            sectionId={section.id}
-            isCompleted={!!progress?.isCompleted}
-          />
+          {hasAccess && (
+            <ProgressButton
+              courseId={course.id}
+              sectionId={section.id}
+              isCompleted={!!progress?.isCompleted}
+            />
+          )}
         </div>
       </div>
 
@@ -90,9 +86,11 @@ const SectionsDetails = ({
       <div className="border rounded-lg p-4 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4" /> AI Lesson Summary</h2>
-          <button onClick={generateSummary} disabled={loading} className="text-sm px-3 py-1.5 border rounded disabled:opacity-50">
-            {loading ? "Generating..." : "Generate summary"}
-          </button>
+          {hasAccess && (
+            <button onClick={generateSummary} disabled={loading} className="text-sm px-3 py-1.5 border rounded disabled:opacity-50">
+              {loading ? "Generating..." : "Generate summary"}
+            </button>
+          )}
         </div>
         {summary ? (
           <p className="text-sm whitespace-pre-wrap">{summary}</p>
@@ -120,7 +118,7 @@ const SectionsDetails = ({
         </div>
       )}
 
-      <CourseDiscussions courseId={course.id} sectionId={section.id} />
+      {hasAccess && <CourseDiscussions courseId={course.id} sectionId={section.id} />}
     </div>
   );
 };

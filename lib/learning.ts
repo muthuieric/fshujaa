@@ -1,3 +1,6 @@
+import { randomBytes } from "crypto";
+import { clerkClient } from "@clerk/nextjs/server";
+import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { createNotification } from "@/lib/notifications";
 
@@ -23,7 +26,15 @@ export async function ensureEnrollment(studentId: string, courseId: string) {
   });
 }
 
+async function getDisplayName(userId: string) {
+  const user = await clerkClient().users.getUser(userId).catch(() => null);
+  return user?.fullName || user?.username || null;
+}
+
 export async function issueCertificateIfEligible(studentId: string, courseId: string) {
+  const access = await getCourseWithAccess(studentId, courseId);
+  if (!access || !access.hasAccess || access.isInstructor) return null;
+
   const completion = await getCourseCompletion(studentId, courseId);
   if (!completion.isComplete) return null;
 
@@ -37,22 +48,36 @@ export async function issueCertificateIfEligible(studentId: string, courseId: st
   });
   if (existing) return existing;
 
-  const certificateNo = `FS-${courseId.slice(0, 6).toUpperCase()}-${studentId.slice(0, 6).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
-  const cert = await db.certificate.create({
-    data: {
+  const certificateNo = `FS-${new Date().getFullYear()}-${randomBytes(5).toString("hex").toUpperCase()}`;
+  const [studentName, instructorName] = await Promise.all([
+    getDisplayName(studentId),
+    getDisplayName(access.course.instructorId),
+  ]);
+
+  // Two requests can finish a course at once, so skip the insert if one already won
+  const { count } = await db.certificate.createMany({
+    data: [{
       studentId,
       courseId,
       certificateNo,
+      studentName: studentName || "F-Shujaa Student",
+      courseTitle: access.course.title,
+      instructorName,
       verificationUrl: `/certificates/verify/${certificateNo}`,
-    },
+    }],
+    skipDuplicates: true,
   });
+  const cert = await db.certificate.findUniqueOrThrow({
+    where: { studentId_courseId: { studentId, courseId } },
+  });
+  if (count === 0) return cert;
 
   await createNotification({
     userId: studentId,
     type: "CERTIFICATE_ISSUED",
     title: "Certificate issued",
     body: "You completed the course and earned a certificate.",
-    link: `/courses/${courseId}/overview`,
+    link: `/certificates/verify/${certificateNo}`,
     metadata: { courseId, certificateId: cert.id },
   });
 

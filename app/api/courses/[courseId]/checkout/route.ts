@@ -2,7 +2,9 @@ import Stripe from "stripe";
 import { NextRequest, NextResponse } from "next/server";
 import { currentUser } from "@clerk/nextjs/server";
 
+import { isFreeCourse } from "@/lib/access";
 import { db } from "@/lib/db";
+import { CURRENCY } from "@/lib/formatPrice";
 import { stripe } from "@/lib/stripe";
 
 export const POST = async (
@@ -24,6 +26,10 @@ export const POST = async (
       return new NextResponse("Course Not Found", { status: 404 });
     }
 
+    if (isFreeCourse(course)) {
+      return new NextResponse("Course is free", { status: 400 });
+    }
+
     const purchase = await db.purchase.findUnique({
       where: {
         customerId_courseId: { customerId: user.id, courseId: course.id },
@@ -38,7 +44,7 @@ export const POST = async (
       {
         quantity: 1,
         price_data: {
-          currency: "cad",
+          currency: CURRENCY.toLowerCase(),
           product_data: {
             name: course.title,
           },

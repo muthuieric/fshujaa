@@ -3,6 +3,9 @@ import getCoursesByCategory from "@/app/actions/getCourses";
 import Categories from "@/components/custom/Categories";
 import CourseCard from "@/components/courses/CourseCard";
 
+// Read the database on every visit, not once at build time
+export const dynamic = "force-dynamic";
+
 export default async function Coursescategory() {
   const categories = await db.category.findMany({
     orderBy: {

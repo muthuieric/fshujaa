@@ -40,7 +40,7 @@ const formSchema = z.object({
   }),
   levelId: z.string().optional(),
   imageUrl: z.string().optional(),
-  price: z.coerce.number().optional(),
+  price: z.coerce.number().min(0, { message: "Price can't be negative." }).optional(),
 });
 
 interface EditCourseFormProps {
@@ -74,7 +74,7 @@ const EditCourseForm = ({
       subCategoryId: course.subCategoryId,
       levelId: course.levelId || "",
       imageUrl: course.imageUrl || "",
-      price: course.price || undefined,
+      price: course.price ?? 0,
     },
   });
 
@@ -260,26 +260,27 @@ const EditCourseForm = ({
             )}
           />
 
-          {/* <FormField
+          <FormField
             control={form.control}
             name="price"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  Price <span className="text-red-500">*</span> (USD)
+                  Price in KES (0 or empty makes the course free)
                 </FormLabel>
                 <FormControl>
                   <Input
                     type="number"
                     step="0.01"
-                    placeholder="22.00"
+                    min="0"
+                    placeholder="0"
                     {...field}
                   />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
-          /> */}
+          />
 
           <div className="flex gap-5">
             <Link href="/instructor/courses">

@@ -1,14 +1,24 @@
 import { clerkClient, auth } from "@clerk/nextjs/server";
 import Image from "next/image";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import EnrollButton from "@/components/courses/EnrollButton";
+import { getCourseAccess } from "@/lib/access";
 import { db } from "@/lib/db";
+import { formatPrice } from "@/lib/formatPrice";
 import ReadText from "@/components/custom/ReadText";
 import SectionMenu from "@/components/layout/SectionMenu";
 import CourseReviews from "@/components/reviews/CourseReviews";
 import AITutor from "@/components/ai/AITutor";
 
-const CourseOverview = async ({ params }: { params: { courseId: string } }) => {
+const CourseOverview = async ({
+  params,
+  searchParams,
+}: {
+  params: { courseId: string };
+  searchParams: { success?: string };
+}) => {
   const { userId } = auth();
   const course = await db.course.findUnique({
     where: {
@@ -31,9 +41,7 @@ const CourseOverview = async ({ params }: { params: { courseId: string } }) => {
   // A deleted Clerk account shouldn't take the whole page down
   const instructor = await clerkClient().users.getUser(course.instructorId).catch(() => null);
   const level = course.levelId ? await db.level.findUnique({ where: { id: course.levelId } }) : null;
-  const purchase = userId
-    ? await db.purchase.findUnique({ where: { customerId_courseId: { customerId: userId, courseId: course.id } } })
-    : null;
+  const { isFree, isInstructor, isEnrolled, hasAccess } = await getCourseAccess(userId, course);
   const certificate = userId
     ? await db.certificate.findUnique({ where: { studentId_courseId: { studentId: userId, courseId: course.id } } }).catch(() => null)
     : null;
@@ -66,9 +74,27 @@ const CourseOverview = async ({ params }: { params: { courseId: string } }) => {
 
       <div className="flex gap-4 flex-wrap">
         <div className="flex gap-2"><p className="font-bold">Level:</p><p>{level?.name || "All levels"}</p></div>
+        <div className="flex gap-2"><p className="font-bold">Price:</p><p>{isFree ? "Free" : formatPrice(course.price!)}</p></div>
         <div className="flex gap-2"><p className="font-bold">Lessons:</p><p>{course.sections.length}</p></div>
-        {certificate && <div className="text-green-700 font-medium">Certificate earned: {certificate.certificateNo}</div>}
+        {certificate && (
+          <Link href={`/certificates/verify/${certificate.certificateNo}`} className="text-green-700 font-medium underline">
+            View your certificate
+          </Link>
+        )}
       </div>
+
+      {searchParams.success && !hasAccess && (
+        <p className="bg-[#FFF8EB] border rounded p-3">
+          Thanks! We&apos;re confirming your payment. Refresh this page in a moment.
+        </p>
+      )}
+
+      {!isEnrolled && !isInstructor && !searchParams.success && (
+        <div className="flex flex-wrap items-center gap-3">
+          <EnrollButton courseId={course.id} price={course.price} />
+          <p className="text-muted-foreground">Complete every lesson to earn a certificate.</p>
+        </div>
+      )}
 
       <div className="flex flex-col gap-2">
         <p className="font-bold">Description:</p>
@@ -76,8 +102,8 @@ const CourseOverview = async ({ params }: { params: { courseId: string } }) => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <CourseReviews courseId={course.id} canReview={!!purchase} />
-        {userId && <AITutor courseId={course.id} />}
+        <CourseReviews courseId={course.id} canReview={isEnrolled && !isInstructor} />
+        {hasAccess && <AITutor courseId={course.id} />}
       </div>
     </div>
   );

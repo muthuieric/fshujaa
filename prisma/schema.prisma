@@ -6,8 +6,10 @@ generator client {
 }
 
 datasource db {
-  provider     = "postgresql"
-  url          = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Migrations need a direct connection. Neon on Vercel sets both variables.
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 enum NotificationType {
@@ -306,6 +308,10 @@ model Certificate {
   courseId        String
   course          Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   certificateNo   String   @unique
+  // Copied at issue time, so later renames don't change a certificate
+  studentName     String
+  courseTitle     String   @db.Text
+  instructorName  String?
   issuedAt        DateTime @default(now())
   pdfUrl          String?  @db.Text
   verificationUrl String?  @db.Text

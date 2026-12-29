@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
+import { getCourseWithAccess } from "@/lib/access";
 import { NextRequest, NextResponse } from "next/server";
 import { ensureEnrollment, issueCertificateIfEligible } from "@/lib/learning";
 
@@ -17,17 +18,18 @@ export const POST = async (
 
     const { courseId, sectionId } = params;
 
-    const course = await db.course.findUnique({
-      where: { id: courseId },
-      select: { id: true, isPublished: true },
-    });
+    const access = await getCourseWithAccess(userId, courseId);
 
-    if (!course) {
+    if (!access) {
       return new NextResponse("Course Not Found", { status: 404 });
     }
 
+    if (!access.hasAccess) {
+      return new NextResponse("Payment required", { status: 402 });
+    }
+
     const section = await db.section.findUnique({
-      where: { id: sectionId, courseId },
+      where: { id: sectionId, courseId, isPublished: true },
       select: { id: true },
     });
 
@@ -35,7 +37,9 @@ export const POST = async (
       return new NextResponse("Section Not Found", { status: 404 });
     }
 
-    await ensureEnrollment(userId, courseId);
+    if (!access.isInstructor) {
+      await ensureEnrollment(userId, courseId);
+    }
 
     const progress = await db.progress.upsert({
       where: {

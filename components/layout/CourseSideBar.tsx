@@ -1,5 +1,7 @@
 import { db } from "@/lib/db";
 import { Course, Section } from "@prisma/client";
+import { getCourseAccess } from "@/lib/access";
+import { Lock } from "lucide-react";
 import Link from "next/link";
 import { Progress } from "../ui/progress";
 
@@ -12,7 +14,9 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
   let publishedSections: Section[] = course.sections || [];
   let completedSections = 0;
   let certificate: any = null;
+  let hasAccess = false;
   try {
+    hasAccess = (await getCourseAccess(studentId, course)).hasAccess;
     publishedSections = await db.section.findMany({
       where: { courseId: course.id, isPublished: true },
       orderBy: { position: "asc" },
@@ -42,23 +46,28 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
           <Progress value={progressPercentage} className="h-2" />
           <p className="text-xs">{Math.round(progressPercentage)}% completed</p>
           {certificate && (
-            <p className="text-xs text-green-700 font-medium">Certificate issued ✓</p>
+            <Link href={`/certificates/verify/${certificate.certificateNo}`} className="block text-xs text-green-700 font-medium underline">
+              View certificate
+            </Link>
           )}
         </div>
         <div className="mt-4 space-y-1">
           <Link href={`/courses/${course.id}/overview`} className="block p-3 rounded-lg hover:bg-[#FFF8EB]">
             Overview
           </Link>
-          <Link href={`/courses/${course.id}/discussions`} className="block p-3 rounded-lg hover:bg-[#FFF8EB]">
-            Discussions & Q&A
-          </Link>
+          {hasAccess && (
+            <Link href={`/courses/${course.id}/discussions`} className="block p-3 rounded-lg hover:bg-[#FFF8EB]">
+              Discussions & Q&A
+            </Link>
+          )}
           {publishedSections.map((section) => (
             <Link
               key={section.id}
               href={`/courses/${course.id}/sections/${section.id}`}
-              className="block p-3 rounded-lg hover:bg-[#FFF8EB]"
+              className="flex items-center justify-between gap-2 p-3 rounded-lg hover:bg-[#FFF8EB]"
             >
               {section.title}
+              {!hasAccess && !section.isFree && <Lock className="h-4 w-4 shrink-0" aria-label="Locked" />}
             </Link>
           ))}
         </div>

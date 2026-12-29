@@ -1,17 +1,15 @@
-import { Course, Section } from "@prisma/client";
 import React from "react";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "../ui/sheet";
 import { Button } from "../ui/button";
 import Link from "next/link";
 
 interface SectionMenuProps {
-  course: Course & { sections: Section[] };
+  // Published lessons only, in order
+  course: { id: string; title: string; sections: { id: string; title: string }[] };
 }
 
 const SectionMenu = ({ course }: SectionMenuProps) => {
-  const publishedSections = course.sections
-    .filter(section => section.isPublished)
-    .sort((a, b) => a.position - b.position);
+  const publishedSections = course.sections;
 
   return (
     <div className="z-60 md:hidden">

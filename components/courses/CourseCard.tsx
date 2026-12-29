@@ -2,6 +2,8 @@
 import { db } from "@/lib/db";
 import { clerkClient } from "@clerk/nextjs/server";
 import { Course, Level } from "@prisma/client";
+import { isFreeCourse } from "@/lib/access";
+import { formatPrice } from "@/lib/formatPrice";
 import { Gem } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -99,6 +101,10 @@ const CourseCard = async ({ course, progress, totalSections, href = `/courses/${
               {calculatedProgress} of {calculatedTotalSections} sections completed
             </div>
           )}
+
+          <p className="text-sm font-semibold">
+            {isFreeCourse(course) ? "Free" : formatPrice(course.price!)}
+          </p>
 
           <div className="flex justify-between items-center mt-2">
             {instructor && (

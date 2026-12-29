@@ -91,3 +91,27 @@ body,
 }
 
 @import "@uploadthing/react/styles.css";
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  /* Print only the certificate when there is one on the page */
+  body:has(#certificate) * {
+    visibility: hidden;
+  }
+
+  body:has(#certificate) #certificate,
+  body:has(#certificate) #certificate * {
+    visibility: visible;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #certificate {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+}
