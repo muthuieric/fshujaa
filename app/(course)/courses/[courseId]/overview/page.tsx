@@ -7,6 +7,8 @@ import EnrollButton from "@/components/courses/EnrollButton";
 import { getCourseAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/formatPrice";
+import { issueCertificateIfEligible } from "@/lib/learning";
+import { DEFAULT_PASS_SCORE } from "@/lib/quiz";
 import ReadText from "@/components/custom/ReadText";
 import SectionMenu from "@/components/layout/SectionMenu";
 import CourseReviews from "@/components/reviews/CourseReviews";
@@ -31,6 +33,16 @@ const CourseOverview = async ({
         orderBy: { position: "asc" },
       },
       reviews: { where: { isVisible: true } },
+      quizzes: {
+        where: { isPublished: true },
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          title: true,
+          passScore: true,
+          attempts: { where: { studentId: userId || "", passed: true }, select: { id: true }, take: 1 },
+        },
+      },
     },
   });
 
@@ -42,8 +54,10 @@ const CourseOverview = async ({
   const instructor = await clerkClient().users.getUser(course.instructorId).catch(() => null);
   const level = course.levelId ? await db.level.findUnique({ where: { id: course.levelId } }) : null;
   const { isFree, isInstructor, isEnrolled, hasAccess } = await getCourseAccess(userId, course);
+  // Also issues one here, in case the last requirement was removed by the instructor
   const certificate = userId
-    ? await db.certificate.findUnique({ where: { studentId_courseId: { studentId: userId, courseId: course.id } } }).catch(() => null)
+    ? (await db.certificate.findUnique({ where: { studentId_courseId: { studentId: userId, courseId: course.id } } })) ||
+      (isEnrolled ? await issueCertificateIfEligible(userId, course.id) : null)
     : null;
   const avgRating = course.reviews.length
     ? (course.reviews.reduce((a, r) => a + r.rating, 0) / course.reviews.length).toFixed(1)
@@ -97,7 +111,9 @@ const CourseOverview = async ({
       {!isEnrolled && !isInstructor && searchParams.payment !== "pending" && (
         <div className="flex flex-wrap items-center gap-3">
           <EnrollButton courseId={course.id} price={course.price} />
-          <p className="text-muted-foreground">Complete every lesson to earn a certificate.</p>
+          <p className="text-muted-foreground">{course.quizzes.length > 0
+              ? "Complete every lesson and pass every quiz to earn a certificate."
+              : "Complete every lesson to earn a certificate."}</p>
         </div>
       )}
 
@@ -105,6 +121,26 @@ const CourseOverview = async ({
         <p className="font-bold">Description:</p>
         <ReadText value={course.description!} />
       </div>
+
+      {hasAccess && course.quizzes.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="font-bold">Quizzes:</p>
+          {course.quizzes.map((quiz) => (
+            <Link
+              key={quiz.id}
+              href={`/courses/${course.id}/quizzes/${quiz.id}`}
+              className="flex justify-between gap-3 border rounded-lg p-3 hover:bg-[#FFF8EB]"
+            >
+              <span className="font-medium">{quiz.title}</span>
+              {quiz.attempts.length > 0 ? (
+                <span className="text-green-700 font-medium">Passed</span>
+              ) : (
+                <span className="text-muted-foreground">Pass mark {quiz.passScore ?? DEFAULT_PASS_SCORE}%</span>
+              )}
+            </Link>
+          ))}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <CourseReviews courseId={course.id} canReview={isEnrolled && !isInstructor} />

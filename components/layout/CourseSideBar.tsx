@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { Course, Section } from "@prisma/client";
 import { getCourseAccess } from "@/lib/access";
-import { Lock } from "lucide-react";
+import { CheckCircle, ClipboardList, Lock } from "lucide-react";
 import Link from "next/link";
 import { Progress } from "../ui/progress";
 
@@ -15,6 +15,7 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
   let completedSections = 0;
   let certificate: any = null;
   let hasAccess = false;
+  let quizzes: { id: string; title: string; attempts: { id: string }[] }[] = [];
   try {
     hasAccess = (await getCourseAccess(studentId, course)).hasAccess;
     publishedSections = await db.section.findMany({
@@ -27,6 +28,15 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
           where: { studentId, sectionId: { in: publishedSectionIds }, isCompleted: true },
         })
       : 0;
+    quizzes = await db.quiz.findMany({
+      where: { courseId: course.id, isPublished: true },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        title: true,
+        attempts: { where: { studentId, passed: true }, select: { id: true }, take: 1 },
+      },
+    });
     certificate = await db.certificate.findUnique({
       where: { studentId_courseId: { studentId, courseId: course.id } },
     }).catch(() => null);
@@ -68,6 +78,23 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
             >
               {section.title}
               {!hasAccess && !section.isFree && <Lock className="h-4 w-4 shrink-0" aria-label="Locked" />}
+            </Link>
+          ))}
+          {quizzes.map((quiz) => (
+            <Link
+              key={quiz.id}
+              href={`/courses/${course.id}/quizzes/${quiz.id}`}
+              className="flex items-center justify-between gap-2 p-3 rounded-lg hover:bg-[#FFF8EB]"
+            >
+              <span className="flex items-center gap-2">
+                <ClipboardList className="h-4 w-4 shrink-0" />
+                {quiz.title}
+              </span>
+              {!hasAccess ? (
+                <Lock className="h-4 w-4 shrink-0" aria-label="Locked" />
+              ) : (
+                quiz.attempts.length > 0 && <CheckCircle className="h-4 w-4 shrink-0 text-green-700" aria-label="Passed" />
+              )}
             </Link>
           ))}
         </div>
