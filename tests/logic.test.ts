@@ -8,7 +8,7 @@ import { createJoinCode, tidyJoinCode } from "@/lib/groups";
 import { errorResponse, HttpError } from "@/lib/api";
 import { errorMessage } from "@/lib/errorMessage";
 import { paginate, pick, readSearch } from "@/lib/listing";
-import { can, type Role } from "@/lib/permissions";
+import { can, permissions, type Permission, type Role } from "@/lib/permissions";
 import { translate } from "@/lib/i18n";
 import { isPaystackWebhook } from "@/lib/paystack";
 import { toKenyanMobile } from "@/lib/phone";
@@ -153,13 +153,12 @@ test("only offered sort and filter values are used", async () => {
   assert.deepEqual(await readSearch(Promise.resolve({ q: " html ", page: ["1", "2"], sort: undefined })), { q: "html", page: "", sort: "" });
 });
 
-test("each role can do its own job and no more", () => {
-  const all = ["approvals:manage", "posts:moderate", "paths:manage", "reports:view", "log:view", "team:manage", "courses:teach"] as const;
+test("admins can do everything, instructors teach, students learn", () => {
+  const all = Object.keys(permissions) as Permission[];
   const allowed = (role: Role | null) => all.filter((permission) => can(role, permission));
-  assert.deepEqual(allowed("OWNER"), [...all]);
-  assert.deepEqual(allowed("ADMIN"), all.filter((permission) => permission !== "team:manage"));
-  assert.deepEqual(allowed("REVIEWER"), ["approvals:manage"]);
-  assert.deepEqual(allowed("MODERATOR"), ["posts:moderate"]);
+  assert.deepEqual(allowed("ADMIN"), all);
+  assert.deepEqual(allowed("INSTRUCTOR"), ["courses:teach"]);
+  assert.deepEqual(allowed("STUDENT"), []);
   assert.deepEqual(allowed(null), []);
 });
 

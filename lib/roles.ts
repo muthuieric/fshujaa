@@ -1,24 +1,29 @@
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser, type User } from "@clerk/nextjs/server";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { HttpError } from "@/lib/api";
 import { db } from "@/lib/db";
 import { can, type Permission, type Role } from "@/lib/permissions";
 
-/** The signed-in person's staff role, or null. Looked up once per request. */
+export const mainAdminEmails = () => (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((email) => email.trim()).filter(Boolean);
+
+/** Main admins are named in ADMIN_EMAILS. Only an address they've verified counts. */
+export const isMainAdmin = (user: Pick<User, "emailAddresses"> | null) => {
+  const emails = mainAdminEmails();
+  return !!user?.emailAddresses.some((email) => email.verification?.status === "verified" && emails.includes(email.emailAddress.toLowerCase()));
+};
+
+/** Admin, instructor or student for whoever is signed in, otherwise null. Looked up once per request. */
 export const getRole = cache(async (): Promise<Role | null> => {
   const { userId } = await auth();
   if (!userId) return null;
 
-  const owners = (process.env.ADMIN_EMAILS || "").toLowerCase().split(",").map((email) => email.trim()).filter(Boolean);
-  if (owners.length > 0) {
-    const user = await currentUser();
-    const isOwner = user?.emailAddresses.some(
-      (email) => email.verification?.status === "verified" && owners.includes(email.emailAddress.toLowerCase())
-    );
-    if (isOwner) return "OWNER";
-  }
-  return (await db.staffMember.findUnique({ where: { userId }, select: { role: true } }))?.role ?? null;
+  const [staff, instructor] = await Promise.all([
+    db.staffMember.findUnique({ where: { userId }, select: { userId: true } }),
+    db.instructor.findUnique({ where: { userId }, select: { status: true } }),
+  ]);
+  if (staff || (mainAdminEmails().length > 0 && isMainAdmin(await currentUser()))) return "ADMIN";
+  return instructor?.status === "APPROVED" ? "INSTRUCTOR" : "STUDENT";
 });
 
 export const hasPermission = async (permission: Permission) => can(await getRole(), permission);
@@ -36,13 +41,8 @@ export async function requirePermission(permission: Permission) {
   return userId;
 }
 
-export async function canTeach(userId: string) {
-  const instructor = await db.instructor.findUnique({ where: { userId }, select: { status: true } });
-  return instructor?.status === "APPROVED" || (await hasPermission("courses:teach"));
-}
-
 /** The signed-in user's id if they may teach, otherwise null. */
 export async function getInstructorId() {
   const { userId } = await auth();
-  return userId && (await canTeach(userId)) ? userId : null;
+  return userId && (await hasPermission("courses:teach")) ? userId : null;
 }

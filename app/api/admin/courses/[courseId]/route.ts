@@ -4,7 +4,7 @@ import { handle, refuse } from "@/lib/api";
 import { recordAction } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { createNotification } from "@/lib/notifications";
-import { hasPermission, requirePermission } from "@/lib/roles";
+import { requirePermission } from "@/lib/roles";
 
 const schema = z.object({ status: z.enum(["APPROVED", "REJECTED"]), note: z.string().trim().max(2000).optional() });
 
@@ -23,7 +23,6 @@ export const PATCH = (req: NextRequest, props: { params: Promise<{ courseId: str
 
     const { status, note } = parsed.data;
     const approved = status === "APPROVED";
-    if (course.instructorId === actorId && !(await hasPermission("courses:teach"))) return refuse("Someone else has to review your own course", 400);
     if (approved && course._count.sections === 0) return refuse("This course has no published lessons", 400);
 
     await db.$transaction(async (tx) => {

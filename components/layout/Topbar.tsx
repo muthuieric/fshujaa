@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
+import { can, type Role } from "@/lib/permissions";
 import LanguageSwitch from "@/components/layout/LanguageSwitch";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,12 +26,23 @@ const Topbar = () => {
   const router = useRouter();
   const pathName = usePathname();
 
+  const [role, setRole] = useState<Role | null>(null);
+  useEffect(() => {
+    if (!isSignedIn) return;
+    fetch("/api/me")
+      .then((res) => (res.ok ? res.json() : { role: null }))
+      .then((me) => setRole(me.role))
+      .catch(() => {});
+  }, [isSignedIn]);
+
   const topRoutes = [
     { label: "Courses", path: "/coursescategory" }, 
-    { label: "Instructor", path: "/instructor/courses" },
     { label: "Learning", path: "/learning" },
     { label: "Notifications", path: "/notifications" },
     { label: "Certificates", path: "/certificates" },
+    // Only links the person can use. The pages check the role themselves too
+    ...(can(role, "courses:teach") ? [{ label: "Instructor", path: "/instructor/courses" }] : []),
+    ...(role === "ADMIN" ? [{ label: "Admin", path: "/admin" }] : []),
   ];
 
   // Shown in the phone menu. On larger screens these are on the Learning page
@@ -52,9 +64,9 @@ const Topbar = () => {
   useEffect(() => {
     if (!isSignedIn) return;
     let isCurrent = true;
-    fetch("/api/notifications/unread")
-      .then((res) => (res.ok ? res.json() : { count: 0 }))
-      .then(({ count }) => isCurrent && setUnread(count))
+    fetch("/api/me?only=unread")
+      .then((res) => (res.ok ? res.json() : { unread: 0 }))
+      .then(({ unread }) => isCurrent && setUnread(unread))
       .catch(() => {});
     return () => {
       isCurrent = false;

@@ -90,7 +90,7 @@ test("lesson content, quiz answers, join codes and staff tables are out of reach
   await refused(asUser(ann, (tx) => tx.question.findMany()));
   await refused(asUser(ann, (tx) => tx.group.findMany({ select: { joinCode: true } })));
   await refused(asUser(ann, (tx) => tx.staffMember.findMany()));
-  await refused(asUser(ann, (tx) => tx.staffMember.create({ data: { userId: ann, role: "ADMIN", addedBy: ann } })));
+  await refused(asUser(ann, (tx) => tx.staffMember.create({ data: { userId: ann, addedBy: ann } })));
   await refused(asUser(ann, (tx) => tx.auditLog.findMany()));
 });
 

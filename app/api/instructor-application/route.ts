@@ -1,6 +1,7 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { hasPermission } from "@/lib/roles";
 import { db } from "@/lib/db";
 import { errorResponse } from "@/lib/api";
 
@@ -18,8 +19,7 @@ export async function POST(req: NextRequest) {
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) return new NextResponse(parsed.error.issues[0].message, { status: 400 });
 
-    const existing = await db.instructor.findUnique({ where: { userId: user.id } });
-    if (existing?.status === "APPROVED") return new NextResponse("Already approved", { status: 400 });
+    if (await hasPermission("courses:teach")) return new NextResponse("You can already teach", { status: 400 });
 
     const data = { ...parsed.data, email, status: "PENDING" as const, note: null };
     await db.instructor.upsert({ where: { userId: user.id }, update: data, create: { userId: user.id, ...data } });

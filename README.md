@@ -52,13 +52,11 @@ Add these in Vercel under Settings → Environment Variables, then redeploy.
 
 | Role | Can do |
 |---|---|
-| Owner | Everything, including managing the team. Set with `ADMIN_EMAILS` |
-| Admin | Everything except managing the team |
-| Reviewer | Approve instructors and courses |
-| Moderator | Deal with reported posts |
-| Instructor | Manage their own courses, students and groups |
+| Admin | Everything: users, approvals, reported posts, learning paths and reports. Admins can also teach |
+| Instructor | Manage their own courses, students and groups. An admin approves them and their first publication of each course |
+| Student | Learn, join groups and earn certificates. Everyone starts here |
 
-Owners add staff at `/admin/team`. Permissions are defined in `lib/permissions.ts`, and what staff do is recorded at `/admin/log`.
+The main admins are set with `ADMIN_EMAILS` and can't be removed on the site. Admins change other people's roles at `/admin/users`. Permissions are defined in `lib/permissions.ts`, and what admins do is recorded at `/admin/log`.
 
 ## How students' data is protected
 

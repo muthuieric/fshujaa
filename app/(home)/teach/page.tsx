@@ -4,12 +4,12 @@ import { redirect } from "next/navigation";
 import ApplicationForm from "@/components/instructor/ApplicationForm";
 import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
-import { canTeach } from "@/lib/roles";
+import { hasPermission } from "@/lib/roles";
 
 const TeachPage = async () => {
   const { userId } = await auth();
   if (!userId) return redirect("/sign-in");
-  if (await canTeach(userId)) return redirect("/instructor/courses");
+  if (await hasPermission("courses:teach")) return redirect("/instructor/courses");
 
   const t = await getT();
   const application = await db.instructor.findUnique({ where: { userId } });

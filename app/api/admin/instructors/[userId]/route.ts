@@ -14,7 +14,6 @@ export const PATCH = (req: NextRequest, props: { params: Promise<{ userId: strin
     const { userId } = await props.params;
     const parsed = schema.safeParse(await req.json());
     if (!parsed.success) return refuse("Invalid request", 400);
-    if (userId === actorId) return refuse("Someone else has to review your own application", 400);
 
     const { status, note } = parsed.data;
     const approved = status === "APPROVED";

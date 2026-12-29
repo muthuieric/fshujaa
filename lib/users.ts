@@ -1,4 +1,4 @@
-import { clerkClient } from "@clerk/nextjs/server";
+import { clerkClient, type User } from "@clerk/nextjs/server";
 
 /** Names for a list of user ids, in as few requests as possible. */
 export async function getUserNames(userIds: string[]) {
@@ -29,4 +29,14 @@ export async function searchUsers(userIds: string[], query: string) {
     found.push(...data.map((user) => user.id));
   }
   return found;
+}
+
+/** Full accounts for a list of user ids. */
+export async function getUsers(userIds: string[]) {
+  const clerk = await clerkClient();
+  const users: User[] = [];
+  for (let i = 0; i < userIds.length; i += 100) {
+    users.push(...(await clerk.users.getUserList({ userId: userIds.slice(i, i + 100), limit: 100 })).data);
+  }
+  return users;
 }

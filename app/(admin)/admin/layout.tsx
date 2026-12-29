@@ -3,22 +3,22 @@ import { notFound } from "next/navigation";
 
 import Topbar from "@/components/layout/Topbar";
 import { Button } from "@/components/ui/button";
-import { can, roleNames, type Permission } from "@/lib/permissions";
+import { can, type Permission } from "@/lib/permissions";
 import { getRole } from "@/lib/roles";
 
 const links: [label: string, href: string, permission: Permission][] = [
+  ["Users", "/admin/users", "users:manage"],
   ["Courses", "/admin/courses", "approvals:manage"],
   ["Instructors", "/admin/instructors", "approvals:manage"],
   ["Reported posts", "/admin/posts", "posts:moderate"],
   ["Learning paths", "/admin/paths", "paths:manage"],
   ["Impact report", "/admin/reports", "reports:view"],
-  ["Team", "/admin/team", "team:manage"],
   ["Activity log", "/admin/log", "log:view"],
 ];
 
 const AdminLayout = async ({ children }: { children: React.ReactNode }) => {
   const role = await getRole();
-  if (!role) return notFound();
+  if (role !== "ADMIN") return notFound();
 
   return (
     <>
@@ -29,7 +29,6 @@ const AdminLayout = async ({ children }: { children: React.ReactNode }) => {
           {links.filter(([, , permission]) => can(role, permission)).map(([label, href]) => (
             <Link key={href} href={href}><Button variant="outline">{label}</Button></Link>
           ))}
-          <span className="text-sm text-muted-foreground">Your role: {roleNames[role]}</span>
         </nav>
         {children}
       </div>

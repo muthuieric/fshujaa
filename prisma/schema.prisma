@@ -648,23 +648,16 @@ model SkillsProfile {
   updatedAt DateTime @default(now()) @updatedAt
 }
 
-enum StaffRole {
-  ADMIN
-  REVIEWER
-  MODERATOR
-}
-
-/// People who help run the site. Owners come from ADMIN_EMAILS instead, so nobody can lock them out.
+/// Admins added on the site. The main admins come from ADMIN_EMAILS instead, so nobody can lock them out.
 model StaffMember {
-  userId  String    @id
-  role    StaffRole
+  userId  String @id
   addedBy String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 }
 
-/// What staff did and when. Never edited by the app.
+/// What admins did and when. Never edited by the app.
 model AuditLog {
   id      String @id @default(uuid())
   actorId String

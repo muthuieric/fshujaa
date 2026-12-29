@@ -352,4 +352,7 @@ export const sw: Record<string, string> = {
   "Answer every question": "Jibu kila swali",
   "Write an answer or attach a file": "Andika jibu au ambatisha faili",
   "Say what's wrong": "Eleza tatizo ni nini",
+  "Admin": "Msimamizi",
+  "You can already teach": "Tayari unaweza kufundisha",
+  "Your role changed": "Jukumu lako limebadilika",
 };

@@ -10,8 +10,7 @@ export const auditActions = {
   "post.kept": "Kept a reported post",
   "path.saved": "Saved a learning path",
   "path.deleted": "Deleted a learning path",
-  "team.changed": "Gave someone a role",
-  "team.removed": "Removed someone from the team",
+  "role.changed": "Changed someone's role",
 };
 
 /** Pass a transaction client to record the action only if the change itself succeeds. */

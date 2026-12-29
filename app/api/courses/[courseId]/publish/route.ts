@@ -47,7 +47,7 @@ export const POST = async (
     }
 
     // New courses wait for a review. Approved ones can be unpublished and republished freely.
-    const canPublish = course.reviewStatus === "APPROVED" || (await hasPermission("courses:teach"));
+    const canPublish = course.reviewStatus === "APPROVED" || (await hasPermission("courses:publish-without-review"));
     const pusblishedCourse = await db.course.update({
       where: { id: courseId, instructorId: userId },
       data: canPublish

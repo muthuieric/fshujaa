@@ -1,7 +1,8 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 
-import { canTeach, getRole } from "@/lib/roles";
+import { can } from "@/lib/permissions";
+import { getRole } from "@/lib/roles";
 import Topbar from "@/components/layout/Topbar";
 import Sidebar from "@/components/layout/Sidebar";
 
@@ -12,7 +13,8 @@ const InstructorLayout = async ({ children }: { children: React.ReactNode }) => 
     return redirect("/sign-in")
   }
 
-  if (!(await canTeach(userId))) {
+  const role = await getRole();
+  if (!can(role, "courses:teach")) {
     return redirect("/teach")
   }
 
@@ -20,7 +22,7 @@ const InstructorLayout = async ({ children }: { children: React.ReactNode }) => 
     <div className="h-full flex flex-col">
       <Topbar />
       <div className="flex-1 flex">
-        <Sidebar isStaff={!!(await getRole())} />
+        <Sidebar isAdmin={role === "ADMIN"} />
         <div className="flex-1 min-w-0">{children}</div>
       </div>
     </div>
