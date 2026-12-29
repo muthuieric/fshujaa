@@ -39,7 +39,7 @@ const AdminPathsPage = async (props: { searchParams: SearchParams }) => {
       <ListControls search={search} filters={filters} searchLabel="Search titles" />
       {paths.length === 0 && <p className="text-muted-foreground">No paths here. A path puts courses in order, so students know what to learn next.</p>}
       {paths.map((path) => (
-        <Link key={path.id} href={`/admin/paths/${path.id}`} className="flex justify-between items-center gap-3 border rounded-lg p-4 hover:bg-[#FFF8EB]">
+        <Link key={path.id} href={`/admin/paths/${path.id}`} className="flex justify-between items-center gap-3 border rounded-lg p-4 hover:bg-wall">
           <span className="font-semibold">{path.title}</span>
           <span className="flex items-center gap-3 text-sm text-muted-foreground">
             Courses: {path._count.courses} <Badge variant="outline">{path.isPublished ? "Published" : "Draft"}</Badge>

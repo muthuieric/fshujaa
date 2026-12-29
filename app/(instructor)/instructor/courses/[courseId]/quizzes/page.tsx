@@ -67,7 +67,7 @@ const CourseQuizzesPage = async (props: { params: Promise<{ courseId: string }>;
           <Link
             key={quiz.id}
             href={`${base}/quizzes/${quiz.id}`}
-            className="flex flex-wrap items-center justify-between gap-3 border rounded-lg p-4 hover:bg-[#FFF8EB]"
+            className="flex flex-wrap items-center justify-between gap-3 border rounded-lg p-4 hover:bg-wall"
           >
             <div>
               <p className="font-semibold">{quiz.title}</p>

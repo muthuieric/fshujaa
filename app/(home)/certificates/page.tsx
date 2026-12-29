@@ -37,7 +37,7 @@ const CertificatesPage = async (props: { searchParams: SearchParams }) => {
     <div className="max-w-3xl mx-auto px-6 py-8 space-y-10">
       {userId && (
         <section className="space-y-4">
-          <h1 className="text-2xl font-bold">{t("My certificates")}</h1>
+          <h1 className="text-3xl font-extrabold">{t("My certificates")}</h1>
           {list.total > 1 && <ListControls search={search} filters={filters} />}
           {certificates.length === 0 && (
             <p className="text-muted-foreground">
@@ -48,9 +48,9 @@ const CertificatesPage = async (props: { searchParams: SearchParams }) => {
             <Link
               key={certificate.id}
               href={`/certificates/verify/${certificate.certificateNo}`}
-              className="flex items-center gap-4 border rounded-lg p-4 hover:bg-[#FFF8EB]"
+              className="flex items-center gap-4 border rounded-lg p-4 hover:bg-wall"
             >
-              <Award className="h-8 w-8 shrink-0 text-shujaa" />
+              <Award className="h-8 w-8 shrink-0 text-rust" />
               <div className="min-w-0">
                 <p className="font-semibold">{certificate.courseTitle}</p>
                 <p className="text-sm text-muted-foreground">{certificate.certificateNo}</p>

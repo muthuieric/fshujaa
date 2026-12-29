@@ -19,7 +19,7 @@ const InstructorLayout = async ({ children }: { children: React.ReactNode }) => 
   }
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="min-h-dvh flex flex-col">
       <Topbar />
       <div className="flex-1 flex">
         <Sidebar isAdmin={role === "ADMIN"} />

@@ -130,7 +130,7 @@ export default function CourseDiscussions({ courseId, sectionId }: { courseId: s
             {actions(thread)}
             <div className="pl-3 space-y-2 border-l">
               {thread.replies.map((item) => (
-                <div key={item.id} className="text-sm bg-[#FFF8EB] p-2 rounded space-y-1">
+                <div key={item.id} className="text-sm bg-wall p-2 rounded space-y-1">
                   {details(item)}
                   <p className="whitespace-pre-wrap">{item.body}</p>
                   {actions(item)}

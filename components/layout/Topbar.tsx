@@ -2,13 +2,14 @@
 
 import { useT } from "@/lib/i18n/client";
 import { UserButton, useAuth } from "@clerk/nextjs";
-import { Menu, Search } from "lucide-react";
-import Image from "next/image";
+import { Bell, BookOpen, CalendarDays, Compass, Menu, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { can, type Role } from "@/lib/permissions";
+import Logo from "@/components/brand/Logo";
+import NavLink from "@/components/layout/NavLink";
 import LanguageSwitch from "@/components/layout/LanguageSwitch";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +20,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+
+const tabs = [
+  { label: "Courses", path: "/coursescategory", Icon: Compass },
+  { label: "Learning", path: "/learning", Icon: BookOpen },
+  { label: "Calendar", path: "/calendar", Icon: CalendarDays },
+  { label: "Notifications", path: "/notifications", Icon: Bell },
+];
 
 const Topbar = () => {
   const t = useT();
@@ -53,6 +61,12 @@ const Topbar = () => {
     // Only links the person can use. The pages check the role themselves too
     ...(can(role, "courses:teach") ? [{ label: "Instructor", path: "/instructor/courses" }] : []),
     ...(role === "ADMIN" ? [{ label: "Admin", path: "/admin" }] : []),
+  ];
+
+  const visitorRoutes = [
+    { label: "Courses", path: "/coursescategory" },
+    { label: "Learning paths", path: "/paths" },
+    { label: "Teach", path: "/teach" },
   ];
 
   // Shown in the phone menu. On larger screens these are on the Learning page
@@ -92,110 +106,99 @@ const Topbar = () => {
     setSearchInput("");
   };
 
+  const unreadBadge = unread > 0 && (
+    <span className="ml-1 rounded-full bg-shujaa px-1.5 py-0.5 text-xs font-bold text-foreground">
+      {unread > 99 ? "99+" : unread}
+      <span className="sr-only"> {t("unread")}</span>
+    </span>
+  );
+  const menuLink = "flex min-h-11 items-center rounded-md px-3 font-medium hover:bg-wall";
+
   return (
-    <div className="flex justify-between items-center p-4">
-      <Link href="/">
-          <p className="pl-4 text-gray-800 font-bold text-4xl ">
-          F-<span className="text-shujaa hover:text-shujaa-dark">Shujaa</span>
-          </p>
-      </Link>
+    <>
+      <header className="sticky top-0 z-40 border-b bg-background">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-4 px-4 md:px-8">
+          <Link href="/" aria-label="F-Shujaa" className="shrink-0 rounded-sm"><Logo /></Link>
 
-      <div className="max-md:hidden w-[400px] rounded-full flex">
-        <input
-          className="flex-grow bg-[#FFF8EB] rounded-l-full border-none outline-none text-sm pl-4 py-3"
-          aria-label={t("Search for courses")}
-          placeholder={t("Search for courses")}
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-        />
-        <button
-          className="bg-shujaa rounded-r-full border-none outline-none cursor-pointer px-4 py-3 hover:bg-shujaa-dark"
-          disabled={searchInput.trim() === ""}
-          onClick={handleSearch}
-        >
-          <Search className="h-4 w-4" />
-        </button>
-      </div>
+          <form
+            role="search"
+            className="relative ml-2 w-full max-w-xs max-md:hidden"
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleSearch();
+            }}
+          >
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
+            <input
+              type="search"
+              className="h-11 w-full rounded-md border border-input bg-background pl-10 pr-3 text-sm"
+              aria-label={t("Search for courses")}
+              placeholder={t("Search for courses")}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+          </form>
 
-      <div className="flex gap-6 items-center">
-        <div className="max-lg:hidden flex gap-6">
-          {topRoutes.map((route) => (
-            <Link
-              href={route.path}
-              key={route.path}
-              className="text-sm font-medium hover:text-shujaa"
-            >
-              {t(route.label)}
-              {route.path === "/notifications" && unread > 0 && (
-                <span className="ml-1 rounded-full bg-shujaa px-1.5 py-0.5 text-xs font-bold text-black">
-                  {unread > 99 ? "99+" : unread}
-                  <span className="sr-only"> {t("unread")}</span>
-                </span>
-              )}
-            </Link>
-          ))}
-        </div>
+          <div className="ml-auto flex items-center gap-2 lg:gap-3">
+            <nav className="flex items-center max-lg:hidden">
+              {(isSignedIn ? topRoutes : visitorRoutes).map((route) => (
+                <NavLink key={route.path} href={route.path} className="flex h-11 items-center rounded-md px-3 text-sm font-medium hover:bg-wall" activeClassName="font-bold text-rust">
+                  {t(route.label)}
+                  {route.path === "/notifications" && unreadBadge}
+                </NavLink>
+              ))}
+            </nav>
+            <LanguageSwitch />
+            {isSignedIn ? (
+              <UserButton afterSignOutUrl="/sign-in" />
+            ) : (
+              <>
+                <Link href="/sign-in" className="max-sm:hidden"><Button variant="outline">{t("Sign In")}</Button></Link>
+                <Link href="/sign-up"><Button>{t("Start free")}</Button></Link>
+              </>
+            )}
 
-        <div className="z-20 lg:hidden">
-          <Sheet>
-            <SheetTrigger aria-label={t("Menu")}>
-              <Menu className="w-5 h-5" />
-            </SheetTrigger>
-            <SheetContent className="flex flex-col gap-4">
-              <SheetTitle className="sr-only">{t("Menu")}</SheetTitle>
-              <SheetDescription className="sr-only">{t("Menu")}</SheetDescription>
-              <div className="flex flex-col gap-4">
-                {topRoutes.map((route) => (
-                  <Link
-                    href={route.path}
-                    key={route.path}
-                    className="text-sm font-medium hover:text-shujaa"
-                  >
+            <Sheet>
+              <SheetTrigger aria-label={t("Menu")} className="flex h-11 w-11 items-center justify-center rounded-md hover:bg-wall lg:hidden">
+                <Menu className="h-6 w-6" />
+              </SheetTrigger>
+              <SheetContent className="flex flex-col gap-1 overflow-y-auto">
+                <SheetTitle className="px-3">{t("Menu")}</SheetTitle>
+                <SheetDescription className="sr-only">{t("Menu")}</SheetDescription>
+                {(isSignedIn ? [...topRoutes, ...learningRoutes] : [...visitorRoutes, { label: "Sign In", path: "/sign-in" }]).map((route) => (
+                  <NavLink key={route.path} href={route.path} className={menuLink} activeClassName="bg-wall font-bold text-rust">
                     {t(route.label)}
-                    {route.path === "/notifications" && unread > 0 && (
-                      <span className="ml-1 rounded-full bg-shujaa px-1.5 py-0.5 text-xs font-bold text-black">
-                        {unread > 99 ? "99+" : unread}
-                        <span className="sr-only"> {t("unread")}</span>
-                      </span>
-                    )}
-                  </Link>
+                    {route.path === "/notifications" && unreadBadge}
+                  </NavLink>
                 ))}
-              </div>
-              
-              <div className="flex flex-col gap-4 border-t pt-4">
-                {learningRoutes.map((route) => (
-                  <Link href={route.path} key={route.path} className="text-sm font-medium hover:text-shujaa">{t(route.label)}</Link>
-                ))}
-              </div>
-
-              {pathName.startsWith("/instructor") && (
-                <div className="flex flex-col gap-4">
-                  {sidebarRoutes.map((route) => (
-                    <Link
-                      href={route.path}
-                      key={route.path}
-                      className="text-sm font-medium hover:text-shujaa"
-                    >
-                      {t(route.label)}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </SheetContent>
-          </Sheet>
+                {pathName.startsWith("/instructor") && (
+                  <div className="mt-2 border-t pt-2">
+                    {sidebarRoutes.map((route) => (
+                      <NavLink key={route.path} href={route.path} className={menuLink} activeClassName="bg-wall font-bold text-rust">{t(route.label)}</NavLink>
+                    ))}
+                  </div>
+                )}
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
+      </header>
 
-        <LanguageSwitch />
-
-        {isSignedIn ? (
-          <UserButton afterSignOutUrl="/sign-in" />
-        ) : (
-          <Link href="/sign-in">
-            <Button>{t("Sign In")}</Button>
-          </Link>
-        )}
-      </div>
-    </div>
+      {/* The pages students use most, within reach of a thumb */}
+      {isSignedIn && (
+        <nav id="tab-bar" aria-label={t("Main pages")} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden">
+          {tabs.map(({ label, path, Icon }) => (
+            <NavLink key={path} href={path} className="flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground" activeClassName="font-bold text-rust">
+              <span className="relative">
+                <Icon aria-hidden="true" className="h-6 w-6" />
+                {path === "/notifications" && unread > 0 && <span className="absolute -right-3 -top-1.5">{unreadBadge}</span>}
+              </span>
+              {t(label)}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+    </>
   );
 };
 

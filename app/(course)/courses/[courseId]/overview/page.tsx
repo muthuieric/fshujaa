@@ -1,5 +1,6 @@
 import { clerkClient, auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
+import { Check, Lock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -14,13 +15,12 @@ import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/formatPrice";
 import { issueCertificateIfEligible } from "@/lib/learning";
 import { DEFAULT_PASS_SCORE } from "@/lib/quiz";
-import { getT } from "@/lib/i18n/server";
+import { getLanguage, getT } from "@/lib/i18n/server";
 import { cleanHtml } from "@/lib/richText";
 import { siteUrl } from "@/lib/site";
 import { getNextStep } from "@/lib/steps";
 import { Button } from "@/components/ui/button";
 import ReadText from "@/components/custom/ReadText";
-import SectionMenu from "@/components/layout/SectionMenu";
 import CourseReviews from "@/components/reviews/CourseReviews";
 import AITutor from "@/components/ai/AITutor";
 
@@ -41,7 +41,7 @@ const CourseOverview = async (props: {
   const params = await props.params;
   const searchParams = await props.searchParams;
   const { userId } = await auth();
-  const t = await getT();
+  const [t, language] = await Promise.all([getT(), getLanguage()]);
   const course = await db.course.findUnique({
     where: {
       id: params.courseId,
@@ -51,7 +51,7 @@ const CourseOverview = async (props: {
       sections: {
         where: { isPublished: true },
         orderBy: { position: "asc" },
-        select: { id: true, title: true, progress: { where: { studentId: userId || "" }, select: { isCompleted: true } } },
+        select: { id: true, title: true, titleSw: true, isFree: true, progress: { where: { studentId: userId || "" }, select: { isCompleted: true } } },
       },
       announcements: { where: { published: true }, orderBy: { createdAt: "desc" }, take: 3 },
       assignments: {
@@ -96,43 +96,41 @@ const CourseOverview = async (props: {
     ? (course.reviews.reduce((a, r) => a + r.rating, 0) / course.reviews.length).toFixed(1)
     : null;
 
+  const facts: [string, string][] = [
+    [t("Level"), t(level?.name || "All levels")],
+    [t("Price"), isFree ? t("Free") : formatPrice(course.price!)],
+    [t("Lessons"), String(course.sections.length)],
+    ...(avgRating ? [[t("Rating"), t("{rating} of 5, from {count}", { rating: avgRating, count: course.reviews.length })] as [string, string]] : []),
+  ];
+
   return (
-    <div className="px-6 py-4 flex flex-col gap-6 text-sm">
-      <div className="flex justify-between items-start gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">{course.title}</h1>
-          <p className="font-medium mt-1">{course.subtitle}</p>
-          {avgRating && <p className="text-sm mt-1">{t("Rating: {rating} / 5 ({count} reviews)", { rating: avgRating, count: course.reviews.length })}</p>}
+    <div className="mx-auto flex max-w-[1000px] flex-col gap-8 px-4 py-6 md:px-8 md:py-8">
+      <header className="space-y-5">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-extrabold leading-tight md:text-5xl">{course.title}</h1>
+          {course.subtitle && <p className="text-lg text-muted-foreground">{course.subtitle}</p>}
         </div>
-        {/* Runs in the browser, so pass only what the menu shows */}
-        <SectionMenu course={{ id: course.id, title: course.title, sections: course.sections.map(({ id, title }) => ({ id, title })) }} />
-      </div>
-
-      <div className="flex gap-2 items-center">
-        <Image
-          src={instructor?.imageUrl || "/avatar_placeholder.jpg"}
-          alt={instructor?.fullName || "Instructor photo"}
-          width={30}
-          height={30}
-          className="rounded-full"
-        />
-        <p className="font-bold">{t("Instructor")}:</p>
-        <p>{instructor?.fullName || t("Unknown")}</p>
-      </div>
-
-      <div className="flex gap-4 flex-wrap">
-        <div className="flex gap-2"><p className="font-bold">{t("Level")}:</p><p>{t(level?.name || "All levels")}</p></div>
-        <div className="flex gap-2"><p className="font-bold">{t("Price")}:</p><p>{isFree ? t("Free") : formatPrice(course.price!)}</p></div>
-        <div className="flex gap-2"><p className="font-bold">{t("Lessons")}:</p><p>{course.sections.length}</p></div>
+        <div className="flex items-center gap-3">
+          <Image src={instructor?.imageUrl || "/avatar_placeholder.jpg"} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
+          <p>{t("Taught by {name}", { name: instructor?.fullName || t("Unknown") })}</p>
+        </div>
+        <dl className="flex flex-wrap gap-x-10 gap-y-3 border-y py-4">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="text-lg font-bold">{value}</dd>
+            </div>
+          ))}
+        </dl>
         {certificate && (
-          <Link href={`/certificates/verify/${certificate.certificateNo}`} className="text-green-700 font-medium underline">
+          <Link href={`/certificates/verify/${certificate.certificateNo}`} className="inline-block font-bold text-green-800 underline underline-offset-4">
             {t("View your certificate")}
           </Link>
         )}
-      </div>
+      </header>
 
       {searchParams.payment === "pending" && !hasAccess && (
-        <p className="bg-[#FFF8EB] border rounded p-3">
+        <p className="bg-wall border rounded p-3">
           {t("We're confirming your payment. Refresh this page in a moment.")}
         </p>
       )}
@@ -154,37 +152,55 @@ const CourseOverview = async (props: {
 
       {isEnrolled && nextStep && (
         <Link href={nextStep.href} className="self-start">
-          <Button>{t("Continue: {title}", { title: nextStep.title })}</Button>
+          <Button size="lg" className="h-auto min-h-14 whitespace-normal py-3 text-left">{t("Continue: {title}", { title: nextStep.title })}</Button>
         </Link>
       )}
 
       {upcomingClasses.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="font-bold">{t("Live classes")}:</p>
+          <h2 className="text-2xl font-extrabold">{t("Live classes")}</h2>
           {upcomingClasses.map((live) => <LiveClassCard key={live.id} live={live} />)}
         </div>
       )}
 
       {hasAccess && course.announcements.map((item) => (
-        <article key={item.id} className="border-l-4 border-shujaa bg-[#FFF8EB] rounded-r-lg p-4">
+        <article key={item.id} className="border-l-4 border-shujaa bg-wall rounded-r-lg p-4">
           <h2 className="font-semibold">{item.title}</h2>
           <p className="mt-1 whitespace-pre-wrap">{item.body}</p>
         </article>
       ))}
 
-      <div className="flex flex-col gap-2">
-        <p className="font-bold">{t("Description")}:</p>
+      <section className="space-y-3">
+        <h2 className="text-2xl font-extrabold">{t("About this course")}</h2>
         <ReadText html={cleanHtml(course.description)} />
-      </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-2xl font-extrabold">{t("What's inside")}</h2>
+        <ol className="divide-y border-y">
+          {course.sections.map((section, index) => {
+            const isDone = section.progress.some((item) => item.isCompleted);
+            return (
+              <li key={section.id}>
+                <Link href={`/courses/${course.id}/sections/${section.id}`} className="flex min-h-14 items-center gap-4 px-1 py-2 hover:bg-wall">
+                  <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-bold ${isDone ? "bg-green-800 text-white" : "bg-sun"}`}>{isDone ? <Check className="h-5 w-5" /> : index + 1}</span>
+                  <span className="font-medium">{(language === "sw" && section.titleSw) || section.title}{isDone && <span className="sr-only"> ({t("Completed")})</span>}</span>
+                  {!hasAccess && !isFree && (section.isFree ? <span className="ml-auto rounded-sm bg-sun px-2 py-0.5 text-sm font-bold">{t("Free preview")}</span> : <Lock className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" aria-label={t("Locked")} />)}
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
 
       {hasAccess && course.quizzes.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="font-bold">{t("Quizzes")}:</p>
+          <h2 className="text-2xl font-extrabold">{t("Quizzes")}</h2>
           {course.quizzes.map((quiz) => (
             <Link
               key={quiz.id}
               href={`/courses/${course.id}/quizzes/${quiz.id}`}
-              className="flex justify-between gap-3 border rounded-lg p-3 hover:bg-[#FFF8EB]"
+              className="flex justify-between gap-3 border rounded-lg p-3 hover:bg-wall"
             >
               <span className="font-medium">{quiz.title}</span>
               {quiz.attempts.length > 0 ? (
@@ -199,12 +215,12 @@ const CourseOverview = async (props: {
 
       {hasAccess && course.assignments.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="font-bold">{t("Assignments")}:</p>
+          <h2 className="text-2xl font-extrabold">{t("Assignments")}</h2>
           {course.assignments.map((assignment) => (
             <Link
               key={assignment.id}
               href={`/courses/${course.id}/assignments/${assignment.id}`}
-              className="flex justify-between gap-3 border rounded-lg p-3 hover:bg-[#FFF8EB]"
+              className="flex justify-between gap-3 border rounded-lg p-3 hover:bg-wall"
             >
               <span className="font-medium">{assignment.title}</span>
               <span className="text-muted-foreground">

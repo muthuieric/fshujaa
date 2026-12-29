@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
 import { readLessons, writeLessons, type SavedLesson } from "@/lib/offline";
+import Logo from "@/components/brand/Logo";
 
 const OfflineLessons = () => {
   const t = useT();
@@ -20,7 +21,7 @@ const OfflineLessons = () => {
   return (
     <main className="max-w-2xl mx-auto px-6 py-8 space-y-6">
       {/* A full page load, so it works again as soon as the connection does */}
-      <a href="/learning" className="text-3xl font-bold">F-<span className="text-shujaa">Shujaa</span></a>
+      <a href="/learning" aria-label="F-Shujaa"><Logo className="text-2xl" /></a>
       <div>
         <h1 className="text-2xl font-bold">{t("Offline lessons")}</h1>
         <p className="text-muted-foreground mt-1">{t("Lessons saved on this device. They open without internet.")}</p>

@@ -101,7 +101,7 @@ const QuizPlayer = ({ quizId, questions, timer, attemptsLeft }: QuizPlayerProps)
 
   if (result) {
     return (
-      <div role="status" className={`border rounded-lg p-6 space-y-4 ${result.passed ? "bg-green-50" : "bg-[#FFF8EB]"}`}>
+      <div role="status" className={`border rounded-lg p-6 space-y-4 ${result.passed ? "bg-green-50" : "bg-wall"}`}>
         <p className="text-2xl font-bold">{t(result.passed ? "You passed!" : "Not quite yet")}</p>
         <p>
           {t("You scored {score}%, with {correct} of {total} correct.", { score: result.score, correct: result.correctCount, total: result.total })}
@@ -164,7 +164,7 @@ const QuizPlayer = ({ quizId, questions, timer, attemptsLeft }: QuizPlayerProps)
             {question.options.map(({ text, value }) => (
               <label
                 key={value}
-                className="flex items-center gap-3 border rounded-md p-3 cursor-pointer hover:bg-[#FFF8EB] has-[:checked]:border-shujaa has-[:checked]:bg-[#FFF8EB]"
+                className="flex items-center gap-3 border rounded-md p-3 cursor-pointer hover:bg-wall has-[:checked]:border-shujaa has-[:checked]:bg-wall"
               >
                 <input
                   type={question.isMulti ? "checkbox" : "radio"}

@@ -33,8 +33,8 @@ const ProfilePage = async (props: { params: Promise<{ slug: string }> }) => {
         <h2 className="text-xl font-bold">{t("Certificates")}</h2>
         {certificates.length === 0 && <p className="text-muted-foreground">{t("No certificates yet.")}</p>}
         {certificates.map((certificate) => (
-          <Link key={certificate.certificateNo} href={`/certificates/verify/${certificate.certificateNo}`} className="flex items-center gap-4 border rounded-lg p-4 hover:bg-[#FFF8EB]">
-            <Award className="h-8 w-8 shrink-0 text-shujaa" />
+          <Link key={certificate.certificateNo} href={`/certificates/verify/${certificate.certificateNo}`} className="flex items-center gap-4 border rounded-lg p-4 hover:bg-wall">
+            <Award className="h-8 w-8 shrink-0 text-rust" />
             <span>
               <span className="block font-semibold">{certificate.courseTitle}</span>
               <span className="block text-sm text-muted-foreground">{certificate.issuedAt.toLocaleDateString("en-KE", { dateStyle: "long", timeZone: "Africa/Nairobi" })}</span>

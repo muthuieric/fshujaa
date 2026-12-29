@@ -43,7 +43,7 @@ const EnrollButton = ({ courseId, price }: { courseId: string; price: number | n
   };
 
   return (
-    <Button onClick={onClick} disabled={isLoading}>
+    <Button size="lg" onClick={onClick} disabled={isLoading}>
       {isLoading ? (
         <Loader2 className="h-4 w-4 animate-spin" />
       ) : isFree ? (

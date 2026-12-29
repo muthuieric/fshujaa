@@ -1,41 +1,29 @@
-"use client"
+import type { Category } from "@prisma/client";
+import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
+import { cn } from "@/lib/utils";
 
-import { useT } from "@/lib/i18n/client";
-import { Category } from "@prisma/client";
-import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
-
-interface CategoriesProps {
-  categories: Category[];
-  selectedCategory: string | null;
-}
-
-const Categories = ({ categories, selectedCategory }: CategoriesProps) => {
-  const t = useT();
-  const router = useRouter();
-
-  const onClick = (categoryId: string | null) => {
-    router.push(categoryId ? `/categories/${categoryId}` : "/coursescategory");
-  };
+const Categories = async ({ categories, selectedCategory }: { categories: Category[]; selectedCategory: string | null }) => {
+  const t = await getT();
+  const items = [{ id: null, name: "All Categories" }, ...categories];
 
   return (
-    <div className="flex flex-wrap px-4 gap-7 justify-center my-10">
-      <Button
-        variant={selectedCategory === null ? "default" : "outline"}
-        onClick={() => onClick(null)}
-      >
-        {t("All Categories")}
-      </Button>
-      {categories.map((category) => (
-        <Button
-          key={category.id}
-          variant={selectedCategory === category.id ? "default" : "outline"}
-          onClick={() => onClick(category.id)}
-        >
-          {t(category.name)}
-        </Button>
-      ))}
-    </div>
+    // Scrolls sideways on phones instead of pushing the courses down
+    <nav aria-label={t("Categories")} className="-mx-4 my-5 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+      {items.map(({ id, name }) => {
+        const isSelected = id === selectedCategory;
+        return (
+          <Link
+            key={name}
+            href={id ? `/categories/${id}` : "/coursescategory"}
+            aria-current={isSelected ? "page" : undefined}
+            className={cn("flex h-11 shrink-0 items-center rounded-full border border-input px-4 text-sm font-medium hover:border-paint", isSelected && "border-paint bg-paint font-bold text-white")}
+          >
+            {t(name)}
+          </Link>
+        );
+      })}
+    </nav>
   );
 };
 

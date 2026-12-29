@@ -26,7 +26,7 @@ const VerifyCertificatePage = async (props: { params: Promise<{ certificateNo: s
         <p className="text-muted-foreground">
           {t("No F-Shujaa certificate has this number. Check it and try again.")}
         </p>
-        <Link href="/certificates" className="text-shujaa underline">{t("Check another number")}</Link>
+        <Link href="/certificates" className="text-rust underline">{t("Check another number")}</Link>
       </div>
     );
   }
@@ -47,7 +47,7 @@ const VerifyCertificatePage = async (props: { params: Promise<{ certificateNo: s
 
       <section id="certificate" className="border-8 border-double border-shujaa bg-white px-6 py-12 md:p-16 text-center">
         <p className="text-3xl font-bold text-gray-800">
-          F-<span className="text-shujaa">Shujaa</span>
+          F-<span className="text-rust">Shujaa</span>
         </p>
         <h1 className="mt-8 text-3xl md:text-4xl font-bold">Certificate of Completion</h1>
         <p className="mt-8 text-muted-foreground">This certifies that</p>

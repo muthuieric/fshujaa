@@ -33,7 +33,7 @@ const GroupsPage = async (props: { searchParams: SearchParams }) => {
       </div>
       <ListControls search={search} filters={filters} searchLabel="Search groups" />
       {groups.map((group) => (
-        <Link key={group.id} href={`/instructor/groups/${group.id}`} className="flex justify-between gap-3 border rounded-lg p-4 max-w-2xl hover:bg-[#FFF8EB]">
+        <Link key={group.id} href={`/instructor/groups/${group.id}`} className="flex justify-between gap-3 border rounded-lg p-4 max-w-2xl hover:bg-wall">
           <span className="font-semibold">{group.name}</span>
           <span className="text-sm text-muted-foreground">Members: {group._count.members}</span>
         </Link>

@@ -112,7 +112,7 @@ const EditCourseForm = ({
       </div>
 
       {course.reviewStatus === "REJECTED" && (
-        <div className="mb-7 border rounded-lg p-4 bg-[#FFF8EB]">
+        <div className="mb-7 border rounded-lg p-4 bg-wall">
           <p className="font-semibold">This course needs changes before it can go live</p>
           {course.reviewNote && <p className="mt-1 text-sm whitespace-pre-wrap">{course.reviewNote}</p>}
         </div>
@@ -239,7 +239,7 @@ const EditCourseForm = ({
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>
-                  Couse Banner <span className="text-red-500">*</span>
+                  Course Banner <span className="text-red-500">*</span>
                 </FormLabel>
                 <FormControl>
                   <FileUpload

@@ -27,7 +27,7 @@ const ReviewCoursePage = async (props: { params: Promise<{ courseId: string }> }
 
   return (
     <div className="space-y-6">
-      <div className="border rounded-lg p-4 bg-[#FFF8EB] flex flex-wrap items-center justify-between gap-3">
+      <div className="border rounded-lg p-4 bg-wall flex flex-wrap items-center justify-between gap-3">
         <p className="font-medium">
           {course.isPublished ? "This course is live." : course.reviewStatus === "PENDING" ? "Waiting for your review." : "Not published."}
         </p>

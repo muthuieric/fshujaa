@@ -34,7 +34,7 @@ export default async function NotificationsPage(props: { searchParams: SearchPar
   return (
     <div className="max-w-3xl mx-auto px-6 py-8 space-y-4">
       <div className="flex flex-wrap justify-between items-center gap-3">
-        <h1 className="text-2xl font-bold">{t("Notifications")}</h1>
+        <h1 className="text-3xl font-extrabold">{t("Notifications")}</h1>
         {unread > 0 && <MarkAllRead />}
       </div>
       <MarkRead ids={notifications.filter((item) => !item.readAt).map((item) => item.id)} />
@@ -42,13 +42,13 @@ export default async function NotificationsPage(props: { searchParams: SearchPar
       {notifications.length === 0 && <p className="text-muted-foreground">{t("No notifications yet.")}</p>}
       <div className="space-y-2">
         {notifications.map((n) => (
-          <div key={n.id} className={`border rounded p-3 ${n.readAt ? "opacity-70" : "bg-[#FFF8EB]"}`}>
+          <div key={n.id} className={`border rounded p-3 ${n.readAt ? "opacity-70" : "bg-wall"}`}>
             <div className="flex justify-between gap-2">
               <p className="font-medium">{t(n.title)}</p>
               <span className="text-xs text-muted-foreground">{n.createdAt.toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nairobi" })}</span>
             </div>
             <p className="text-sm mt-1">{n.body}</p>
-            {n.link && <Link href={n.link} className="text-sm text-shujaa underline mt-1 inline-block">{t("Open")}</Link>}
+            {n.link && <Link href={n.link} className="text-sm text-rust underline mt-1 inline-block">{t("Open")}</Link>}
           </div>
         ))}
       </div>

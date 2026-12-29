@@ -11,8 +11,19 @@ import { auth } from "@clerk/nextjs/server";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/lib/i18n/server";
 import { getNextStep } from "@/lib/steps";
+import { Award, CalendarDays, Route, UserRound, Users, WifiOff } from "lucide-react";
+import ContinueCard from "@/components/learning/ContinueCard";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+
+const shortcuts = [
+  { label: "Calendar", href: "/calendar", Icon: CalendarDays },
+  { label: "Learning paths", href: "/paths", Icon: Route },
+  { label: "My groups", href: "/groups", Icon: Users },
+  { label: "My certificates", href: "/certificates", Icon: Award },
+  { label: "My skills profile", href: "/settings/profile", Icon: UserRound },
+  { label: "Offline lessons", href: "/offline", Icon: WifiOff },
+];
 
 const PAGE_SIZE = 12;
 const filters: ListFilter[] = [
@@ -30,6 +41,7 @@ const LearningPage = async (props: { searchParams: SearchParams }) => {
   const t = await getT();
 
   const search = await readSearch(props.searchParams);
+  const isFirstPage = !search.page && !search.status && !search.sort;
   const status = pick(search.status, ["all", "active", "finished"]);
   const sort = pick(search.sort, ["newest", "title"]);
   const certificate = { certificates: { some: { studentId: userId } } };
@@ -45,6 +57,7 @@ const LearningPage = async (props: { searchParams: SearchParams }) => {
 
   let coursesWithProgress: any[] = [];
   let joinedCount = 0;
+  let lastCourseId: string | undefined;
   let list = paginate(0, search.page, PAGE_SIZE);
   let saved: Awaited<ReturnType<typeof getRecommended>> = [];
   let recommended: Awaited<ReturnType<typeof getRecommended>> = [];
@@ -83,9 +96,11 @@ const LearningPage = async (props: { searchParams: SearchParams }) => {
         skip: list.skip,
         take: list.take,
       });
-      return { joinedCount, list, courses };
+      const last = await tx.progress.findFirst({ where: { studentId: userId, completedAt: { not: null } }, orderBy: { completedAt: "desc" }, select: { section: { select: { courseId: true } } } });
+      return { joinedCount, list, courses, lastCourseId: last?.section.courseId };
     });
     joinedCount = mine.joinedCount;
+    lastCourseId = mine.lastCourseId;
     list = mine.list;
     coursesWithProgress = mine.courses;
   } catch (err) {
@@ -93,71 +108,75 @@ const LearningPage = async (props: { searchParams: SearchParams }) => {
     dbError = true;
   }
 
+  const withNextStep = coursesWithProgress.map((course) => ({ course, nextStep: getNextStep(course) }));
+  // The course they last worked on, or the newest one they haven't finished
+  const current = isFirstPage ? withNextStep.find(({ course, nextStep }) => course.id === lastCourseId && nextStep) || withNextStep.find(({ nextStep }) => nextStep) : undefined;
+
   return (
-    <div className="px-4 py-6 md:mt-5 md:px-10 xl:px-16">
-      <div className="flex flex-wrap justify-between items-center gap-3">
-        <h1 className="text-2xl font-bold">{t("My Learning")}</h1>
-        <div className="flex flex-wrap gap-4 text-sm underline">
-          <Link href="/calendar">{t("Calendar")}</Link>
-          <Link href="/paths">{t("Learning paths")}</Link>
-          <Link href="/groups">{t("My groups")}</Link>
-          <Link href="/settings/profile">{t("My skills profile")}</Link>
-          <Link href="/certificates">{t("My certificates")}</Link>
-          <Link href="/offline">{t("Offline lessons")}</Link>
-          <Link href="/settings/reminders">{t("Reminders")}</Link>
-          <Link href="/settings/account">{t("Privacy and data")}</Link>
-        </div>
-      </div>
+    <div className="mx-auto max-w-[1200px] space-y-10 px-4 py-8 md:px-8">
+      <h1 className="text-3xl font-extrabold md:text-4xl">{t("My Learning")}</h1>
+
+      {dbError && <p className="rounded-md border border-amber-200 bg-amber-50 p-4">{t("We couldn't load your courses. Please try again in a moment.")}</p>}
+
+      {!dbError && joinedCount === 0 && (
+        <section className="space-y-4 rounded-md bg-wall p-6 md:p-10">
+          <h2 className="text-2xl font-extrabold">{t("Your first course is waiting")}</h2>
+          <p className="max-w-[52ch]">{t("You haven't started any courses yet. Explore courses to begin learning.")}</p>
+          <Link href="/coursescategory" className="inline-block"><Button size="lg">{t("See the courses")}</Button></Link>
+        </section>
+      )}
+
+      {current && <ContinueCard course={current.course} nextStep={current.nextStep!} />}
+
       {joinedCount > 0 && <Achievements studentId={userId} />}
-      {joinedCount > 0 && <div className="mt-7"><ListControls search={search} filters={filters} /></div>}
-      {dbError ? (
-        <div className="mt-7 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded p-3">
-          {t("We couldn't load your courses. Please try again in a moment.")}
-        </div>
-      ) : coursesWithProgress.length === 0 ? (
-        <div className="mt-7 text-muted-foreground">
-          {t(joinedCount > 0 ? "No courses found." : "You haven't started any courses yet. Explore courses to begin learning.")}
-        </div>
-      ) : (
-        <div className="flex flex-wrap gap-7 mt-7">
-          {coursesWithProgress.map((course) => {
-            const progress = course.sections.reduce((acc: number, section: any) => {
-              const hasCompleted = section.progress?.some((p: any) => p.isCompleted) ?? false;
-              return hasCompleted ? acc + 1 : acc;
-            }, 0);
-            const totalSections = course.sections.length;
-            const nextStep = getNextStep(course);
-            return (
-              <div key={course.id} className="space-y-1">
-                <CourseCard
-                  course={course}
-                  progress={progress}
-                  totalSections={totalSections}
-                />
-                {nextStep && (
-                  <Link href={nextStep.href} className="block pt-1">
-                    <Button className="w-[320px]"><span className="truncate">{t("Continue: {title}", { title: nextStep.title })}</span></Button>
-                  </Link>
+
+      <nav aria-label={t("More for you")} className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        {shortcuts.map(({ label, href, Icon }) => (
+          <Link key={href} href={href} className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-md border p-2 text-center text-sm font-medium leading-tight hover:border-paint hover:bg-wall">
+            <Icon aria-hidden="true" className="h-6 w-6 text-rust" />
+            {t(label)}
+          </Link>
+        ))}
+      </nav>
+
+      {joinedCount > 0 && (
+        <section className="space-y-5">
+          <h2 className="text-2xl font-extrabold">{t("Your courses")}</h2>
+          {joinedCount > 3 && <ListControls search={search} filters={filters} />}
+          {withNextStep.length === 0 && <p>{t("No courses found.")}</p>}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {withNextStep.map(({ course, nextStep }) => (
+              <div key={course.id} className="flex flex-col gap-2">
+                <CourseCard course={course} />
+                {nextStep && course.id !== current?.course.id && (
+                  <Link href={nextStep.href} className="truncate px-1 py-1.5 text-sm font-bold text-rust underline underline-offset-4">{t("Continue: {title}", { title: nextStep.title })}</Link>
                 )}
                 {course.certificates?.length > 0 && (
-                  <Link href={`/certificates/verify/${course.certificates[0].certificateNo}`} className="text-xs text-green-700 font-medium px-1 underline">{t("View certificate")}</Link>
+                  <Link href={`/certificates/verify/${course.certificates[0].certificateNo}`} className="px-1 py-1.5 text-sm font-bold text-green-800 underline underline-offset-4">{t("View certificate")}</Link>
                 )}
               </div>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+          <Pagination {...list} search={search} />
+        </section>
       )}
-      <div className="mt-7"><Pagination {...list} search={search} /></div>
+
       {[{ title: "Saved courses", courses: saved }, { title: "Recommended for you", courses: recommended }].map(({ title, courses }) =>
         courses.length > 0 && (
-          <section key={title} className="mt-12">
-            <h2 className="text-xl font-bold">{t(title)}</h2>
-            <div className="flex flex-wrap gap-7 mt-5">
+          <section key={title} className="space-y-5">
+            <h2 className="text-2xl font-extrabold">{t(title)}</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {courses.map((course) => <CourseCard key={course.id} course={course} />)}
             </div>
           </section>
         )
       )}
+
+      <p className="flex flex-wrap gap-x-6 gap-y-2 border-t pt-6 text-sm">
+        <Link href="/settings/reminders" className="py-1 underline underline-offset-4">{t("Reminders")}</Link>
+        <Link href="/settings/payments" className="py-1 underline underline-offset-4">{t("My payments")}</Link>
+        <Link href="/settings/account" className="py-1 underline underline-offset-4">{t("Privacy and data")}</Link>
+      </p>
     </div>
   );
 };

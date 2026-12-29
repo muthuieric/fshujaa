@@ -51,7 +51,7 @@ const ReportPage = async (props: { searchParams: Promise<{ from?: string; to?: s
       </form>
 
       <header>
-        <p className="text-2xl font-bold">F-<span className="text-shujaa">Shujaa</span></p>
+        <p className="text-2xl font-bold">F-<span className="text-rust">Shujaa</span></p>
         <h1 className="text-2xl font-bold mt-2">Impact report</h1>
         <p className="text-muted-foreground">{longDate(range.from)} to {longDate(range.to)}</p>
       </header>

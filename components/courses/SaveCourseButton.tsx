@@ -15,7 +15,7 @@ const SaveCourseButton = ({ courseId, initial }: { courseId: string; initial: bo
     if (await run(() => axios.put("/api/saved-courses", { courseId, isSaved: !isSaved }))) setIsSaved(!isSaved);
   };
   return (
-    <Button type="button" variant="outline" disabled={isBusy} aria-pressed={isSaved} onClick={onClick}>
+    <Button type="button" size="lg" variant="outline" disabled={isBusy} aria-pressed={isSaved} onClick={onClick}>
       <Bookmark className={`h-4 w-4 mr-2 ${isSaved ? "fill-current" : ""}`} />{t(isSaved ? "Saved" : "Save for later")}
     </Button>
   );

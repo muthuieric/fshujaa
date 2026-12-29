@@ -19,14 +19,12 @@ const Sidebar = ({ isAdmin }: { isAdmin: boolean }) => {
   ];
 
   return (
-    <div className="max-sm:hidden flex flex-col w-64 border-r shadow-md px-3 my-4 gap-4 text-sm font-medium">
+    <div className="max-md:hidden flex w-60 shrink-0 flex-col gap-1 border-r p-4 text-sm font-medium">
       {sidebarRoutes.map((route) => (
         <Link
           href={route.path}
           key={route.path}
-          className={`flex items-center gap-4 p-3 rounded-lg hover:bg-[#FFF8EB]
-          ${pathname.startsWith(route.path) && "bg-shujaa hover:bg-shujaa"}
-          `}
+          className={`flex min-h-11 items-center gap-3 rounded-md px-3 hover:bg-wall ${pathname.startsWith(route.path) ? "bg-wall font-bold text-rust" : ""}`}
         >
           {route.icon} {route.label}
         </Link>

@@ -46,7 +46,7 @@ const PathPage = async (props: { params: Promise<{ pathId: string }> }) => {
           const state = progress.get(course.id)!;
           return (
             <li key={course.id}>
-              <Link href={`/courses/${course.id}/overview`} className="flex items-start gap-4 border rounded-lg p-4 hover:bg-[#FFF8EB]">
+              <Link href={`/courses/${course.id}/overview`} className="flex items-start gap-4 border rounded-lg p-4 hover:bg-wall">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-shujaa font-bold">{index + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{course.title}</span>

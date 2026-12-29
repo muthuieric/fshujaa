@@ -49,6 +49,8 @@ const CodePractice = ({ sectionId, starter }: { sectionId: string; starter: stri
   const run = () => {
     setMessages([]);
     setPreview((current) => ({ run: current.run + 1, code: editor.current?.value || "" }));
+    // On a phone the result sits below the code
+    requestAnimationFrame(() => frame.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   };
   const reset = () => {
     if (!editor.current || !window.confirm(t("Replace your code with the original?"))) return;
@@ -58,9 +60,9 @@ const CodePractice = ({ sectionId, starter }: { sectionId: string; starter: stri
   };
 
   return (
-    <section className="border rounded-lg p-4 space-y-3">
+    <section className="rounded-md border-2 border-foreground p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">{t("Practice")}</h2>
+        <h2 className="text-xl font-extrabold">{t("Practice")}</h2>
         <div className="flex gap-2">
           <Button type="button" size="sm" variant="outline" onClick={reset}><RotateCcw className="h-4 w-4 mr-2" />{t("Start again")}</Button>
           <Button type="button" size="sm" onClick={run}><Play className="h-4 w-4 mr-2" />{t("Run")}</Button>
@@ -77,7 +79,7 @@ const CodePractice = ({ sectionId, starter }: { sectionId: string; starter: stri
           autoCorrect="off"
           wrap="off"
           maxLength={50_000}
-          className="h-80 w-full rounded-md bg-gray-900 p-3 font-mono text-sm leading-6 text-gray-100"
+          className="h-80 w-full rounded-md bg-paint-dark p-3 font-mono text-sm leading-6 text-gray-100"
         />
         {preview.run > 0 ? (
           <iframe

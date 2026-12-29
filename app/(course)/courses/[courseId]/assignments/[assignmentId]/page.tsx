@@ -36,7 +36,7 @@ const AssignmentPage = async (props: { params: Promise<{ courseId: string; assig
       <p className="whitespace-pre-wrap">{assignment.description}</p>
 
       {submission && (
-        <div role="status" className="border rounded-lg p-4 bg-[#FFF8EB] space-y-2">
+        <div role="status" className="border rounded-lg p-4 bg-wall space-y-2">
           <p className="font-semibold">
             {submission.status === "GRADED"
               ? t("Your grade: {grade} out of {points}", { grade: submission.grade ?? 0, points: assignment.points })

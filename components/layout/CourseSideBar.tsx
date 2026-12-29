@@ -4,6 +4,7 @@ import { Course, Section } from "@prisma/client";
 import { getCourseAccess, isFreeCourse } from "@/lib/access";
 import { CheckCircle, ClipboardList, Lock } from "lucide-react";
 import Link from "next/link";
+import NavLink from "@/components/layout/NavLink";
 import { Progress } from "../ui/progress";
 
 interface CourseSideBarProps {
@@ -51,63 +52,65 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
     ? (completedIds.size / publishedSections.length) * 100
     : 0;
 
+  const item = "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 leading-snug hover:bg-wall";
+  const active = "bg-wall font-bold text-rust";
+  const lock = <Lock className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" aria-label={t("Locked")} />;
+
   return (
-    <div className="hidden md:flex flex-col h-[calc(100vh-2rem)] sticky top-4">
-      <div className="flex flex-col w-64 border-r shadow-md px-3 py-4 text-sm font-medium overflow-y-auto">
-        <h1 className="text-lg font-bold text-center mb-4">{course.title}</h1>
-        <div className="px-2 space-y-1">
+    <aside className="w-72 shrink-0 border-r max-md:hidden">
+      <div className="sticky top-16 max-h-[calc(100vh-4rem)] space-y-5 overflow-y-auto p-4 text-sm">
+        <div className="space-y-3 px-3 pt-2">
+          <p className="text-lg font-extrabold leading-tight">{course.title}</p>
           {studentId && (
-            <>
+            <div className="space-y-1.5">
               <Progress value={progressPercentage} className="h-2" />
-              <p className="text-xs">{t("{percent}% complete", { percent: Math.round(progressPercentage) })}</p>
-            </>
+              <p>{t("{percent}% complete", { percent: Math.round(progressPercentage) })}</p>
+            </div>
           )}
           {certificate && (
-            <Link href={`/certificates/verify/${certificate.certificateNo}`} className="block text-xs text-green-700 font-medium underline">
+            <Link href={`/certificates/verify/${certificate.certificateNo}`} className="block font-bold text-green-800 underline underline-offset-4">
               {t("View certificate")}
             </Link>
           )}
         </div>
-        <div className="mt-4 space-y-1">
-          <Link href={`/courses/${course.id}/overview`} className="block p-3 rounded-lg hover:bg-[#FFF8EB]">
-            {t("Overview")}
-          </Link>
-          {hasAccess && (
-            <Link href={`/courses/${course.id}/discussions`} className="block p-3 rounded-lg hover:bg-[#FFF8EB]">
-              {t("Discussions & Q&A")}
-            </Link>
+        <nav aria-label={course.title} className="space-y-0.5">
+          <NavLink href={`/courses/${course.id}/overview`} className={item} activeClassName={active}>{t("Overview")}</NavLink>
+          {hasAccess && <NavLink href={`/courses/${course.id}/discussions`} className={item} activeClassName={active}>{t("Discussions & Q&A")}</NavLink>}
+          <ol className="space-y-0.5 border-t pt-2">
+            {publishedSections.map((section, index) => (
+              <li key={section.id}>
+                <NavLink href={`/courses/${course.id}/sections/${section.id}`} className={item} activeClassName={active}>
+                  {completedIds.has(section.id) ? (
+                    <CheckCircle className="h-5 w-5 shrink-0 text-green-700" aria-label={t("Completed")} />
+                  ) : (
+                    <span aria-hidden="true" className="w-5 shrink-0 text-center text-muted-foreground">{index + 1}</span>
+                  )}
+                  {(language === "sw" && section.titleSw) || section.title}
+                  {!hasAccess && !(studentId && section.isFree) && !(!studentId && isFreeCourse(course)) && lock}
+                </NavLink>
+              </li>
+            ))}
+          </ol>
+          {quizzes.length > 0 && (
+            <ul className="space-y-0.5 border-t pt-2">
+              {quizzes.map((quiz) => (
+                <li key={quiz.id}>
+                  <NavLink href={`/courses/${course.id}/quizzes/${quiz.id}`} className={item} activeClassName={active}>
+                    {quiz.attempts.length > 0 ? (
+                      <CheckCircle className="h-5 w-5 shrink-0 text-green-700" aria-label={t("Passed")} />
+                    ) : (
+                      <ClipboardList aria-hidden="true" className="h-5 w-5 shrink-0 text-muted-foreground" />
+                    )}
+                    {quiz.title}
+                    {!hasAccess && lock}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
           )}
-          {publishedSections.map((section) => (
-            <Link
-              key={section.id}
-              href={`/courses/${course.id}/sections/${section.id}`}
-              className="flex items-center justify-between gap-2 p-3 rounded-lg hover:bg-[#FFF8EB]"
-            >
-              {(language === "sw" && section.titleSw) || section.title}
-              {completedIds.has(section.id) && <CheckCircle className="h-4 w-4 shrink-0 text-green-700" aria-label={t("Completed")} />}
-              {!hasAccess && !(studentId && section.isFree) && !(!studentId && isFreeCourse(course)) && <Lock className="h-4 w-4 shrink-0" aria-label={t("Locked")} />}
-            </Link>
-          ))}
-          {quizzes.map((quiz) => (
-            <Link
-              key={quiz.id}
-              href={`/courses/${course.id}/quizzes/${quiz.id}`}
-              className="flex items-center justify-between gap-2 p-3 rounded-lg hover:bg-[#FFF8EB]"
-            >
-              <span className="flex items-center gap-2">
-                <ClipboardList className="h-4 w-4 shrink-0" />
-                {quiz.title}
-              </span>
-              {!hasAccess ? (
-                <Lock className="h-4 w-4 shrink-0" aria-label={t("Locked")} />
-              ) : (
-                quiz.attempts.length > 0 && <CheckCircle className="h-4 w-4 shrink-0 text-green-700" aria-label={t("Passed")} />
-              )}
-            </Link>
-          ))}
-        </div>
+        </nav>
       </div>
-    </div>
+    </aside>
   );
 };
 

@@ -12,7 +12,7 @@ const LiveClassCard = async ({ live, courseTitle }: LiveClassCardProps) => {
   const [t, language] = await Promise.all([getT(), getLanguage()]);
   return (
     <article className="flex flex-wrap items-center gap-4 border rounded-lg p-4">
-      <Video className="h-5 w-5 shrink-0 text-shujaa" />
+      <Video className="h-5 w-5 shrink-0 text-rust" />
       <div className="min-w-0 flex-1 basis-52">
         <p className="font-semibold">{live.title}</p>
         <p className="text-sm text-muted-foreground">

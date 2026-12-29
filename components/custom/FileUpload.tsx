@@ -69,7 +69,7 @@ const FileUpload = ({ value, onChange, folder }: FileUploadProps) => {
       )}
       <label
         htmlFor={id}
-        className="flex items-center justify-center gap-2 w-[280px] border-2 border-dashed rounded-lg p-5 text-sm cursor-pointer hover:bg-[#FFF8EB] focus-within:ring-2 focus-within:ring-ring"
+        className="flex items-center justify-center gap-2 w-[280px] border-2 border-dashed rounded-lg p-5 text-sm cursor-pointer hover:bg-wall focus-within:ring-2 focus-within:ring-ring"
       >
         {progress === null ? <Upload className="h-4 w-4" /> : <Loader2 className="h-4 w-4 animate-spin" />}
         {progress === null ? t(value ? "Replace file" : "Choose a file") : `${progress}%`}

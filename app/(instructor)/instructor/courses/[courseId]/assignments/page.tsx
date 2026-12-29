@@ -54,7 +54,7 @@ const CourseAssignmentsPage = async (props: { params: Promise<{ courseId: string
       <ListControls search={search} filters={filters} searchLabel="Search titles" />
       {assignments.length === 0 && <p className="text-muted-foreground">No assignments yet.</p>}
       {assignments.map((assignment) => (
-        <Link key={assignment.id} href={`${base}/${assignment.id}`} className="flex flex-wrap items-center justify-between gap-3 border rounded-lg p-4 hover:bg-[#FFF8EB]">
+        <Link key={assignment.id} href={`${base}/${assignment.id}`} className="flex flex-wrap items-center justify-between gap-3 border rounded-lg p-4 hover:bg-wall">
           <div>
             <p className="font-semibold">{assignment.title}</p>
             <p className="text-sm text-muted-foreground">

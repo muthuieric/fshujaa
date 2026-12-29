@@ -36,6 +36,7 @@ const SectionDetailsPage = async (props: {
         orderBy: { position: "asc" },
         select: { id: true, title: true },
       },
+      quizzes: { where: { isPublished: true }, orderBy: { createdAt: "asc" }, take: 1, select: { id: true, title: true } },
     },
   });
 
@@ -58,7 +59,7 @@ const SectionDetailsPage = async (props: {
           <SectionMenu course={course} />
         </div>
         <div className="border rounded-lg p-8 flex flex-col items-center gap-4 text-center">
-          <Lock className="h-8 w-8 text-shujaa" />
+          <Lock className="h-8 w-8 text-rust" />
           <p>{t("Buy this course to unlock all its lessons, files and certificate.")}</p>
           <EnrollButton courseId={course.id} price={course.price} />
         </div>

@@ -20,7 +20,7 @@ const MyGroupsPage = async () => {
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-8 space-y-6">
-      <h1 className="text-2xl font-bold">{t("My groups")}</h1>
+      <h1 className="text-3xl font-extrabold">{t("My groups")}</h1>
       {memberships.map(({ group }) => (
         <section key={group.id} className="border rounded-lg p-5 space-y-3">
           <div className="flex justify-between gap-3">

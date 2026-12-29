@@ -21,11 +21,11 @@ const TeachPage = async () => {
         <p className="mt-2 text-muted-foreground">{t("Tell us about yourself. We review every application before you can create courses.")}</p>
       </div>
       {application?.status === "PENDING" ? (
-        <p className="border rounded-lg p-4 bg-[#FFF8EB]">{t("We've received your application. You'll get a notification when it's been reviewed.")}</p>
+        <p className="border rounded-lg p-4 bg-wall">{t("We've received your application. You'll get a notification when it's been reviewed.")}</p>
       ) : (
         <>
           {application?.status === "REJECTED" && (
-            <div className="border rounded-lg p-4 bg-[#FFF8EB] space-y-1">
+            <div className="border rounded-lg p-4 bg-wall space-y-1">
               <p className="font-medium">{t("Your last application wasn't approved. You can update it and apply again.")}</p>
               {application.note && <p className="text-sm whitespace-pre-wrap">{application.note}</p>}
             </div>

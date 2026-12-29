@@ -1,8 +1,4 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import NavLink from "@/components/layout/NavLink";
 
 const tabs = [
   ["Basic Information", "basic"],
@@ -14,20 +10,20 @@ const tabs = [
   ["Students", "students"],
 ] as const;
 
-const CourseTabs = ({ courseId }: { courseId: string }) => {
-  const pathname = usePathname();
-  return (
-    <nav className="flex flex-wrap gap-3">
-      {tabs.map(([label, path]) => {
-        const href = `/instructor/courses/${courseId}/${path}`;
-        return (
-          <Link key={path} href={href}>
-            <Button type="button" variant={pathname === href ? "default" : "outline"}>{label}</Button>
-          </Link>
-        );
-      })}
-    </nav>
-  );
-};
+/** Scrolls sideways on phones. */
+const CourseTabs = ({ courseId }: { courseId: string }) => (
+  <nav aria-label="Course" className="flex gap-1 overflow-x-auto border-b">
+    {tabs.map(([label, path]) => (
+      <NavLink
+        key={path}
+        href={`/instructor/courses/${courseId}/${path}`}
+        className="flex h-11 shrink-0 items-center border-b-[3px] border-transparent px-3 text-sm font-medium hover:bg-wall"
+        activeClassName="border-shujaa font-bold"
+      >
+        {label}
+      </NavLink>
+    ))}
+  </nav>
+);
 
 export default CourseTabs;

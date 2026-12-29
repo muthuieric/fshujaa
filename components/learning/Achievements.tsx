@@ -8,8 +8,8 @@ export const BadgeList = async ({ badges }: { badges: { name: string; isEarned: 
   return (
     <ul className="flex flex-wrap gap-2">
       {badges.map((badge) => (
-        <li key={badge.name} className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm ${badge.isEarned ? "border-shujaa bg-[#FFF8EB] font-medium" : "border-dashed text-muted-foreground"}`}>
-          <Award className={`h-4 w-4 ${badge.isEarned ? "text-shujaa" : ""}`} />
+        <li key={badge.name} className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${badge.isEarned ? "bg-sun font-bold" : "border border-dashed border-input text-muted-foreground"}`}>
+          <Award aria-hidden="true" className="h-4 w-4" />
           {t(badge.name)}
           {!badge.isEarned && <span className="sr-only"> ({t("not earned yet")})</span>}
         </li>
@@ -20,13 +20,19 @@ export const BadgeList = async ({ badges }: { badges: { name: string; isEarned: 
 
 const Achievements = async ({ studentId }: { studentId: string }) => {
   const [t, { streak, points, badges }] = await Promise.all([getT(), asUser(studentId, (tx) => getAchievements(studentId, tx))]);
+  const earned = badges.filter((badge) => badge.isEarned);
+  const next = badges.find((badge) => !badge.isEarned);
+
   return (
-    <section className="mt-7 border rounded-lg p-5 space-y-4">
-      <div className="flex flex-wrap gap-x-8 gap-y-2">
-        <p className="flex items-center gap-2"><Flame className="h-5 w-5 text-shujaa" /> {t("Days in a row:")} <strong className="text-lg">{streak}</strong></p>
-        <p className="flex items-center gap-2"><Star className="h-5 w-5 text-shujaa" /> {t("Points:")} <strong className="text-lg">{points}</strong></p>
-      </div>
-      <BadgeList badges={badges} />
+    <section className="flex flex-wrap items-center gap-x-8 gap-y-4 border-y py-5">
+      <p className="flex items-center gap-2"><Flame aria-hidden="true" className="h-6 w-6 text-rust" /> {t("Days in a row:")} <strong className="text-2xl leading-none">{streak}</strong></p>
+      <p className="flex items-center gap-2"><Star aria-hidden="true" className="h-6 w-6 text-rust" /> {t("Points:")} <strong className="text-2xl leading-none">{points}</strong></p>
+      <BadgeList badges={earned} />
+      {next && <p className="text-sm text-muted-foreground">{t("Next badge: {name}", { name: t(next.name) })}</p>}
+      <details className="basis-full text-sm">
+        <summary className="inline-block cursor-pointer py-1 font-medium underline underline-offset-4">{t("See all badges")}</summary>
+        <div className="pt-3"><BadgeList badges={badges} /></div>
+      </details>
     </section>
   );
 };

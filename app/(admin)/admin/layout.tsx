@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import Topbar from "@/components/layout/Topbar";
-import { Button } from "@/components/ui/button";
+import NavLink from "@/components/layout/NavLink";
 import { can, type Permission } from "@/lib/permissions";
 import { getRole } from "@/lib/roles";
 
@@ -20,6 +19,9 @@ const links: [label: string, href: string, permission: Permission][] = [
   ["Errors", "/admin/errors", "errors:view"],
 ];
 
+const tab = "flex h-11 shrink-0 items-center border-b-[3px] border-transparent px-3 text-sm font-medium hover:bg-wall";
+const active = "border-shujaa font-bold";
+
 const AdminLayout = async ({ children }: { children: React.ReactNode }) => {
   const role = await getRole();
   if (role !== "ADMIN") return notFound();
@@ -27,11 +29,11 @@ const AdminLayout = async ({ children }: { children: React.ReactNode }) => {
   return (
     <>
       <div className="no-print"><Topbar /></div>
-      <div className="max-w-5xl mx-auto px-6 py-6 space-y-6">
-        <nav className="no-print flex flex-wrap items-center gap-3">
-          <Link href="/admin"><Button variant="outline">Overview</Button></Link>
+      <div className="max-w-[1200px] mx-auto px-4 py-6 md:px-8 space-y-6">
+        <nav aria-label="Admin" className="no-print -mx-4 flex gap-1 overflow-x-auto border-b px-4 md:mx-0 md:flex-wrap md:px-0">
+          <NavLink href="/admin" isExact className={tab} activeClassName={active}>Overview</NavLink>
           {links.filter(([, , permission]) => can(role, permission)).map(([label, href]) => (
-            <Link key={href} href={href}><Button variant="outline">{label}</Button></Link>
+            <NavLink key={href} href={href} className={tab} activeClassName={active}>{label}</NavLink>
           ))}
         </nav>
         {children}

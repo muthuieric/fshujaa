@@ -26,7 +26,7 @@ const AdminPage = async () => {
       <h1 className="text-2xl font-bold">Waiting for you</h1>
       <div className="grid gap-4 sm:grid-cols-3">
         {queues.map(({ label, href, count }) => (
-          <Link key={href} href={href} className="border rounded-lg p-5 hover:bg-[#FFF8EB]">
+          <Link key={href} href={href} className="border rounded-lg p-5 hover:bg-wall">
             <p className="text-3xl font-bold">{count}</p>
             <p className="text-sm text-muted-foreground">{label}</p>
           </Link>

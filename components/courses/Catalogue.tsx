@@ -23,12 +23,12 @@ const Catalogue = async ({ categoryId, search }: { categoryId: string | null; se
     { name: "sort", label: "Sort by", options: [["", "Newest"], ["popular", "Most popular"], ["rating", "Highest rated"]] },
   ];
   return (
-    <div className="md:mt-5 px-4 md:px-10 xl:px-16 pb-16">
-      {search.query && <h1 className="text-lg md:text-2xl font-semibold mt-6">{t("Courses for \"{query}\"", { query: search.query })}</h1>}
+    <div className="mx-auto max-w-[1400px] px-4 py-8 md:px-8">
+      <h1 className="text-3xl font-extrabold md:text-4xl">{search.query ? t("Courses for \"{query}\"", { query: search.query }) : t("Courses")}</h1>
       <Categories categories={categories} selectedCategory={categoryId} />
       <div className="mb-8"><ListControls search={search} filters={filters} searchLabel="Search for courses" searchName="query" /></div>
-      {courses.length === 0 && <p className="text-center text-muted-foreground">{t("No courses found.")}</p>}
-      <div className="flex flex-wrap gap-7 justify-center">
+      {courses.length === 0 && <p className="rounded-md bg-wall p-6">{t("No courses found.")} {t("Try fewer filters, or a different word.")}</p>}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {courses.map((course) => <CourseCard key={course.id} course={course} />)}
       </div>
       <div className="mt-8"><Pagination page={page} pages={pages} search={search} /></div>

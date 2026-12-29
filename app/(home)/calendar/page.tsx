@@ -48,7 +48,7 @@ const CalendarPage = async (props: { searchParams: SearchParams }) => {
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-8 space-y-8">
-      <h1 className="text-2xl font-bold">{t("Calendar")}</h1>
+      <h1 className="text-3xl font-extrabold">{t("Calendar")}</h1>
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t("Live classes")}</h2>
         {upcoming.length === 0 && <p className="text-muted-foreground">{t("No live classes coming up.")}</p>}
@@ -58,7 +58,7 @@ const CalendarPage = async (props: { searchParams: SearchParams }) => {
         <h2 className="text-lg font-semibold">{t("Assignments to hand in")}</h2>
         {assignments.length === 0 && <p className="text-muted-foreground">{t("Nothing due.")}</p>}
         {assignments.map((item) => (
-          <Link key={item.id} href={`/courses/${item.course.id}/assignments/${item.id}`} className="flex flex-wrap justify-between gap-2 border rounded-lg p-4 hover:bg-[#FFF8EB]">
+          <Link key={item.id} href={`/courses/${item.course.id}/assignments/${item.id}`} className="flex flex-wrap justify-between gap-2 border rounded-lg p-4 hover:bg-wall">
             <span>
               <span className="block font-semibold">{item.title}</span>
               <span className="block text-sm text-muted-foreground">{item.course.title}</span>

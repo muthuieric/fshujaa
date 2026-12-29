@@ -18,7 +18,7 @@ const LanguageSwitch = () => {
       aria-label="Language / Lugha"
       value={language}
       onChange={(e) => change(e.target.value as Language)}
-      className="border rounded-md bg-background px-2 py-1 text-sm"
+      className="h-11 rounded-md border border-transparent bg-background px-1 text-sm font-medium hover:border-input"
     >
       <option value="en">English</option>
       <option value="sw">Kiswahili</option>

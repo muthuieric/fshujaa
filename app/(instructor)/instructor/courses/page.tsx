@@ -54,7 +54,7 @@ const CoursesPage = async (props: { searchParams: SearchParams }) => {
       <ListControls search={search} filters={filters} searchLabel="Search titles" />
       {courses.length === 0 && <p className="text-muted-foreground">No courses here.</p>}
       {courses.map((course) => (
-        <Link key={course.id} href={`/instructor/courses/${course.id}/basic`} className="flex flex-wrap justify-between items-center gap-3 border rounded-lg p-4 hover:bg-[#FFF8EB]">
+        <Link key={course.id} href={`/instructor/courses/${course.id}/basic`} className="flex flex-wrap justify-between items-center gap-3 border rounded-lg p-4 hover:bg-wall">
           <span>
             <span className="block font-semibold">{course.title}</span>
             <span className="block text-sm text-muted-foreground">Students: {course._count.enrollments}</span>

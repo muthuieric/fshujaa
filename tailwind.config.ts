@@ -52,9 +52,15 @@ const config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        'shujaa': '#f97316',
-        'shujaa-dark': '#e65100'
+        // The colours of painted kiosk signs
+        shujaa: "#f97316",
+        // Orange dark enough to read as text on white
+        rust: "#b93c0b",
+        paint: { DEFAULT: "#123c69", dark: "#0b2a4c" },
+        sun: "#ffc93c",
+        wall: "#e4f2f1",
       },
+      fontFamily: { sans: ["var(--font-ubuntu)", "system-ui", "sans-serif"] },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

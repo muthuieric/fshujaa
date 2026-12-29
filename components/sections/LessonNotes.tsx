@@ -4,7 +4,6 @@ import { Download, WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
-import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
 import { htmlToText, readLessons, writeLessons } from "@/lib/offline";
 
@@ -33,13 +32,13 @@ const LessonNotes = ({ id, course, title, html }: { id: string; course: string; 
   };
 
   return (
-    <div className="flex flex-wrap gap-3">
-      <Button type="button" variant="outline" size="sm" onClick={toggleSaved}>
-        <WifiOff className="h-4 w-4 mr-2" /> {t(isSaved ? "Remove offline copy" : "Save for offline")}
-      </Button>
-      <Button type="button" variant="outline" size="sm" onClick={download}>
-        <Download className="h-4 w-4 mr-2" /> {t("Download notes")}
-      </Button>
+    <div className="flex flex-wrap gap-x-5">
+      <button type="button" className="flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline" onClick={toggleSaved}>
+        <WifiOff className="h-5 w-5 mr-2 text-rust" /> {t(isSaved ? "Remove offline copy" : "Save for offline")}
+      </button>
+      <button type="button" className="flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline" onClick={download}>
+        <Download className="h-5 w-5 mr-2 text-rust" /> {t("Download notes")}
+      </button>
     </div>
   );
 };
