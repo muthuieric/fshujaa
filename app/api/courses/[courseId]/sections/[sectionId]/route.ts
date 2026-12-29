@@ -41,6 +41,8 @@ export const POST = async (
       },
       data: {
         ...values,
+        // The lesson may have changed, so the next request writes a new summary
+        summary: null,
       },
     });
 

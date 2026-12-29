@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import EnrollButton from "@/components/courses/EnrollButton";
+import { aiEnabled } from "@/lib/ai";
 import { getCourseAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/formatPrice";
@@ -188,7 +189,7 @@ const CourseOverview = async (props: {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <CourseReviews courseId={course.id} canReview={isEnrolled && !isInstructor} />
-        {hasAccess && <AITutor courseId={course.id} />}
+        {hasAccess && aiEnabled() && <AITutor courseId={course.id} />}
       </div>
     </div>
   );

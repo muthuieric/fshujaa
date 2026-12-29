@@ -30,7 +30,7 @@ export async function getImpactReport(range: { gte: Date; lt: Date }) {
     db.course.findMany({ select: { id: true, title: true, isPublished: true }, orderBy: { title: "asc" } }),
   ]);
 
-  const certificatesByCourse = new Map(certificates.map((row) => [row.courseId, row._count]));
+  const certificatesByCourse = new Map(certificates.filter((row) => row.courseId).map((row) => [row.courseId, row._count]));
   const rows = courses
     .map((course) => {
       const joined = enrollments.filter((item) => item.courseId === course.id);

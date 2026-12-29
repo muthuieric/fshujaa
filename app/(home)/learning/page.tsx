@@ -59,6 +59,7 @@ const LearningPage = async () => {
           <Link href="/certificates">{t("My certificates")}</Link>
           <Link href="/offline">{t("Offline lessons")}</Link>
           <Link href="/settings/reminders">{t("Reminders")}</Link>
+          <Link href="/settings/account">{t("Privacy and data")}</Link>
         </div>
       </div>
       {dbError ? (

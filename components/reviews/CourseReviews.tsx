@@ -2,6 +2,7 @@
 import { useT } from "@/lib/i18n/client";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import ReportButton from "@/components/discussions/ReportButton";
 
 export default function CourseReviews({ courseId, canReview }: { courseId: string; canReview: boolean }) {
   const t = useT();
@@ -38,7 +39,8 @@ export default function CourseReviews({ courseId, canReview }: { courseId: strin
         {reviews.map((r) => (
           <div key={r.id} className="border rounded p-2 text-sm">
             <div className="font-medium">{"★".repeat(r.rating)}{"☆".repeat(5-r.rating)}</div>
-            {r.comment && <p className="mt-1">{r.comment}</p>}
+            {r.comment && <p className="mt-1 whitespace-pre-wrap">{r.comment}</p>}
+            {r.comment && canReview && <ReportButton target={{ reviewId: r.id }} />}
           </div>
         ))}
       </div>

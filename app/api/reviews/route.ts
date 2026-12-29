@@ -7,7 +7,8 @@ export async function POST(req: NextRequest) {
   try {
     const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
-    const { courseId, rating, comment } = await req.json();
+    const { courseId, rating, comment: rawComment } = await req.json();
+    const comment = typeof rawComment === "string" ? rawComment.trim().slice(0, 2000) : "";
     if (!courseId || !rating) return new NextResponse("Missing fields", { status: 400 });
 
     if (!Number.isInteger(Number(rating)) || rating < 1 || rating > 5) {
@@ -35,11 +36,12 @@ export async function GET(req: NextRequest) {
     const courseId = searchParams.get("courseId");
     if (!courseId) return new NextResponse("Missing courseId", { status: 400 });
     const reviews = await db.review.findMany({
-      where: { courseId, isVisible: true },
+      where: { courseId, isVisible: true, course: { isPublished: true } },
       orderBy: { createdAt: "desc" },
       take: 50,
     });
-    return NextResponse.json(reviews);
+    // No student ids: this list is public
+    return NextResponse.json(reviews.map(({ id, rating, comment }) => ({ id, rating, comment })));
   } catch (err) {
     console.log("[REVIEWS_GET]", err);
     return new NextResponse("Internal Server Error", { status: 500 });

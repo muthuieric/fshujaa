@@ -365,8 +365,9 @@ model Submission {
 model Certificate {
   id              String   @id @default(uuid())
   studentId       String
-  courseId        String
-  course          Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  // Empty once the course is deleted. The certificate stays valid.
+  courseId        String?
+  course          Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
   certificateNo   String   @unique
   // Copied at issue time, so later renames don't change a certificate
   studentName     String
@@ -391,6 +392,7 @@ model Review {
   rating    Int
   comment   String? @db.Text
   isVisible Boolean @default(true)
+  reports   Report[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -406,11 +408,12 @@ model Discussion {
   sectionId String?
   section   Section?     @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   parentId  String?
-  parent    Discussion?  @relation("DiscussionThread", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  parent    Discussion?  @relation("DiscussionThread", fields: [parentId], references: [id], onDelete: Cascade)
   replies   Discussion[] @relation("DiscussionThread")
   authorId  String
   title     String?
   body      String       @db.Text
+  reports   Report[]
   isPinned  Boolean      @default(false)
   isAnswer  Boolean      @default(false)
 
@@ -501,4 +504,31 @@ model Contact {
   phone     String?
   message   String
   createdAt DateTime @default(now())
+}
+
+/// Something a student flagged for an admin to look at.
+model Report {
+  id           String      @id @default(uuid())
+  reporterId   String
+  reason       String      @db.Text
+  discussionId String?
+  discussion   Discussion? @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  reviewId     String?
+  review       Review?     @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  resolvedAt   DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@unique([reporterId, discussionId])
+  @@unique([reporterId, reviewId])
+  @@index([resolvedAt])
+}
+
+/// Counts AI requests per person per day.
+model AiUsage {
+  userId String
+  day    String
+  count  Int    @default(0)
+
+  @@id([userId, day])
 }

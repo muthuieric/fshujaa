@@ -44,7 +44,8 @@ const Delete = ({ item, courseId, sectionId }: DeleteProps) => {
       router.refresh();
       toast.success(`${item} deleted`);
     } catch (err) {
-      toast.error(`Something went wrong!`);
+      setIsDeleting(false);
+      toast.error(axios.isAxiosError(err) && err.response?.status === 400 ? String(err.response.data) : "Something went wrong!");
       console.log(`Failed to delete the ${item}`, err);
     }
   };

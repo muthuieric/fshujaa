@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
+import Link from "next/link";
 import React from "react";
 import { FaInstagram, FaLinkedin, FaYoutube } from "react-icons/fa";
 
@@ -24,25 +25,21 @@ const Footer: React.FC = () => {
         <div className="p-2">
           <ul>
             <p className="text-gray-800 font-bold text-lg pb-2">{t("Sections")}</p>
-            <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              {t("Home")}
-            </li>
-            <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              {t("About")}
-            </li>
-            <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              {t("User Testimonials")}
-            </li>
+            {[["Home", "/"], ["Courses", "/coursescategory"], ["Teach on F-Shujaa", "/teach"], ["Privacy", "/privacy"], ["Terms of use", "/terms"]].map(([label, href]) => (
+              <li key={href} className="text-gray-500 text-sm pb-1 font-semibold">
+                <Link href={href} className="hover:text-shujaa-dark">{t(label)}</Link>
+              </li>
+            ))}
           </ul>
         </div>
         <div className="p-2">
           <ul>
             <p className="text-gray-800 font-bold text-lg pb-2">{t("Contact Us")}</p>
             <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              Email: futureshujaa@gmail.com
+              <a href="mailto:futureshujaa@gmail.com">futureshujaa@gmail.com</a>
             </li>
             <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              Phone: 0706123513
+              <a href="tel:+254706123513">0706 123 513</a>
             </li>
           </ul>
         </div>

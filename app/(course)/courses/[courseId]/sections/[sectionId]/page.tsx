@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import EnrollButton from "@/components/courses/EnrollButton";
 import SectionMenu from "@/components/layout/SectionMenu";
 import SectionsDetails from "@/components/sections/SectionsDetails";
+import { aiEnabled } from "@/lib/ai";
 import { getCourseAccess } from "@/lib/access";
 import { getLanguage, getT } from "@/lib/i18n/server";
 import { cleanHtml } from "@/lib/richText";
@@ -84,6 +85,7 @@ const SectionDetailsPage = async (props: {
       playbackId={muxData?.playbackId}
       resources={resources}
       isCompleted={!!progress?.isCompleted}
+      aiEnabled={aiEnabled()}
     />
   );
 };

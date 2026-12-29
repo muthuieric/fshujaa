@@ -5,7 +5,7 @@ import { UserButton, useAuth } from "@clerk/nextjs";
 import { Menu, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import LanguageSwitch from "@/components/layout/LanguageSwitch";
@@ -37,6 +37,20 @@ const Topbar = () => {
     { label: "Lessons", path: "/instructor/courses" },
     { label: "Performance", path: "/instructor/performance" },
   ];
+
+  // Checks for new notifications whenever the page changes
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (!isSignedIn) return;
+    let isCurrent = true;
+    fetch("/api/notifications/unread")
+      .then((res) => (res.ok ? res.json() : { count: 0 }))
+      .then(({ count }) => isCurrent && setUnread(count))
+      .catch(() => {});
+    return () => {
+      isCurrent = false;
+    };
+  }, [isSignedIn, pathName]);
 
   const [searchInput, setSearchInput] = useState("");
 
@@ -81,6 +95,12 @@ const Topbar = () => {
               className="text-sm font-medium hover:text-shujaa"
             >
               {t(route.label)}
+              {route.path === "/notifications" && unread > 0 && (
+                <span className="ml-1 rounded-full bg-shujaa px-1.5 py-0.5 text-xs font-bold text-black">
+                  {unread > 99 ? "99+" : unread}
+                  <span className="sr-only"> {t("unread")}</span>
+                </span>
+              )}
             </Link>
           ))}
         </div>
@@ -101,6 +121,12 @@ const Topbar = () => {
                     className="text-sm font-medium hover:text-shujaa"
                   >
                     {t(route.label)}
+                    {route.path === "/notifications" && unread > 0 && (
+                      <span className="ml-1 rounded-full bg-shujaa px-1.5 py-0.5 text-xs font-bold text-black">
+                        {unread > 99 ? "99+" : unread}
+                        <span className="sr-only"> {t("unread")}</span>
+                      </span>
+                    )}
                   </Link>
                 ))}
               </div>

@@ -32,6 +32,16 @@ Add these in Vercel under Settings → Environment Variables, then redeploy.
 | `AT_API_KEY`, `AT_USERNAME`, `AT_SENDER_ID` | SMS reminders (Africa's Talking) | Optional |
 | `APP_URL` | Site address used in reminders, if it isn't the main Vercel domain | Optional |
 | `OPENAI_API_KEY` | AI tutor and lesson summaries | Optional |
+| `AI_DAILY_LIMIT` | AI requests each person can make per day (20 if unset) | Optional |
+
+## Before real students join
+
+- Have someone qualified check the drafts in `app/(home)/privacy/page.tsx` and `app/(home)/terms/page.tsx` against Kenyan law, and agree a refund policy.
+- Reported posts wait for you on `/admin`.
+
+## Checks
+
+`npm run lint`, `npx tsc --noEmit` and `npm test`. GitHub runs these on every pull request, and applies the migrations to an empty database.
 
 ## Where things are
 

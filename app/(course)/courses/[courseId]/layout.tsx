@@ -41,7 +41,7 @@ const CourseDetailsLayout = async (props: {
       <Topbar />
       <div className="flex-1 flex">
         <CourseSideBar course={course} studentId={userId} />
-        <div className="flex-1">{children}</div>
+        <div className="flex-1 min-w-0">{children}</div>
       </div>
     </div>
   );

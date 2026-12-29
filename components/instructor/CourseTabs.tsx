@@ -10,6 +10,7 @@ const tabs = [
   ["Quizzes", "quizzes"],
   ["Assignments", "assignments"],
   ["Announcements", "announcements"],
+  ["Students", "students"],
 ] as const;
 
 const CourseTabs = ({ courseId }: { courseId: string }) => {

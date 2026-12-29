@@ -21,7 +21,7 @@ const InstructorLayout = async ({ children }: { children: React.ReactNode }) => 
       <Topbar />
       <div className="flex-1 flex">
         <Sidebar isAdmin={await isAdmin()} />
-        <div className="flex-1">{children}</div>
+        <div className="flex-1 min-w-0">{children}</div>
       </div>
     </div>
   );

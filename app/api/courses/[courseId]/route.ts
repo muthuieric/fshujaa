@@ -52,12 +52,17 @@ export const DELETE = async (
           include: {
             muxData: true,
           }
-        }
+        },
+        _count: { select: { purchases: true } },
       }
     });
 
     if (!course) {
       return new NextResponse("Course not found", { status: 404 });
+    }
+
+    if (course._count.purchases > 0) {
+      return new NextResponse("Students have bought this course, so it can't be deleted. Contact an admin.", { status: 400 });
     }
 
     for (const section of course.sections) {

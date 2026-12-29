@@ -2,36 +2,28 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
-import { summarizeText } from "@/lib/ai";
+import { AI_LIMIT_MESSAGE, aiEnabled, summarizeText, takeAiRequest } from "@/lib/ai";
 
 export async function POST(req: NextRequest) {
   try {
     const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
-    const { sectionId, courseId } = await req.json();
-    if (!sectionId && !courseId) return new NextResponse("Missing id", { status: 400 });
+    if (!aiEnabled()) return new NextResponse("AI is not set up", { status: 503 });
+    const { sectionId } = await req.json();
+    if (typeof sectionId !== "string") return new NextResponse("Missing id", { status: 400 });
 
-    if (sectionId) {
-      const section = await db.section.findUnique({ where: { id: sectionId } });
-      if (!section) return new NextResponse("Not found", { status: 404 });
-      if (!(await getCourseWithAccess(userId, section.courseId))?.hasAccess) return new NextResponse("Forbidden", { status: 403 });
-      const source = [section.title, section.description, section.transcript, section.summary].filter(Boolean).join("\n\n");
-      if (!source.trim()) return new NextResponse("No content to summarize", { status: 400 });
-      const summary = await summarizeText(source);
-      await db.section.update({ where: { id: sectionId }, data: { summary } });
-      return NextResponse.json({ summary, sectionId });
-    }
+    const section = await db.section.findUnique({ where: { id: sectionId, isPublished: true } });
+    if (!section) return new NextResponse("Not found", { status: 404 });
+    if (!(await getCourseWithAccess(userId, section.courseId))?.hasAccess) return new NextResponse("Forbidden", { status: 403 });
 
-    const course = await db.course.findUnique({
-      where: { id: courseId },
-      include: { sections: { where: { isPublished: true }, orderBy: { position: "asc" } } },
-    });
-    if (!course) return new NextResponse("Not found", { status: 404 });
-    if (!(await getCourseWithAccess(userId, courseId))?.hasAccess) return new NextResponse("Forbidden", { status: 403 });
-    const source = course.sections.map((s) => `${s.title}\n${s.description || ""}\n${s.transcript || ""}\n${s.summary || ""}`).join("\n\n");
-    if (!source.trim()) return new NextResponse("No content to summarize", { status: 400 });
+    // One summary serves everyone until the lesson changes
+    if (section.summary) return NextResponse.json({ summary: section.summary });
+    if (!(await takeAiRequest(userId))) return new NextResponse(AI_LIMIT_MESSAGE, { status: 429 });
+
+    const source = [section.title, section.description, section.transcript].filter(Boolean).join("\n\n");
     const summary = await summarizeText(source);
-    return NextResponse.json({ summary, courseId });
+    await db.section.update({ where: { id: sectionId }, data: { summary } });
+    return NextResponse.json({ summary });
   } catch (err) {
     console.log("[AI_SUMMARY_POST]", err);
     return new NextResponse("Internal Server Error", { status: 500 });

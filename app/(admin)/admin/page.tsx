@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import ReportActions from "@/components/admin/ReportActions";
 import ReviewActions from "@/components/admin/ReviewActions";
 import { Badge } from "@/components/ui/badge";
 import { db } from "@/lib/db";
@@ -10,7 +11,15 @@ import { getUserNames } from "@/lib/users";
 const AdminPage = async () => {
   if (!(await isAdmin())) return notFound();
 
-  const [instructors, courses] = await Promise.all([
+  const [reports, instructors, courses] = await Promise.all([
+    db.report.findMany({
+      where: { resolvedAt: null },
+      orderBy: { createdAt: "asc" },
+      include: {
+        discussion: { select: { body: true, title: true, authorId: true, course: { select: { title: true } } } },
+        review: { select: { comment: true, studentId: true, course: { select: { title: true } } } },
+      },
+    }),
     db.instructor.findMany({ orderBy: { createdAt: "asc" } }),
     db.course.findMany({
       where: { OR: [{ reviewStatus: "PENDING" }, { isPublished: true }] },
@@ -18,7 +27,10 @@ const AdminPage = async () => {
       select: { id: true, title: true, instructorId: true, reviewStatus: true },
     }),
   ]);
-  const names = await getUserNames(courses.map((course) => course.instructorId));
+  const names = await getUserNames([
+    ...courses.map((course) => course.instructorId),
+    ...reports.flatMap((report) => report.discussion?.authorId ?? report.review?.studentId ?? []),
+  ]);
   const pendingInstructors = instructors.filter((i) => i.status === "PENDING");
   const pendingCourses = courses.filter((c) => c.reviewStatus === "PENDING");
   const approvedInstructors = instructors.filter((i) => i.status === "APPROVED");
@@ -48,6 +60,22 @@ const AdminPage = async () => {
             </div>
             <p className="text-sm whitespace-pre-wrap">{instructor.bio}</p>
             <ReviewActions url={`/api/admin/instructors/${instructor.userId}`} />
+          </div>
+        ))}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-2xl font-bold">Reported posts</h2>
+        {reports.length === 0 && <p className="text-muted-foreground">Nothing reported.</p>}
+        {reports.map((report) => (
+          <div key={report.id} className="border rounded-lg p-4 space-y-3">
+            <p className="text-sm text-muted-foreground">
+              {names.get(report.discussion?.authorId ?? report.review?.studentId ?? "") || "Unknown"} · {report.review ? "Review of" : "Discussion in"}{" "}
+              {(report.discussion ?? report.review)?.course.title}
+            </p>
+            <p className="whitespace-pre-wrap">{report.discussion ? [report.discussion.title, report.discussion.body].filter(Boolean).join("\n") : report.review?.comment}</p>
+            <p className="text-sm"><span className="font-medium">Why it was reported:</span> {report.reason}</p>
+            <ReportActions reportId={report.id} />
           </div>
         ))}
       </section>

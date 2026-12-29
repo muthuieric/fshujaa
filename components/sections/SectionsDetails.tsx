@@ -5,6 +5,7 @@ import { File, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import ProgressButton from "./ProgressButton";
 import SectionMenu from "../layout/SectionMenu";
 import ReadText from "@/components/custom/ReadText";
@@ -21,9 +22,10 @@ interface SectionsDetailsProps {
   playbackId?: string | null;
   resources: Resource[];
   isCompleted: boolean;
+  aiEnabled: boolean;
 }
 
-const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, isCompleted }: SectionsDetailsProps) => {
+const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, isCompleted, aiEnabled }: SectionsDetailsProps) => {
   const t = useT();
   const [summary, setSummary] = useState(section.summary || "");
   const [loading, setLoading] = useState(false);
@@ -33,8 +35,9 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
       setLoading(true);
       const res = await axios.post("/api/ai/summary", { sectionId: section.id });
       setSummary(res.data?.summary || summary);
-    } catch {
-      // ignore
+    } catch (err) {
+      const isLimit = axios.isAxiosError(err) && err.response?.status === 429;
+      toast.error(t(isLimit ? "You've reached today's AI limit. Try again tomorrow." : "Something went wrong!"));
     } finally {
       setLoading(false);
     }
@@ -63,10 +66,11 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
 
       <ReadText html={section.html} />
 
+      {(summary || (aiEnabled && hasAccess)) && (
       <div className="border rounded-lg p-4 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4" /> {t("AI Lesson Summary")}</h2>
-          {hasAccess && (
+          {hasAccess && !summary && (
             <button onClick={generateSummary} disabled={loading} className="text-sm px-3 py-1.5 border rounded disabled:opacity-50">
               {t(loading ? "Generating..." : "Generate summary")}
             </button>
@@ -78,6 +82,7 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
           <p className="text-sm text-muted-foreground">{t("No summary yet.")}</p>
         )}
       </div>
+      )}
 
       {resources.length > 0 && (
         <div>
