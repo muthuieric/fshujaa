@@ -28,7 +28,8 @@ interface CourseCardProps {
 
 const CourseCard = async ({ course, progress, totalSections, href = `/courses/${course.id}/overview` }: CourseCardProps) => {
   const { userId } = auth();
-  const instructor = await clerkClient().users.getUser(course.instructorId);
+  // A deleted Clerk account shouldn't take the whole page down
+  const instructor = await clerkClient().users.getUser(course.instructorId).catch(() => null);
 
   let level: Level | null = null;
   if (course.levelId) {

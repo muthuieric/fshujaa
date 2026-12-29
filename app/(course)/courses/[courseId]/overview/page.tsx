@@ -28,7 +28,8 @@ const CourseOverview = async ({ params }: { params: { courseId: string } }) => {
     return redirect("/");
   }
 
-  const instructor = await clerkClient().users.getUser(course.instructorId);
+  // A deleted Clerk account shouldn't take the whole page down
+  const instructor = await clerkClient().users.getUser(course.instructorId).catch(() => null);
   const level = course.levelId ? await db.level.findUnique({ where: { id: course.levelId } }) : null;
   const purchase = userId
     ? await db.purchase.findUnique({ where: { customerId_courseId: { customerId: userId, courseId: course.id } } })
@@ -53,14 +54,14 @@ const CourseOverview = async ({ params }: { params: { courseId: string } }) => {
 
       <div className="flex gap-2 items-center">
         <Image
-          src={instructor.imageUrl ? instructor.imageUrl : "/avatar_placeholder.jpg"}
-          alt={instructor.fullName ? instructor.fullName : "Instructor photo"}
+          src={instructor?.imageUrl || "/avatar_placeholder.jpg"}
+          alt={instructor?.fullName || "Instructor photo"}
           width={30}
           height={30}
           className="rounded-full"
         />
         <p className="font-bold">Instructor:</p>
-        <p>{instructor.fullName}</p>
+        <p>{instructor?.fullName || "Unknown"}</p>
       </div>
 
       <div className="flex gap-4 flex-wrap">
