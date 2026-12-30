@@ -1,4 +1,5 @@
 import { clerkClient, auth } from "@clerk/nextjs/server";
+import { titleClass } from "@/components/layout/Page";
 import type { Metadata } from "next";
 import { Check, Lock } from "lucide-react";
 import Image from "next/image";
@@ -117,10 +118,10 @@ const CourseOverview = async (props: {
   ];
 
   return (
-    <div className="mx-auto flex max-w-[1000px] flex-col gap-8 px-4 py-6 md:px-8 md:py-8">
+    <main className="flex w-full max-w-[1064px] flex-col gap-8 px-4 py-8 md:px-8">
       <header className="space-y-5">
         <div className="space-y-2">
-          <h1 className="text-3xl font-extrabold leading-tight md:text-5xl">{course.title}</h1>
+          <h1 className={titleClass}>{course.title}</h1>
           {course.subtitle && <p className="text-lg text-muted-foreground">{course.subtitle}</p>}
         </div>
         <div className="flex items-center gap-3">
@@ -143,12 +144,12 @@ const CourseOverview = async (props: {
       </header>
 
       {searchParams.payment === "pending" && !hasAccess && (
-        <p className="bg-wall border rounded p-3">
+        <p className="bg-wall border rounded-md p-3">
           {t("We're confirming your payment. Refresh this page in a moment.")}
         </p>
       )}
       {searchParams.payment === "failed" && !hasAccess && (
-        <p className="bg-red-50 border border-red-200 rounded p-3">
+        <p className="bg-red-50 border border-red-200 rounded-md p-3">
           {t("Your payment didn't go through. You can try again below.")}
         </p>
       )}
@@ -185,7 +186,7 @@ const CourseOverview = async (props: {
 
       {hasAccess && course.announcements.map((item) => (
         <article key={item.id} className="border-l-4 border-shujaa bg-wall rounded-r-lg p-4">
-          <h2 className="font-semibold">{item.title}</h2>
+          <h2 className="text-lg font-bold">{item.title}</h2>
           <p className="mt-1 whitespace-pre-wrap">{item.body}</p>
         </article>
       ))}
@@ -220,7 +221,7 @@ const CourseOverview = async (props: {
             <Link
               key={quiz.id}
               href={`/courses/${course.id}/quizzes/${quiz.id}`}
-              className="flex justify-between gap-3 border rounded-lg p-3 hover:bg-wall"
+              className="flex justify-between gap-3 border rounded-md p-3 hover:bg-wall"
             >
               <span className="font-medium">{quiz.title}</span>
               {quiz.attempts.length > 0 ? (
@@ -240,7 +241,7 @@ const CourseOverview = async (props: {
             <Link
               key={assignment.id}
               href={`/courses/${course.id}/assignments/${assignment.id}`}
-              className="flex justify-between gap-3 border rounded-lg p-3 hover:bg-wall"
+              className="flex justify-between gap-3 border rounded-md p-3 hover:bg-wall"
             >
               <span className="font-medium">{assignment.title}</span>
               <span className="text-muted-foreground">
@@ -255,7 +256,7 @@ const CourseOverview = async (props: {
         <CourseReviews courseId={course.id} canReview={isEnrolled && !isInstructor} />
         {hasAccess && aiEnabled() && <AITutor courseId={course.id} />}
       </div>
-    </div>
+    </main>
   );
 };
 

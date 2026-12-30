@@ -5,7 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Course } from "@prisma/client";
 
-import CourseTabs from "@/components/instructor/CourseTabs";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -96,10 +95,7 @@ const EditCourseForm = ({
 
   return (
     <>
-      <div className="flex flex-col gap-2 sm:flex-row sm:justify-between mb-7">
-        <CourseTabs courseId={course.id} />
-
-        <div className="flex gap-5 items-start">
+      <div className="flex flex-wrap items-center gap-3">
           <PublishButton
             disabled={!isCompleted}
             courseId={course.id}
@@ -108,18 +104,17 @@ const EditCourseForm = ({
             page="Course"
           />
           <Delete item="course" courseId={course.id} />
-        </div>
       </div>
 
       {course.reviewStatus === "REJECTED" && (
-        <div className="mb-7 border rounded-lg p-4 bg-wall">
+        <div className="border rounded-md p-4 bg-wall">
           <p className="font-semibold">This course needs changes before it can go live</p>
           {course.reviewNote && <p className="mt-1 text-sm whitespace-pre-wrap">{course.reviewNote}</p>}
         </div>
       )}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <FormField
             control={form.control}
             name="title"

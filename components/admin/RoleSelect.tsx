@@ -20,7 +20,7 @@ const RoleSelect = ({ userId, name, role }: { userId: string; name: string; role
     if (await run(() => axios.patch(`/api/admin/users/${userId}`, { role: next }))) router.refresh();
   };
   return (
-    <select aria-label={`Role for ${name}`} value={role} disabled={isBusy} onChange={(e) => onChange(e.target.value as Role)} className="border rounded-md px-3 h-10 text-sm bg-white">
+    <select aria-label={`Role for ${name}`} value={role} disabled={isBusy} onChange={(e) => onChange(e.target.value as Role)} className="field">
       {roles.map((item) => <option key={item} value={item}>{roleNames[item]}</option>)}
     </select>
   );

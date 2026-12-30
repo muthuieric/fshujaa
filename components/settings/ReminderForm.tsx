@@ -31,15 +31,15 @@ const ReminderForm = (initial: { email: boolean; events: boolean; sms: boolean; 
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
-      <label className="flex items-center justify-between gap-3 border rounded-lg p-4 text-sm font-medium">
+      <label className="flex items-center justify-between gap-3 border rounded-md p-4 text-sm font-medium">
         {t("Email reminders")}
         <Switch checked={values.email} onCheckedChange={(email) => setValues({ ...values, email })} />
       </label>
-      <label className="flex items-center justify-between gap-3 border rounded-lg p-4 text-sm font-medium">
+      <label className="flex items-center justify-between gap-3 border rounded-md p-4 text-sm font-medium">
         {t("Emails about grades, live classes and announcements")}
         <Switch checked={values.events} onCheckedChange={(events) => setValues({ ...values, events })} />
       </label>
-      <div className="border rounded-lg p-4 space-y-4">
+      <div className="border rounded-md p-4 space-y-4">
         <label className="flex items-center justify-between gap-3 text-sm font-medium">
           {t("SMS reminders")}
           <Switch checked={values.sms} onCheckedChange={(sms) => setValues({ ...values, sms })} />

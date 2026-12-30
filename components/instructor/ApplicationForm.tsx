@@ -38,7 +38,7 @@ const ApplicationForm = (initial: { name: string; bio: string }) => {
       </label>
       <label className="block space-y-2 text-sm font-medium">
         <span>{t("What would you teach, and what experience do you have?")}</span>
-        <textarea required rows={6} value={bio} onChange={(e) => setBio(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+        <textarea required rows={6} value={bio} onChange={(e) => setBio(e.target.value)} className="field w-full" />
       </label>
       <Button type="submit" disabled={isSending}>{t("Send application")}</Button>
     </form>

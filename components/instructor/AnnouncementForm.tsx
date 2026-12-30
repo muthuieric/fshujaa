@@ -32,14 +32,14 @@ const AnnouncementForm = ({ courseId, studentCount }: { courseId: string; studen
   };
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 border rounded-lg p-4">
+    <form onSubmit={onSubmit} className="space-y-4 border rounded-md p-4">
       <label className="block space-y-2 text-sm font-medium">
         <span>Title</span>
         <Input required maxLength={150} value={title} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <label className="block space-y-2 text-sm font-medium">
         <span>Message</span>
-        <textarea required rows={4} maxLength={5000} value={body} onChange={(e) => setBody(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+        <textarea required rows={4} maxLength={5000} value={body} onChange={(e) => setBody(e.target.value)} className="field w-full" />
       </label>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={isSending}>Send announcement</Button>

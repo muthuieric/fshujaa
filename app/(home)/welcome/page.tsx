@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import SetupForm from "@/components/settings/SetupForm";
@@ -15,13 +16,7 @@ const WelcomePage = async () => {
   const t = await getT();
 
   return (
-    <div className="max-w-xl mx-auto px-6 py-10 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">{t("Welcome to F-Shujaa")}</h1>
-        <p className="mt-2 text-muted-foreground">
-          {t("Before you start, tell us your age group. The law asks us to get a parent or guardian's permission for anyone under 18.")}
-        </p>
-      </div>
+    <Page title={t("Welcome to F-Shujaa")} description={t("Before you start, tell us your age group. The law asks us to get a parent or guardian's permission for anyone under 18.")} narrow>
       <SetupForm
         pending={setup ? { guardianName: setup.guardianName || "", guardianContact: setup.guardianContact || "", isDeclined: !!setup.declinedAt } : null}
       />
@@ -29,7 +24,7 @@ const WelcomePage = async () => {
         <Link href="/privacy" className="underline">{t("Privacy")}</Link> · <Link href="/terms" className="underline">{t("Terms of use")}</Link> ·{" "}
         <Link href="/contact" className="underline">{t("Contact us")}</Link>
       </p>
-    </div>
+    </Page>
   );
 };
 

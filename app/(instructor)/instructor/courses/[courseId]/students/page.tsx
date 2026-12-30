@@ -1,6 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import { redirect } from "next/navigation";
-import CourseTabs from "@/components/instructor/CourseTabs";
 import { db } from "@/lib/db";
 import { paginate, pick, readSearch, type SearchParams } from "@/lib/listing";
 import type { Prisma } from "@prisma/client";
@@ -69,12 +69,10 @@ const StudentsPage = async (props: { params: Promise<{ courseId: string }>; sear
   ]);
 
   return (
-    <div className="px-10 py-6 space-y-6">
-      <CourseTabs courseId={course.id} />
-      <h1 className="text-xl font-bold">Students ({list.total})</h1>
+    <Page title={<>Students ({list.total})</>}>
       <ListControls search={search} filters={filters} searchLabel="Search names" />
       {enrollments.length === 0 ? (
-        <p className="text-muted-foreground">No students here.</p>
+        <p className="note">No students here.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -110,7 +108,7 @@ const StudentsPage = async (props: { params: Promise<{ courseId: string }>; sear
         </div>
       )}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

@@ -1,4 +1,5 @@
 import AlertBanner from "@/components/custom/AlertBanner";
+import Page from "@/components/layout/Page";
 import EditSectionForm from "@/components/sections/EditSectionForm";
 import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
@@ -47,7 +48,12 @@ const SectionDetailsPage = async (props: {
   const isCompleted = requiredFields.every(Boolean);
 
   return (
-    <div className="px-10">
+    <Page
+      title="Edit lesson"
+      description="Explain one idea clearly. Add a video, files or a practice box if they help."
+      back={{ href: `/instructor/courses/${params.courseId}/sections`, label: "All lessons" }}
+      narrow
+    >
       <AlertBanner
         isCompleted={isCompleted}
         requiredFieldsCount={requiredFieldsCount}
@@ -58,7 +64,7 @@ const SectionDetailsPage = async (props: {
         courseId={params.courseId}
         isCompleted={isCompleted}
       />
-    </div>
+    </Page>
   );
 };
 

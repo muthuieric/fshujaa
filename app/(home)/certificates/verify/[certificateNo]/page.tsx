@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Page from "@/components/layout/Page";
 import { getT } from "@/lib/i18n/server";
-import { BadgeCheck, XCircle } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import Link from "next/link";
 
 import PrintButton from "@/components/certificates/PrintButton";
@@ -20,14 +21,9 @@ const VerifyCertificatePage = async (props: { params: Promise<{ certificateNo: s
 
   if (!certificate) {
     return (
-      <div className="max-w-xl mx-auto px-6 py-16 text-center space-y-3">
-        <XCircle className="h-10 w-10 mx-auto text-red-600" />
-        <h1 className="text-2xl font-bold">{t("Certificate not found")}</h1>
-        <p className="text-muted-foreground">
-          {t("No F-Shujaa certificate has this number. Check it and try again.")}
-        </p>
+      <Page title={t("Certificate not found")} description={t("No F-Shujaa certificate has this number. Check it and try again.")} narrow>
         <Link href="/certificates" className="text-rust underline">{t("Check another number")}</Link>
-      </div>
+      </Page>
     );
   }
 
@@ -37,7 +33,7 @@ const VerifyCertificatePage = async (props: { params: Promise<{ certificateNo: s
   });
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 md:px-8">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 font-medium text-green-700">
           <BadgeCheck className="h-5 w-5" /> {t("This certificate is valid")}

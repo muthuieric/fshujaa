@@ -1,7 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import CourseTabs from "@/components/instructor/CourseTabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
@@ -45,16 +45,11 @@ const CourseAssignmentsPage = async (props: { params: Promise<{ courseId: string
   const base = `/instructor/courses/${course.id}/assignments`;
 
   return (
-    <div className="px-10 py-6 space-y-6">
-      <CourseTabs courseId={course.id} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">Assignments</h1>
-        <Link href={`${base}/new`}><Button>New assignment</Button></Link>
-      </div>
+    <Page title="Assignments" action={<Link href={`${base}/new`}><Button>New assignment</Button></Link>}>
       <ListControls search={search} filters={filters} searchLabel="Search titles" />
-      {assignments.length === 0 && <p className="text-muted-foreground">No assignments yet.</p>}
+      {assignments.length === 0 && <p className="note">No assignments yet.</p>}
       {assignments.map((assignment) => (
-        <Link key={assignment.id} href={`${base}/${assignment.id}`} className="flex flex-wrap items-center justify-between gap-3 border rounded-lg p-4 hover:bg-wall">
+        <Link key={assignment.id} href={`${base}/${assignment.id}`} className="flex flex-wrap items-center justify-between gap-3 border rounded-md p-4 hover:bg-wall">
           <div>
             <p className="font-semibold">{assignment.title}</p>
             <p className="text-sm text-muted-foreground">
@@ -65,7 +60,7 @@ const CourseAssignmentsPage = async (props: { params: Promise<{ courseId: string
         </Link>
       ))}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

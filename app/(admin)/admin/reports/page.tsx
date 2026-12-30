@@ -1,4 +1,5 @@
 import PrintButton from "@/components/certificates/PrintButton";
+import Page from "@/components/layout/Page";
 import { Button } from "@/components/ui/button";
 import { pick } from "@/lib/listing";
 import { getImpactReport, parseRange } from "@/lib/report";
@@ -26,19 +27,19 @@ const ReportPage = async (props: { searchParams: Promise<{ from?: string; to?: s
   ];
 
   return (
-    <div className="space-y-6">
+    <Page title="Impact report" description={<>F-Shujaa, {longDate(range.from)} to {longDate(range.to)}</>}>
       <form className="no-print flex flex-wrap items-end gap-3">
         <label className="text-sm font-medium space-y-1">
           <span className="block">From</span>
-          <input type="date" name="from" defaultValue={range.from} className="border rounded-md px-3 py-2" />
+          <input type="date" name="from" defaultValue={range.from} className="field" />
         </label>
         <label className="text-sm font-medium space-y-1">
           <span className="block">To</span>
-          <input type="date" name="to" defaultValue={range.to} className="border rounded-md px-3 py-2" />
+          <input type="date" name="to" defaultValue={range.to} className="field" />
         </label>
         <label className="text-sm font-medium space-y-1">
           <span className="block">Sort by</span>
-          <select name="sort" defaultValue={sort} className="border rounded-md px-3 h-[42px] bg-white">
+          <select name="sort" defaultValue={sort} className="field">
             <option value="title">Title</option>
             <option value="enrollments">Most enrolments</option>
             <option value="completionRate">Highest completion rate</option>
@@ -50,15 +51,9 @@ const ReportPage = async (props: { searchParams: Promise<{ from?: string; to?: s
         <a href={`/api/admin/reports?from=${range.from}&to=${range.to}`} className="underline text-sm py-2">Download as CSV</a>
       </form>
 
-      <header>
-        <p className="text-2xl font-bold">F-<span className="text-rust">Shujaa</span></p>
-        <h1 className="text-2xl font-bold mt-2">Impact report</h1>
-        <p className="text-muted-foreground">{longDate(range.from)} to {longDate(range.to)}</p>
-      </header>
-
       <dl className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {cards.map(([label, value]) => (
-          <div key={label} className="border rounded-lg p-4 flex flex-col-reverse justify-end">
+          <div key={label} className="border rounded-md p-4 flex flex-col-reverse justify-end">
             <dt className="text-sm text-muted-foreground">{label}</dt>
             <dd className="text-3xl font-bold">{value}</dd>
           </div>
@@ -66,7 +61,7 @@ const ReportPage = async (props: { searchParams: Promise<{ from?: string; to?: s
       </dl>
 
       {rows.length === 0 ? (
-        <p>No activity in this period.</p>
+        <p className="note">No activity in this period.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -97,7 +92,7 @@ const ReportPage = async (props: { searchParams: Promise<{ from?: string; to?: s
         New learners joined a course in this period. Active learners completed a lesson. The completion rate covers people who
         joined in this period and have finished so far. Certificates are counted by issue date, so some belong to people who joined earlier.
       </p>
-    </div>
+    </Page>
   );
 };
 

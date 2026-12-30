@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import Page from "@/components/layout/Page";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
 import Pagination from "@/components/custom/Pagination";
 import { auditActions } from "@/lib/audit";
@@ -27,11 +28,10 @@ const AuditLogPage = async (props: { searchParams: SearchParams }) => {
   const names = await getUserNames(entries.map((entry) => entry.actorId));
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-bold">Activity log</h1>
+    <Page title="Activity log">
       <ListControls search={search} filters={filters} searchLabel="Search details" />
       {entries.length === 0 ? (
-        <p className="text-muted-foreground">Nothing here.</p>
+        <p className="note">Nothing here.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -52,7 +52,7 @@ const AuditLogPage = async (props: { searchParams: SearchParams }) => {
         </div>
       )}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

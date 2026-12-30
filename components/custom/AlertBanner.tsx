@@ -14,7 +14,6 @@ const AlertBanner = ({
 }: AlertBannerProps) => {
   return (
     <Alert
-      className="my-4"
       variant={`${isCompleted ? "complete" : "destructive"}`}
     >
       {isCompleted ? (
@@ -22,14 +21,13 @@ const AlertBanner = ({
       ) : (
         <TriangleAlert className="h-4 w-4" />
       )}
-      <AlertTitle className="text-xs font-medium">
-        {missingFieldsCount} missing field(s) / {requiredFieldsCount} required
-        fields
+      <AlertTitle className="text-sm font-bold">
+        {isCompleted ? "Ready to publish" : `${requiredFieldsCount - missingFieldsCount} of ${requiredFieldsCount} required parts done`}
       </AlertTitle>
-      <AlertDescription className="text-xs">
+      <AlertDescription className="text-sm">
         {isCompleted
-          ? "Great job! Ready to publish"
-          : "You can only publish when all the required fields are completed"}
+          ? "Every required part is filled in."
+          : "Fill in the parts marked * to publish."}
       </AlertDescription>
     </Alert>
   );

@@ -25,6 +25,7 @@ interface DeleteProps {
 
 const Delete = ({ item, courseId, sectionId }: DeleteProps) => {
   const router = useRouter();
+  const name = item === "course" ? "course" : "lesson";
   const [isDeleting, setIsDeleting] = useState(false);
 
   const onDelete = async () => {
@@ -43,7 +44,7 @@ const Delete = ({ item, courseId, sectionId }: DeleteProps) => {
           : `/instructor/courses/${courseId}/sections`;
       router.push(pushedUrl);
       router.refresh();
-      toast.success(`${item} deleted`);
+      toast.success(`${item === "course" ? "Course" : "Lesson"} deleted`);
     } catch (err) {
       setIsDeleting(false);
       toast.error(errorMessage(err));
@@ -54,7 +55,7 @@ const Delete = ({ item, courseId, sectionId }: DeleteProps) => {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="outline" aria-label={`Delete ${item}`}>
+        <Button variant="destructive" aria-label={`Delete ${name}`}>
           {isDeleting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
@@ -65,15 +66,15 @@ const Delete = ({ item, courseId, sectionId }: DeleteProps) => {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="text-red-500">
-            Are you absolutely sure?
+            Delete this {name}?
           </AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete your {item}
+            This action cannot be undone. This will permanently delete your {name}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction className="bg-shujaa" onClick={onDelete}>Delete</AlertDialogAction>
+          <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={onDelete}>Delete</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

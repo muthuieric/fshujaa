@@ -49,7 +49,7 @@ const ProfileForm = ({ initial, slug }: { initial: { headline: string; portfolio
       </label>
       <Button type="submit" disabled={isBusy}>{t("Save")}</Button>
       {initial.isPublic && slug && (
-        <p className="flex flex-wrap gap-4 border rounded-lg p-4 text-sm">
+        <p className="flex flex-wrap gap-4 border rounded-md p-4 text-sm">
           <Link href={`/profile/${slug}`} className="underline">{t("See my profile")}</Link>
           <button type="button" onClick={copy} className="underline">{t("Copy link")}</button>
         </p>

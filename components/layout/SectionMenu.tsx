@@ -29,14 +29,14 @@ const SectionMenu = ({ course }: SectionMenuProps) => {
           </SheetDescription>
           
           <div className="p-4 border-b">
-            <h2 className="text-lg font-semibold">{course.title}</h2>
+            <h2 className="text-lg font-bold">{course.title}</h2>
           </div>
           
           <div className="flex-1 overflow-y-auto">
             <div className="p-4 space-y-2">
               <Link
                 href={`/courses/${course.id}/overview`}
-                className={`block p-3 rounded-lg hover:bg-wall`}
+                className={`block p-3 rounded-md hover:bg-wall`}
               >
                 {t("Overview")}
               </Link>
@@ -44,7 +44,7 @@ const SectionMenu = ({ course }: SectionMenuProps) => {
                 <Link
                   key={section.id}
                   href={`/courses/${course.id}/sections/${section.id}`}
-                  className="block p-3 rounded-lg hover:bg-wall"
+                  className="block p-3 rounded-md hover:bg-wall"
                 >
                   {index + 1}. {section.title}
                 </Link>

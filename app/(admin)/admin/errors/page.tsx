@@ -1,4 +1,5 @@
 import ListControls from "@/components/custom/ListControls";
+import Page from "@/components/layout/Page";
 import Pagination from "@/components/custom/Pagination";
 import { db } from "@/lib/db";
 import { contains, paginate, readSearch, type SearchParams } from "@/lib/listing";
@@ -12,15 +13,11 @@ const ErrorsPage = async (props: { searchParams: SearchParams }) => {
   const errors = await db.errorLog.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip: list.skip, take: list.take });
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">Errors ({list.total})</h1>
-        <p className="text-sm text-muted-foreground mt-1">Unexpected failures from the last 30 days. Search for the reference someone gives you.</p>
-      </div>
+    <Page title={<>Errors ({list.total})</>} description="Unexpected failures from the last 30 days. Search for the reference someone gives you.">
       <ListControls search={search} searchLabel="Search references and errors" />
-      {errors.length === 0 && <p className="text-muted-foreground">Nothing has failed.</p>}
+      {errors.length === 0 && <p className="note">Nothing has failed.</p>}
       {errors.map((error) => (
-        <div key={error.id} className="border rounded-lg p-4 text-sm space-y-1">
+        <div key={error.id} className="border rounded-md p-4 text-sm space-y-1">
           <p className="text-muted-foreground">
             {error.createdAt.toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "medium", timeZone: "Africa/Nairobi" })} · {error.source} · Reference {error.id.replace(/-\w{4}$/, "")}
           </p>
@@ -28,7 +25,7 @@ const ErrorsPage = async (props: { searchParams: SearchParams }) => {
         </div>
       ))}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

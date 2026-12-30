@@ -47,7 +47,7 @@ const Countdown = ({ seconds, onEnd }: { seconds: number; onEnd: () => void }) =
   }, []);
 
   return (
-    <p className={`sticky top-0 z-10 border rounded-lg p-3 font-semibold bg-white tabular-nums ${left <= 60 ? "text-red-700" : ""}`}>
+    <p className={`sticky top-0 z-10 border rounded-md p-3 font-semibold bg-white tabular-nums ${left <= 60 ? "text-red-700" : ""}`}>
       {t("Time left: {time}", { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` })}
     </p>
   );
@@ -101,7 +101,7 @@ const QuizPlayer = ({ quizId, questions, timer, attemptsLeft }: QuizPlayerProps)
 
   if (result) {
     return (
-      <div role="status" className={`border rounded-lg p-6 space-y-4 ${result.passed ? "bg-green-50" : "bg-wall"}`}>
+      <div role="status" className={`border rounded-md p-6 space-y-4 ${result.passed ? "bg-green-50" : "bg-wall"}`}>
         <p className="text-2xl font-bold">{t(result.passed ? "You passed!" : "Not quite yet")}</p>
         <p>
           {t("You scored {score}%, with {correct} of {total} correct.", { score: result.score, correct: result.correctCount, total: result.total })}
@@ -134,11 +134,11 @@ const QuizPlayer = ({ quizId, questions, timer, attemptsLeft }: QuizPlayerProps)
   // A running attempt was already counted when it started
   const isRunning = !!timer && timer.secondsLeft !== null;
   if (attemptsLeft === 0 && !isRunning) {
-    return <p className="border rounded-lg p-5 font-medium">{t("You've used all your attempts")}</p>;
+    return <p className="border rounded-md p-5 font-medium">{t("You've used all your attempts")}</p>;
   }
   if (timer && !isRunning) {
     return (
-      <div className="border rounded-lg p-6 space-y-4">
+      <div className="border rounded-md p-6 space-y-4">
         <p>{t("You'll have {count} minutes. The clock keeps going if you close the page, and your answers are handed in when it ends.", { count: timer.minutes })}</p>
         {attemptsLeft !== null && <p className="text-sm">{t("Attempts left: {count}", { count: attemptsLeft })}</p>}
         <Button disabled={isStarting} onClick={start}>{t("Start quiz")}</Button>
@@ -156,7 +156,7 @@ const QuizPlayer = ({ quizId, questions, timer, attemptsLeft }: QuizPlayerProps)
     >
       {timer && timer.secondsLeft !== null && <Countdown key={timer.attempt} seconds={timer.secondsLeft} onEnd={send} />}
       {questions.map((question, index) => (
-        <fieldset key={question.id} className="border rounded-lg p-4">
+        <fieldset key={question.id} className="border rounded-md p-4">
           <legend className="px-1 text-sm text-muted-foreground">{t("Question {number}", { number: index + 1 })}</legend>
           <p className="font-medium whitespace-pre-wrap">{question.prompt}</p>
           {question.isMulti && <p className="text-sm text-muted-foreground">{t("Choose all that apply")}</p>}

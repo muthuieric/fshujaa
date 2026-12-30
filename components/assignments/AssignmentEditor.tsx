@@ -66,7 +66,7 @@ const AssignmentEditor = ({ courseId, assignmentId, initial = empty }: { courseI
       </label>
       <label className="block space-y-2 text-sm font-medium">
         <span>Instructions</span>
-        <textarea required rows={6} value={values.description} onChange={(e) => set({ description: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm" />
+        <textarea required rows={6} value={values.description} onChange={(e) => set({ description: e.target.value })} className="field w-full" />
       </label>
       <div className="flex flex-wrap gap-5">
         <label className="block space-y-2 text-sm font-medium">

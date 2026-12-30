@@ -31,7 +31,7 @@ const ReportButton = ({ target }: { target: { discussionId: string } | { reviewI
     <div className="space-y-2">
       <label className="block text-xs font-medium space-y-1">
         <span>{t("What's wrong with this?")}</span>
-        <textarea autoFocus rows={2} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} className="w-full border rounded p-2 text-sm font-normal" />
+        <textarea autoFocus rows={2} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} className="field w-full font-normal" />
       </label>
       <div className="flex gap-3 text-xs">
         <button type="button" onClick={send} disabled={status === "sending" || reason.trim().length < 3} className="font-semibold underline disabled:opacity-50">{t("Send report")}</button>

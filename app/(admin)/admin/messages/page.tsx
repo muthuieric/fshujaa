@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import Page from "@/components/layout/Page";
 import RowAction from "@/components/admin/RowAction";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
 import Pagination from "@/components/custom/Pagination";
@@ -28,15 +29,11 @@ const MessagesPage = async (props: { searchParams: SearchParams }) => {
   });
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">Messages ({list.total})</h1>
-        <p className="text-sm text-muted-foreground mt-1">Sent from the contact page. They&apos;re deleted after a year.</p>
-      </div>
+    <Page title={<>Messages ({list.total})</>} description={<>Sent from the contact page. They&apos;re deleted after a year.</>}>
       <ListControls search={search} filters={filters} searchLabel="Search messages" />
-      {messages.length === 0 && <p className="text-muted-foreground">No messages here.</p>}
+      {messages.length === 0 && <p className="note">No messages here.</p>}
       {messages.map((message) => (
-        <article key={message.id} className="border rounded-lg p-4 space-y-3">
+        <article key={message.id} className="border rounded-md p-4 space-y-3">
           <div>
             <p className="font-semibold">{message.name}</p>
             <p className="text-sm text-muted-foreground break-all">
@@ -52,7 +49,7 @@ const MessagesPage = async (props: { searchParams: SearchParams }) => {
         </article>
       ))}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

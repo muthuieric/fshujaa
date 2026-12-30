@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
 import Pagination from "@/components/custom/Pagination";
@@ -31,15 +32,11 @@ const AdminPathsPage = async (props: { searchParams: SearchParams }) => {
   });
 
   return (
-    <div className="space-y-5">
-      <div className="flex justify-between items-center gap-3">
-        <h1 className="text-2xl font-bold">Learning paths ({list.total})</h1>
-        <Link href="/admin/paths/new"><Button>New path</Button></Link>
-      </div>
+    <Page title={<>Learning paths ({list.total})</>} action={<Link href="/admin/paths/new"><Button>New path</Button></Link>}>
       <ListControls search={search} filters={filters} searchLabel="Search titles" />
-      {paths.length === 0 && <p className="text-muted-foreground">No paths here. A path puts courses in order, so students know what to learn next.</p>}
+      {paths.length === 0 && <p className="note">No paths here. A path puts courses in order, so students know what to learn next.</p>}
       {paths.map((path) => (
-        <Link key={path.id} href={`/admin/paths/${path.id}`} className="flex justify-between items-center gap-3 border rounded-lg p-4 hover:bg-wall">
+        <Link key={path.id} href={`/admin/paths/${path.id}`} className="flex justify-between items-center gap-3 border rounded-md p-4 hover:bg-wall">
           <span className="font-semibold">{path.title}</span>
           <span className="flex items-center gap-3 text-sm text-muted-foreground">
             Courses: {path._count.courses} <Badge variant="outline">{path.isPublished ? "Published" : "Draft"}</Badge>
@@ -47,7 +44,7 @@ const AdminPathsPage = async (props: { searchParams: SearchParams }) => {
         </Link>
       ))}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

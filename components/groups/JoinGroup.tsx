@@ -29,8 +29,8 @@ const JoinGroup = () => {
 
   if (group) {
     return (
-      <div className="border rounded-lg p-5 space-y-3">
-        <h2 className="text-lg font-semibold">{group.name}</h2>
+      <div className="border rounded-md p-5 space-y-3">
+        <h2 className="text-lg font-bold">{group.name}</h2>
         <p>{t("{leader} leads this group and will see your name and your progress in these courses:", { leader: group.leader || t("Unknown") })}</p>
         <ul className="list-disc pl-5">{group.courses.map((course) => <li key={course}>{course}</li>)}</ul>
         <p className="text-sm text-muted-foreground">{t("You can leave at any time.")}</p>
@@ -42,7 +42,7 @@ const JoinGroup = () => {
     );
   }
   return (
-    <form onSubmit={find} className="border rounded-lg p-5 space-y-3">
+    <form onSubmit={find} className="border rounded-md p-5 space-y-3">
       <label className="block space-y-2 text-sm font-medium">
         <span>{t("Group code from your teacher or centre")}</span>
         <Input required maxLength={20} autoComplete="off" autoCapitalize="characters" value={code} onChange={(e) => setCode(e.target.value)} />

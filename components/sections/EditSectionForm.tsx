@@ -8,7 +8,7 @@ import Link from "next/link";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { ArrowLeft, Loader2, Trash } from "lucide-react";
+import { Loader2, Trash } from "lucide-react";
 import { extractYouTubeId } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
@@ -80,7 +80,7 @@ const EditSectionForm = ({
         `/api/courses/${courseId}/sections/${section.id}`,
         values
       );
-      toast.success("Section Updated");
+      toast.success("Lesson saved");
       router.refresh();
     } catch (err) {
       console.log("Failed to update the section", err);
@@ -90,34 +90,20 @@ const EditSectionForm = ({
 
   return (
     <>
-      <div className="flex flex-col gap-2 sm:flex-row sm:justify-between mb-7">
-        <Link href={`/instructor/courses/${courseId}/sections`}>
-          <Button variant="outline" className="text-sm font-medium">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to curriculum
-          </Button>
-        </Link>
-
-        <div className="flex gap-5 items-start">
+      <div className="flex flex-wrap items-center gap-3">
           <PublishButton
             disabled={!isCompleted}
             courseId={courseId}
             sectionId={section.id}
             isPublished={section.isPublished}
-            page="Section"
+            page="Lesson"
           />
           <Delete item="section" courseId={courseId} sectionId={section.id} />
-        </div>
       </div>
 
-      <h1 className="text-xl font-bold">Section Details</h1>
-      <p className="text-sm font-medium mt-2">
-      Fill out this section with clear explanations, an engaging video, and helpful resources to 
-      give your students the best possible learning experience.
-      </p>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 mt-5">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <FormField
             control={form.control}
             name="title"
@@ -165,7 +151,7 @@ const EditSectionForm = ({
             control={form.control}
             name="isFree"
             render={({ field }) => (
-              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+              <FormItem className="flex flex-row items-center justify-between rounded-md border p-3 shadow-sm">
                 <div className="space-y-0.5">
                   <FormLabel>Free preview</FormLabel>
                   <FormDescription>
@@ -225,7 +211,7 @@ const EditSectionForm = ({
               <FormItem>
                 <FormLabel>Video transcript (optional)</FormLabel>
                 <FormDescription>What&apos;s said in the video. It helps students who can&apos;t hear it, or can&apos;t afford the data.</FormDescription>
-                <FormControl><textarea rows={6} className="w-full border rounded-md px-3 py-2 text-sm" {...field} /></FormControl>
+                <FormControl><textarea rows={6} className="field w-full" {...field} /></FormControl>
                 <FormMessage />
               </FormItem>
             )}
@@ -241,14 +227,14 @@ const EditSectionForm = ({
                   Students get an editor that starts with this code, and see the result when they press Run. Use HTML, with CSS in a style tag and JavaScript in a script tag.
                 </FormDescription>
                 <FormControl>
-                  <textarea rows={8} spellCheck={false} placeholder={"<h1>Hello, Kenya!</h1>\n<style>\n  h1 { color: green; }\n</style>"} className="w-full border rounded-md px-3 py-2 font-mono text-sm" {...field} />
+                  <textarea rows={8} spellCheck={false} placeholder={"<h1>Hello, Kenya!</h1>\n<style>\n  h1 { color: green; }\n</style>"} className="field w-full font-mono" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
 
-          <div className="border rounded-lg p-4 space-y-5">
+          <div className="border rounded-md p-4 space-y-5">
             <div>
               <p className="font-semibold">Kiswahili version (optional)</p>
               <p className="text-sm text-muted-foreground">

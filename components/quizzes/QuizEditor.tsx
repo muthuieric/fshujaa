@@ -146,7 +146,7 @@ const QuizEditor = ({ courseId, quizId, initial }: { courseId: string; quizId?: 
       </label>
 
       {quiz.questions.map((question, index) => (
-        <fieldset key={index} className="border rounded-lg p-4 space-y-4">
+        <fieldset key={index} className="border rounded-md p-4 space-y-4">
           <legend className="px-1 font-semibold">Question {index + 1}</legend>
           <textarea
             rows={2}
@@ -222,7 +222,7 @@ const QuizEditor = ({ courseId, quizId, initial }: { courseId: string; quizId?: 
         <Plus className="h-4 w-4 mr-1" /> Add question
       </Button>
 
-      <label className="flex items-center gap-3 border rounded-lg p-4 text-sm">
+      <label className="flex items-center gap-3 border rounded-md p-4 text-sm">
         <Switch checked={quiz.isPublished} onCheckedChange={(isPublished) => setQuiz({ ...quiz, isPublished })} />
         <span>
           <span className="block font-medium">Published</span>

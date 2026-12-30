@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import Page from "@/components/layout/Page";
 import { CheckRefund, RefundForm } from "@/components/admin/PaymentActions";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
 import Pagination from "@/components/custom/Pagination";
@@ -37,18 +38,14 @@ const AdminPaymentsPage = async (props: { searchParams: SearchParams }) => {
   ]);
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">Payments ({list.total})</h1>
-        <p className="text-sm text-muted-foreground mt-1">A refund sends the whole amount back through Paystack and closes the course to the student.</p>
-      </div>
+    <Page title={<>Payments ({list.total})</>} description="A refund sends the whole amount back through Paystack and closes the course to the student.">
       <ListControls search={search} filters={filters} searchLabel="Search references and courses" />
-      {payments.length === 0 && <p className="text-muted-foreground">No payments here.</p>}
+      {payments.length === 0 && <p className="note">No payments here.</p>}
       {payments.map((payment) => {
         const hasCertificate = certificates.some((row) => row.studentId === payment.studentId && row.courseId === payment.courseId);
         const price = formatPrice(payment.amount / 100);
         return (
-          <div key={payment.id} className="border rounded-lg p-4 space-y-3">
+          <div key={payment.id} className="border rounded-md p-4 space-y-3">
             <div className="flex flex-wrap justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-semibold">{names.get(payment.studentId) || "Former student"} · {payment.courseTitle}</p>
@@ -70,7 +67,7 @@ const AdminPaymentsPage = async (props: { searchParams: SearchParams }) => {
         );
       })}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

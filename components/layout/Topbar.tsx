@@ -78,7 +78,7 @@ const Topbar = () => {
   ];
 
   const sidebarRoutes = [
-    { label: "Lessons", path: "/instructor/courses" },
+    { label: "My courses", path: "/instructor/courses" },
     { label: "Performance", path: "/instructor/performance" },
     { label: "Groups", path: "/instructor/groups" },
   ];

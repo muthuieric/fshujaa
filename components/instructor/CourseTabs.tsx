@@ -1,8 +1,8 @@
 import NavLink from "@/components/layout/NavLink";
 
 const tabs = [
-  ["Basic Information", "basic"],
-  ["Curriculum", "sections"],
+  ["Basic information", "basic"],
+  ["Lessons", "sections"],
   ["Quizzes", "quizzes"],
   ["Assignments", "assignments"],
   ["Announcements", "announcements"],

@@ -24,8 +24,8 @@ const GroupForm = ({ courses }: { courses: { id: string; title: string }[] }) =>
   };
 
   return (
-    <form onSubmit={onSubmit} className="border rounded-lg p-5 space-y-4 max-w-2xl">
-      <h2 className="text-lg font-semibold">New group</h2>
+    <form onSubmit={onSubmit} className="border rounded-md p-5 space-y-4 max-w-2xl">
+      <h2 className="text-lg font-bold">New group</h2>
       <label className="block space-y-2 text-sm font-medium">
         <span>Name</span>
         <Input required maxLength={100} placeholder="Kibera Youth Centre, Saturday class" value={name} onChange={(e) => setName(e.target.value)} />

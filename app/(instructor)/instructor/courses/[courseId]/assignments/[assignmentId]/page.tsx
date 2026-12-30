@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import { redirect } from "next/navigation";
 import AssignmentEditor from "@/components/assignments/AssignmentEditor";
 import GradeForm from "@/components/assignments/GradeForm";
@@ -51,8 +52,7 @@ const AssignmentPage = async (props: { params: Promise<{ courseId: string; assig
   const names = await getUserNames(submissions.map((item) => item.studentId));
 
   return (
-    <div className="px-10 py-6 max-w-3xl space-y-8">
-      <h1 className="text-xl font-bold">{assignment ? "Edit assignment" : "New assignment"}</h1>
+    <Page title={assignment ? "Edit assignment" : "New assignment"} back={{ href: `/instructor/courses/${courseId}/assignments`, label: "All assignments" }} narrow>
       <AssignmentEditor
         courseId={courseId}
         assignmentId={assignment?.id}
@@ -71,11 +71,11 @@ const AssignmentPage = async (props: { params: Promise<{ courseId: string; assig
       />
       {assignment && (
         <section className="space-y-4">
-          <h2 className="text-xl font-bold">Student work</h2>
+          <h2 className="text-2xl font-extrabold">Student work</h2>
           <ListControls search={search} filters={filters} searchLabel="Search names" />
-          {submissions.length === 0 && <p className="text-muted-foreground">No work here.</p>}
+          {submissions.length === 0 && <p className="note">No work here.</p>}
           {submissions.map((item) => (
-            <article key={item.id} className="border rounded-lg p-4 space-y-3">
+            <article key={item.id} className="border rounded-md p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold">{names.get(item.studentId) || "Student"}</p>
                 <div className="flex gap-2">
@@ -91,7 +91,7 @@ const AssignmentPage = async (props: { params: Promise<{ courseId: string; assig
           <Pagination {...list} search={search} />
         </section>
       )}
-    </div>
+    </Page>
   );
 };
 

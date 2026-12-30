@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 import GuardianAnswer from "@/components/settings/GuardianAnswer";
 import { hashToken } from "@/lib/accountSetup";
@@ -17,20 +18,16 @@ const GuardianPage = async (props: { searchParams: Promise<{ token?: string; lan
 
   if (!setup) {
     return (
-      <div className="max-w-xl mx-auto px-6 py-16 space-y-3">
-        <h1 className="text-2xl font-bold">{t("This link is no longer valid")}</h1>
-        <p>{t("Ask the student to send a new one.")}</p>
-      </div>
+      <Page title={t("This link is no longer valid")} description={t("Ask the student to send a new one.")} narrow />
     );
   }
   const name = (await getUserNames([setup.userId])).get(setup.userId) || t("A student");
 
   return (
-    <div className="max-w-xl mx-auto px-6 py-10 space-y-5">
-      <h1 className="text-2xl font-bold">{t("{name} needs your permission to learn on F-Shujaa", { name })}</h1>
+    <Page title={t("{name} needs your permission to learn on F-Shujaa", { name })} narrow>
       <p>{t("F-Shujaa teaches tech skills online. {name} told us they're under 18 and that you're their parent or guardian.", { name })}</p>
       <div>
-        <h2 className="font-semibold">{t("If you agree")}</h2>
+        <h2 className="text-lg font-bold">{t("If you agree")}</h2>
         <ul className="list-disc pl-5 mt-2 space-y-1">
           <li>{t("We keep their name, contact details, course progress and the work they hand in.")}</li>
           <li>{t("Their teachers see their name and work. Other students in a course see their name on discussion posts.")}</li>
@@ -54,7 +51,7 @@ const GuardianPage = async (props: { searchParams: Promise<{ token?: string; lan
           failed: t("Something went wrong!"),
         }}
       />
-    </div>
+    </Page>
   );
 };
 

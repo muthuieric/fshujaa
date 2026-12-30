@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Page from "@/components/layout/Page";
 import { GroupActions, RemoveMember } from "@/components/groups/GroupActions";
 import { db } from "@/lib/db";
 import { getInstructorId } from "@/lib/roles";
@@ -53,18 +54,20 @@ const GroupPage = async (props: { params: Promise<{ groupId: string }>; searchPa
   const earned = new Set(certificates.map((row) => key(row.studentId, row.courseId)));
 
   return (
-    <div className="px-6 md:px-10 py-6 space-y-6">
-      <div className="flex flex-wrap justify-between items-start gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">{group.name}</h1>
-          <p className="mt-2">Join code: <span className="font-mono text-xl font-bold tracking-widest">{group.joinCode.slice(0, 4)}-{group.joinCode.slice(4)}</span></p>
-          <p className="text-sm text-muted-foreground">Students sign in, open Learning, then My groups, and enter this code.</p>
-        </div>
-        <GroupActions groupId={group.id} />
-      </div>
+    <Page
+      title={group.name}
+      back={{ href: "/instructor/groups", label: "Groups" }}
+      action={<GroupActions groupId={group.id} />}
+      description={
+        <>
+          <p className="text-foreground">Join code: <span className="font-mono text-xl font-bold tracking-widest">{group.joinCode.slice(0, 4)}-{group.joinCode.slice(4)}</span></p>
+          <p>Students sign in, open Learning, then My groups, and enter this code.</p>
+        </>
+      }
+    >
       <ListControls search={search} filters={filters} searchLabel="Search names" />
       {members.length === 0 ? (
-        <p className="text-muted-foreground">No members here.</p>
+        <p className="note">No members here.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -92,7 +95,7 @@ const GroupPage = async (props: { params: Promise<{ groupId: string }>; searchPa
         </div>
       )}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 
