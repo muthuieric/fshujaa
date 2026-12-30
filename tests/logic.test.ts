@@ -16,7 +16,7 @@ import { translate } from "@/lib/i18n";
 import { isPaystackWebhook } from "@/lib/paystack";
 import { toKenyanMobile } from "@/lib/phone";
 import { gradeQuiz, quizSchema } from "@/lib/quiz";
-import { quiz as sampleQuiz, lessons as sampleLessons } from "../scripts/sample/first-web-page";
+import { quiz as sampleQuiz, lessons as sampleLessons } from "@/lib/starterCourse/content";
 import { cleanHtml } from "@/lib/richText";
 import { getNextStep, getStepProgress } from "@/lib/steps";
 import { liveClassSchema, submissionSchema } from "@/lib/validation";
