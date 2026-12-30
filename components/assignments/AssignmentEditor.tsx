@@ -14,10 +14,11 @@ export interface AssignmentValues {
   description: string;
   dueDate: string; // YYYY-MM-DD, or empty
   points: number;
+  passScore: number; // Percent of the points
   isPublished: boolean;
 }
 
-const empty: AssignmentValues = { title: "", description: "", dueDate: "", points: 100, isPublished: false };
+const empty: AssignmentValues = { title: "", description: "", dueDate: "", points: 100, passScore: 50, isPublished: false };
 
 const AssignmentEditor = ({ courseId, assignmentId, initial = empty }: { courseId: string; assignmentId?: string; initial?: AssignmentValues }) => {
   const router = useRouter();
@@ -76,10 +77,15 @@ const AssignmentEditor = ({ courseId, assignmentId, initial = empty }: { courseI
           <span>Points</span>
           <Input type="number" min={1} max={1000} className="w-28" value={values.points || ""} onChange={(e) => set({ points: Number(e.target.value) })} />
         </label>
+        <label className="block space-y-2 text-sm font-medium">
+          <span>Pass mark (%)</span>
+          <Input type="number" min={1} max={100} className="w-28" value={values.passScore || ""} onChange={(e) => set({ passScore: Number(e.target.value) })} />
+        </label>
       </div>
       <label className="flex items-center gap-3 text-sm font-medium">
         <Switch checked={values.isPublished} onCheckedChange={(isPublished) => set({ isPublished })} /> Published
       </label>
+      <p className="text-sm text-muted-foreground">Once published, students must pass this to get the course certificate. It waits until you mark their work.</p>
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={isSaving}>Save assignment</Button>
         <Button type="button" variant="outline" onClick={() => router.push(listPath)}>Cancel</Button>

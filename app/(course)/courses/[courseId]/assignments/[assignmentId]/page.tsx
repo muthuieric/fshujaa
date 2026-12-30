@@ -22,6 +22,7 @@ const AssignmentPage = async (props: { params: Promise<{ courseId: string; assig
   if (!hasAccess) return redirect(overview);
 
   const submission = assignment.submissions[0];
+  const needed = Math.ceil((assignment.passScore * assignment.points) / 100);
   const due = assignment.dueAt?.toLocaleDateString(language === "sw" ? "sw-KE" : "en-KE", { dateStyle: "long", timeZone: "Africa/Nairobi" });
 
   return (
@@ -30,7 +31,7 @@ const AssignmentPage = async (props: { params: Promise<{ courseId: string; assig
       <div>
         <h1 className="text-2xl font-bold">{assignment.title}</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          {t("Points: {points}", { points: assignment.points })}{due && ` · ${t("Due {date}", { date: due })}`}
+          {t("Points: {points}", { points: assignment.points })}. {t("You need {count} to pass.", { count: needed })}{due && ` ${t("Due {date}", { date: due })}.`}
         </p>
       </div>
       <p className="whitespace-pre-wrap">{assignment.description}</p>
@@ -42,6 +43,9 @@ const AssignmentPage = async (props: { params: Promise<{ courseId: string; assig
               ? t("Your grade: {grade} out of {points}", { grade: submission.grade ?? 0, points: assignment.points })
               : t(submission.status === "RETURNED" ? "Your instructor asked for changes" : "Handed in. Waiting for your instructor.")}
           </p>
+          {submission.status === "RETURNED" && submission.grade !== null && (
+            <p>{t("You got {grade} out of {points}. Improve your work and hand it in again.", { grade: submission.grade, points: assignment.points })}</p>
+          )}
           {submission.feedback && submission.status !== "SUBMITTED" && <p className="text-sm whitespace-pre-wrap">{submission.feedback}</p>}
         </div>
       )}

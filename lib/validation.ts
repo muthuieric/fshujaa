@@ -32,6 +32,7 @@ export const assignmentSchema = z.object({
   description: z.string().trim().min(1, "Add instructions").max(10_000),
   dueAt: z.string().datetime({ offset: true }).nullable(),
   points: z.number().int().min(1, "Points must be 1 to 1000").max(1000, "Points must be 1 to 1000"),
+  passScore: z.number().int().min(1, "The pass mark must be 1 to 100").max(100, "The pass mark must be 1 to 100").default(50),
   isPublished: z.boolean(),
 });
 

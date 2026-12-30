@@ -26,6 +26,7 @@ const StudentsPage = async (props: { params: Promise<{ courseId: string }>; sear
       id: true,
       sections: { where: { isPublished: true }, select: { id: true } },
       quizzes: { where: { isPublished: true }, select: { id: true } },
+      assignments: { where: { isPublished: true }, select: { id: true } },
     },
   });
   if (!course) return redirect("/instructor/courses");
@@ -49,7 +50,7 @@ const StudentsPage = async (props: { params: Promise<{ courseId: string }>; sear
   });
 
   const studentIds = enrollments.map((item) => item.studentId);
-  const [names, progress, passes, certificates] = await Promise.all([
+  const [names, progress, passes, graded, certificates] = await Promise.all([
     getUserNames(studentIds),
     db.progress.findMany({
       where: { studentId: { in: studentIds }, sectionId: { in: course.sections.map((item) => item.id) }, isCompleted: true },
@@ -58,6 +59,10 @@ const StudentsPage = async (props: { params: Promise<{ courseId: string }>; sear
     db.attempt.findMany({
       where: { studentId: { in: studentIds }, quizId: { in: course.quizzes.map((item) => item.id) }, passed: true },
       distinct: ["studentId", "quizId"],
+      select: { studentId: true },
+    }),
+    db.submission.findMany({
+      where: { studentId: { in: studentIds }, assignmentId: { in: course.assignments.map((item) => item.id) }, status: "GRADED" },
       select: { studentId: true },
     }),
     db.certificate.findMany({ where: { studentId: { in: studentIds }, courseId }, select: { studentId: true } }),
@@ -79,6 +84,7 @@ const StudentsPage = async (props: { params: Promise<{ courseId: string }>; sear
                 <th className="py-2 pr-4">Joined</th>
                 <th className="py-2 pr-4 text-right">Lessons</th>
                 <th className="py-2 pr-4 text-right">Quizzes passed</th>
+                <th className="py-2 pr-4 text-right">Assignments passed</th>
                 <th className="py-2 pr-4">Last lesson finished</th>
                 <th className="py-2">Certificate</th>
               </tr>
@@ -93,6 +99,7 @@ const StudentsPage = async (props: { params: Promise<{ courseId: string }>; sear
                     <td className="py-2 pr-4">{day(item.enrolledAt)}</td>
                     <td className="py-2 pr-4 text-right tabular-nums">{lessons.length} of {course.sections.length}</td>
                     <td className="py-2 pr-4 text-right tabular-nums">{passes.filter((row) => row.studentId === item.studentId).length} of {course.quizzes.length}</td>
+                    <td className="py-2 pr-4 text-right tabular-nums">{graded.filter((row) => row.studentId === item.studentId).length} of {course.assignments.length}</td>
                     <td className="py-2 pr-4">{latest ? day(latest) : "Not started"}</td>
                     <td className="py-2">{certificates.some((row) => row.studentId === item.studentId) ? "Earned" : "Not yet"}</td>
                   </tr>

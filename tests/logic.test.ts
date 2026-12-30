@@ -56,9 +56,9 @@ test("Kenyan mobile numbers are tidied, others refused", () => {
 test("the next step is the first unfinished lesson, then an unpassed quiz", () => {
   const section = (id: string, isCompleted: boolean) => ({ id, title: id, progress: [{ isCompleted }] });
   const quiz = { id: "q", title: "Quiz", attempts: [] as { id: string }[] };
-  assert.equal(getNextStep({ id: "c", sections: [section("1", true), section("2", false)], quizzes: [quiz] })?.href, "/courses/c/sections/2");
-  assert.equal(getNextStep({ id: "c", sections: [section("1", true)], quizzes: [quiz] })?.href, "/courses/c/quizzes/q");
-  assert.equal(getNextStep({ id: "c", sections: [section("1", true)], quizzes: [{ ...quiz, attempts: [{ id: "x" }] }] }), null);
+  assert.equal(getNextStep({ id: "c", assignments: [], sections: [section("1", true), section("2", false)], quizzes: [quiz] })?.href, "/courses/c/sections/2");
+  assert.equal(getNextStep({ id: "c", assignments: [], sections: [section("1", true)], quizzes: [quiz] })?.href, "/courses/c/quizzes/q");
+  assert.equal(getNextStep({ id: "c", assignments: [], sections: [section("1", true)], quizzes: [{ ...quiz, attempts: [{ id: "x" }] }] }), null);
 });
 
 test("only genuine, recent Paystack webhooks are accepted", () => {
@@ -229,4 +229,16 @@ test("a course is only 100% when its quizzes are passed too", () => {
   assert.equal(getStepProgress({ sections: [...Array(299).fill(done), todo] }).percent, 99);
   assert.deepEqual(getStepProgress({ sections: [todo, done] }).steps, [false, true]);
   assert.equal(getStepProgress({ sections: [] }).percent, 0);
+});
+
+test("handed-in work isn't the next step, and only passed work finishes a course", () => {
+  const work = (status?: string) => ({ id: "w", title: "Project", submissions: status ? [{ status }] : [] });
+  const course = (status?: string) => ({ id: "c", sections: [{ id: "s", title: "S", progress: [{ isCompleted: true }] }], quizzes: [], assignments: [work(status)] });
+
+  assert.equal(getNextStep(course())?.href, "/courses/c/assignments/w");
+  assert.equal(getNextStep(course("RETURNED"))?.href, "/courses/c/assignments/w");
+  assert.equal(getNextStep(course("SUBMITTED")), null);
+  const waiting = getStepProgress(course("SUBMITTED"));
+  assert.deepEqual([waiting.percent, waiting.assignmentsLeft, waiting.assignmentsWaiting], [50, 0, 1]);
+  assert.equal(getStepProgress(course("GRADED")).percent, 100);
 });

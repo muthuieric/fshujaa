@@ -19,7 +19,7 @@ import { getLanguage, getT } from "@/lib/i18n/server";
 import { cleanHtml } from "@/lib/richText";
 import { siteUrl } from "@/lib/site";
 import { Progress } from "@/components/ui/progress";
-import { getNextStep, getStepProgress } from "@/lib/steps";
+import { assignmentSteps, getNextStep, getStepProgress } from "@/lib/steps";
 import { Button } from "@/components/ui/button";
 import ReadText from "@/components/custom/ReadText";
 import CourseReviews from "@/components/reviews/CourseReviews";
@@ -55,11 +55,7 @@ const CourseOverview = async (props: {
         select: { id: true, title: true, titleSw: true, isFree: true, progress: { where: { studentId: userId || "" }, select: { isCompleted: true } } },
       },
       announcements: { where: { published: true }, orderBy: { createdAt: "desc" }, take: 3 },
-      assignments: {
-        where: { isPublished: true },
-        orderBy: { createdAt: "asc" },
-        select: { id: true, title: true, submissions: { where: { studentId: userId || "" }, select: { status: true } } },
-      },
+      assignments: assignmentSteps(userId || ""),
       reviews: { where: { isVisible: true } },
       quizzes: {
         where: { isPublished: true },
@@ -94,14 +90,24 @@ const CourseOverview = async (props: {
   const upcomingClasses = getUpcoming(liveClasses);
   const nextStep = getNextStep(course);
   const progress = getStepProgress(course);
-  const { lessonsLeft, quizzesLeft } = progress;
+  const { lessonsLeft, quizzesLeft, assignmentsLeft, assignmentsWaiting } = progress;
   const left = [
     lessonsLeft > 0 && t(lessonsLeft === 1 ? "1 lesson" : "{count} lessons", { count: lessonsLeft }),
     quizzesLeft > 0 && t(quizzesLeft === 1 ? "1 quiz" : "{count} quizzes", { count: quizzesLeft }),
+    assignmentsLeft > 0 && t(assignmentsLeft === 1 ? "1 assignment" : "{count} assignments", { count: assignmentsLeft }),
   ].filter(Boolean).join(", ");
   const avgRating = course.reviews.length
     ? (course.reviews.reduce((a, r) => a + r.rating, 0) / course.reviews.length).toFixed(1)
     : null;
+
+  const certificateRule =
+    course.quizzes.length > 0 && course.assignments.length > 0
+      ? "Complete every lesson and pass every quiz and assignment to earn a certificate."
+      : course.assignments.length > 0
+        ? "Complete every lesson and pass every assignment to earn a certificate."
+        : course.quizzes.length > 0
+          ? "Complete every lesson and pass every quiz to earn a certificate."
+          : "Complete every lesson to earn a certificate.";
 
   const facts: [string, string][] = [
     [t("Level"), t(level?.name || "All levels")],
@@ -151,9 +157,7 @@ const CourseOverview = async (props: {
         <div className="flex flex-wrap items-center gap-3">
           <EnrollButton courseId={course.id} price={course.price} />
           {userId && <SaveCourseButton courseId={course.id} initial={!!saved} />}
-          <p className="text-muted-foreground">{t(course.quizzes.length > 0
-              ? "Complete every lesson and pass every quiz to earn a certificate."
-              : "Complete every lesson to earn a certificate.")}</p>
+          <p className="text-muted-foreground">{t(certificateRule)}</p>
         </div>
       )}
 
@@ -162,6 +166,7 @@ const CourseOverview = async (props: {
           <Progress value={progress.percent} className="h-2.5" aria-hidden="true" />
           <p className="font-bold">{t("{percent}% complete", { percent: progress.percent })}</p>
           {left && <p>{t("Left before your certificate: {list}", { list: left })}</p>}
+          {assignmentsWaiting > 0 && <p>{t(assignmentsWaiting === 1 ? "1 assignment is waiting for your instructor to mark it." : "{count} assignments are waiting for your instructor to mark them.", { count: assignmentsWaiting })}</p>}
         </div>
       )}
 
@@ -239,7 +244,7 @@ const CourseOverview = async (props: {
             >
               <span className="font-medium">{assignment.title}</span>
               <span className="text-muted-foreground">
-                {t({ SUBMITTED: "Handed in", GRADED: "Graded", RETURNED: "Needs changes" }[assignment.submissions[0]?.status as string] || "Not started")}
+                {t({ SUBMITTED: "Handed in", GRADED: "Passed", RETURNED: "Needs changes" }[assignment.submissions[0]?.status as string] || "Not started")}
               </span>
             </Link>
           ))}

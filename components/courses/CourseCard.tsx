@@ -13,6 +13,7 @@ interface CourseCardProps {
   course: Course & {
     sections: { id: string; progress?: { isCompleted: boolean }[] }[];
     quizzes?: { attempts: { id: string }[] }[];
+    assignments?: { submissions: { status: string }[] }[];
     level?: Level | null;
   };
 }

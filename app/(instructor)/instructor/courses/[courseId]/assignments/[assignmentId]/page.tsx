@@ -63,6 +63,7 @@ const AssignmentPage = async (props: { params: Promise<{ courseId: string; assig
                 description: assignment.description || "",
                 dueDate: assignment.dueAt ? assignment.dueAt.toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" }) : "",
                 points: assignment.points,
+                passScore: assignment.passScore,
                 isPublished: assignment.isPublished,
               }
             : undefined
@@ -84,7 +85,7 @@ const AssignmentPage = async (props: { params: Promise<{ courseId: string; assig
               </div>
               {item.content && <p className="text-sm whitespace-pre-wrap">{item.content}</p>}
               {item.fileUrl && <a href={item.fileUrl} target="_blank" rel="noopener noreferrer" className="text-sm underline">Open attached file</a>}
-              <GradeForm key={item.updatedAt.toISOString()} submissionId={item.id} points={assignment.points} grade={item.grade} feedback={item.feedback || ""} />
+              <GradeForm key={item.updatedAt.toISOString()} submissionId={item.id} points={assignment.points} passScore={assignment.passScore} grade={item.grade} feedback={item.feedback || ""} />
             </article>
           ))}
           <Pagination {...list} search={search} />

@@ -34,6 +34,14 @@ export async function hasPassedAllQuizzes(studentId: string, courseId: string) {
   return remaining === 0;
 }
 
+/** Work below the pass mark is sent back, so graded work has always passed. */
+export async function hasPassedAllAssignments(studentId: string, courseId: string) {
+  const remaining = await db.assignment.count({
+    where: { courseId, isPublished: true, submissions: { none: { studentId, status: "GRADED" } } },
+  });
+  return remaining === 0;
+}
+
 async function getDisplayName(userId: string) {
   const user = await (await clerkClient()).users.getUser(userId).catch(() => null);
   return user?.fullName || user?.username || null;
@@ -44,7 +52,8 @@ export async function issueCertificateIfEligible(studentId: string, courseId: st
   if (!access || !access.hasAccess || access.isInstructor) return null;
 
   const completion = await getCourseCompletion(studentId, courseId);
-  if (!completion.isComplete || !(await hasPassedAllQuizzes(studentId, courseId))) return null;
+  if (!completion.isComplete) return null;
+  if (!(await hasPassedAllQuizzes(studentId, courseId)) || !(await hasPassedAllAssignments(studentId, courseId))) return null;
 
   await db.enrollment.updateMany({
     where: { studentId, courseId, completedAt: null },

@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { ensureEnrollment } from "@/lib/learning";
+import { emailAbout } from "@/lib/eventEmail";
+import { createNotification } from "@/lib/notifications";
 import { submissionSchema } from "@/lib/validation";
 import { asUser } from "@/lib/asUser";
 import { errorResponse, HttpError } from "@/lib/api";
@@ -37,10 +39,18 @@ export async function POST(req: NextRequest) {
     const submission = await asUser(userId, async (tx) => {
       const existing = await tx.submission.findUnique({ where: key, select: { status: true } });
       if (existing?.status === "GRADED") throw new HttpError(400, "This work has already been graded");
-      return existing
-        ? tx.submission.update({ where: key, data, select: { id: true } })
-        : tx.submission.create({ data: { ...data, assignmentId, studentId: userId }, select: { id: true } });
+      const { id } = existing
+        ? await tx.submission.update({ where: key, data, select: { id: true } })
+        : await tx.submission.create({ data: { ...data, assignmentId, studentId: userId }, select: { id: true } });
+      return { id, wasWaiting: existing?.status === "SUBMITTED" };
     });
+
+    // Certificates wait for this, so tell the instructor. Small updates to unmarked work don't need a second message.
+    if (!submission.wasWaiting) {
+      const event = { title: "New work to mark", body: assignment.title, link: `/instructor/courses/${assignment.courseId}/assignments/${assignmentId}?status=SUBMITTED` };
+      await createNotification({ userId: access.course.instructorId, type: "COURSE_UPDATE", ...event });
+      emailAbout([access.course.instructorId], event);
+    }
     return NextResponse.json({ id: submission.id });
   } catch (err) {
     return errorResponse("SUBMISSIONS_POST", err);

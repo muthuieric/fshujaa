@@ -10,7 +10,7 @@ import Pagination from "@/components/custom/Pagination";
 import { auth } from "@clerk/nextjs/server";
 import { Button } from "@/components/ui/button";
 import { getT } from "@/lib/i18n/server";
-import { getNextStep } from "@/lib/steps";
+import { assignmentSteps, getNextStep } from "@/lib/steps";
 import { Award, CalendarDays, Route, UserRound, Users, WifiOff } from "lucide-react";
 import ContinueCard from "@/components/learning/ContinueCard";
 import Link from "next/link";
@@ -70,6 +70,7 @@ const LearningPage = async (props: { searchParams: SearchParams }) => {
       orderBy: { createdAt: "asc" },
       select: { id: true, title: true, attempts: { where: { studentId: userId, passed: true }, select: { id: true }, take: 1 } },
     },
+    assignments: assignmentSteps(userId),
   } satisfies Prisma.CourseInclude;
 
   let coursesWithProgress: any[] = [];

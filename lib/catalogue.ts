@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { assignmentSteps } from "@/lib/steps";
 import { contains, paginate, type Search } from "@/lib/listing";
 
 export const PAGE_SIZE = 24;
@@ -14,6 +15,7 @@ export const cardInclude = (userId: string | null) => ({
     select: { id: true, progress: { where: { studentId: userId || "" }, select: { isCompleted: true } } },
   },
   quizzes: { where: { isPublished: true }, select: { id: true, attempts: { where: { studentId: userId || "", passed: true }, select: { id: true }, take: 1 } } },
+  assignments: assignmentSteps(userId || ""),
 }) satisfies Prisma.CourseInclude;
 
 export async function getCatalogue(userId: string | null, categoryId: string | null, search: Search) {

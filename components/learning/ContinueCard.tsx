@@ -5,11 +5,11 @@ import { getT } from "@/lib/i18n/server";
 import { getStepProgress } from "@/lib/steps";
 import ProgressText from "@/components/learning/ProgressText";
 
-/** One block per lesson and quiz, until there are too many to see. */
+/** One block per step, until there are too many to see. */
 const MAX_BLOCKS = 20;
 
 interface ContinueCardProps {
-  course: { title: string; imageUrl: string | null; sections: { progress: { isCompleted: boolean }[] }[]; quizzes: { attempts: { id: string }[] }[] };
+  course: { title: string; imageUrl: string | null; sections: { progress: { isCompleted: boolean }[] }[]; quizzes: { attempts: { id: string }[] }[]; assignments: { submissions: { status: string }[] }[] };
   nextStep: { title: string; href: string };
 }
 

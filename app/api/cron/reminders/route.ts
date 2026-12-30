@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { translate, type Language } from "@/lib/i18n";
 import { channels, sendEmail, sendSms } from "@/lib/messaging";
 import { siteUrl } from "@/lib/site";
-import { getNextStep } from "@/lib/steps";
+import { assignmentSteps, getNextStep, getStepProgress } from "@/lib/steps";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -52,6 +52,10 @@ export async function GET(req: NextRequest) {
         SELECT 1 FROM "Attempt" a
         WHERE a."studentId" = e."studentId" AND a."submittedAt" > (now() AT TIME ZONE 'UTC') - interval '3 days'
       )
+      AND NOT EXISTS (
+        SELECT 1 FROM "Submission" w
+        WHERE w."studentId" = e."studentId" AND w."submittedAt" > (now() AT TIME ZONE 'UTC') - interval '3 days'
+      )
     ORDER BY e."studentId", e."enrolledAt" DESC
     LIMIT ${MAX_PER_RUN}`;
 
@@ -85,6 +89,7 @@ export async function GET(req: NextRequest) {
               orderBy: { createdAt: "asc" },
               select: { id: true, title: true, attempts: { where: { studentId, passed: true }, select: { id: true }, take: 1 } },
             },
+            assignments: assignmentSteps(studentId),
           },
         }),
         (await clerkClient()).users.getUser(studentId),
@@ -92,9 +97,8 @@ export async function GET(req: NextRequest) {
 
       const next = getNextStep(course);
       if (!next) continue;
-      const left =
-        course.sections.filter((s) => !s.progress.some((p) => p.isCompleted)).length +
-        course.quizzes.filter((q) => q.attempts.length === 0).length;
+      const { lessonsLeft, quizzesLeft, assignmentsLeft, assignmentsWaiting } = getStepProgress(course);
+      const left = lessonsLeft + quizzesLeft + assignmentsLeft + assignmentsWaiting;
 
       const language = settings.language as Language;
       const t = (text: string, values?: Record<string, string | number>) => translate(language, text, values);

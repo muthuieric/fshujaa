@@ -2,9 +2,9 @@ import { getLanguage, getT } from "@/lib/i18n/server";
 import { db } from "@/lib/db";
 import { Course, Section } from "@prisma/client";
 import { getCourseAccess, isFreeCourse } from "@/lib/access";
-import { CheckCircle, ClipboardList, Lock } from "lucide-react";
+import { CheckCircle, ClipboardList, FilePenLine, Lock } from "lucide-react";
 import Link from "next/link";
-import { getStepProgress } from "@/lib/steps";
+import { assignmentSteps, getStepProgress } from "@/lib/steps";
 import NavLink from "@/components/layout/NavLink";
 import { Progress } from "../ui/progress";
 
@@ -21,6 +21,7 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
   let certificate: any = null;
   let hasAccess = false;
   let quizzes: { id: string; title: string; attempts: { id: string }[] }[] = [];
+  let assignments: { id: string; title: string; submissions: { status: string }[] }[] = [];
   try {
     hasAccess = (await getCourseAccess(studentId, course)).hasAccess;
     publishedSections = await db.section.findMany({
@@ -42,6 +43,7 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
         attempts: { where: { studentId: studentId || "", passed: true }, select: { id: true }, take: 1 },
       },
     });
+    assignments = await db.assignment.findMany({ ...assignmentSteps(studentId || ""), where: { courseId: course.id, isPublished: true } });
     certificate = await db.certificate.findUnique({
       where: { studentId_courseId: { studentId: studentId || "", courseId: course.id } },
     }).catch(() => null);
@@ -52,6 +54,7 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
   const progress = getStepProgress({
     sections: publishedSections.map(({ id }) => ({ progress: [{ isCompleted: completedIds.has(id) }] })),
     quizzes,
+    assignments,
   });
 
   const item = "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 leading-snug hover:bg-wall";
@@ -104,6 +107,23 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
                       <ClipboardList aria-hidden="true" className="h-5 w-5 shrink-0 text-muted-foreground" />
                     )}
                     {quiz.title}
+                    {!hasAccess && lock}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          )}
+          {assignments.length > 0 && (
+            <ul className="space-y-0.5 border-t pt-2">
+              {assignments.map((assignment) => (
+                <li key={assignment.id}>
+                  <NavLink href={`/courses/${course.id}/assignments/${assignment.id}`} className={item} activeClassName={active}>
+                    {assignment.submissions[0]?.status === "GRADED" ? (
+                      <CheckCircle className="h-5 w-5 shrink-0 text-green-700" aria-label={t("Passed")} />
+                    ) : (
+                      <FilePenLine aria-hidden="true" className="h-5 w-5 shrink-0 text-muted-foreground" />
+                    )}
+                    {assignment.title}
                     {!hasAccess && lock}
                   </NavLink>
                 </li>
