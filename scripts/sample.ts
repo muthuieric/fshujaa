@@ -5,7 +5,8 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import { config } from "dotenv";
 import { mainAdminEmails } from "@/lib/adminEmails";
-import { addSampleData } from "@/lib/sampleData/add";
+import { addCourse, addSampleData } from "@/lib/sampleData/add";
+import { laterCourses } from "@/lib/sampleData/courses";
 
 config({ path: [".env.local", ".env"], quiet: true });
 
@@ -32,6 +33,21 @@ async function findAdmin() {
   throw new Error("Nobody has signed up with an email in ADMIN_EMAILS yet. Sign up on the site, then run this again.");
 }
 
+/** Courses written since the first time. Each is added once, and none after the admin has removed the sample data. */
+async function addLaterCourses(db: PrismaClient) {
+  const log = await db.auditLog.findMany({ where: { action: { in: ["sample.added", "sample.removed"] } }, select: { action: true, detail: true } });
+  if (log.some((entry) => entry.action === "sample.removed")) return console.log("The sample data was removed, so nothing was added.");
+
+  for (const item of laterCourses) {
+    const detail = `Course: ${item.course.title}`;
+    if (log.some((entry) => entry.detail === detail)) continue;
+    const adminId = await findAdmin();
+    await addCourse(db, adminId, item);
+    await db.auditLog.create({ data: { actorId: adminId, action: "sample.added", detail } });
+    console.log(`Added "${item.course.title}".`);
+  }
+}
+
 async function main() {
   const url = process.env.DATABASE_URL || "";
   if (!isLive && (!URL.canParse(url) || !["localhost", "127.0.0.1"].includes(new URL(url).hostname))) {
@@ -41,12 +57,15 @@ async function main() {
   try {
     // Once is enough on the live site: anything the admin removes should stay removed
     if (isLive && (await db.auditLog.count({ where: { action: { in: ["sample.added", "sample.removed"] } } })) > 0) {
-      console.log("Sample data was already added once, so nothing was changed.");
+      await addLaterCourses(db);
       return;
     }
     const adminId = await findAdmin();
     await addSampleData(db, adminId);
-    if (isLive) await db.auditLog.create({ data: { actorId: adminId, action: "sample.added", detail: "Sample courses and items, when the site was deployed" } });
+    if (isLive) {
+      const details = ["Sample courses and items, when the site was deployed", ...laterCourses.map((item) => `Course: ${item.course.title}`)];
+      await db.auditLog.createMany({ data: details.map((detail) => ({ actorId: adminId, action: "sample.added", detail })) });
+    }
     console.log("Sample data added. See it under Courses, or remove it under Admin, Courses.");
   } finally {
     await db.$disconnect();

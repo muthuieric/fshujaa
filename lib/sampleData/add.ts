@@ -15,7 +15,7 @@ function nextSaturday(now: Date) {
   return date;
 }
 
-async function addCourse(db: PrismaClient, instructorId: string, { course, lessons, quiz, assignment }: SampleCourse) {
+export async function addCourse(db: PrismaClient, instructorId: string, { course, lessons, quiz, assignment }: SampleCourse) {
   if (await db.course.findUnique({ where: { id: course.id }, select: { id: true } })) return;
   const [subCategory, level] = await Promise.all([
     db.subCategory.findFirst({ where: { name: course.subCategory, category: { name: course.category } } }),
@@ -118,7 +118,7 @@ export async function addSampleData(db: PrismaClient, adminId: string) {
     },
   });
   await db.notification.createMany({
-    data: [{ id: ids.notification, userId: adminId, type: "COURSE_UPDATE", title: "Your site has sample data", body: "Five free courses are live. You can remove the sample data under Admin, Courses.", link: "/admin/courses?status=live" }],
+    data: [{ id: ids.notification, userId: adminId, type: "COURSE_UPDATE", title: "Your site has sample data", body: "The free sample courses are live. You can remove the sample data under Admin, Courses.", link: "/admin/courses?status=live" }],
     skipDuplicates: true,
   });
   if ((await db.contact.count({ where: { email: SAMPLE_EMAIL } })) === 0) {
