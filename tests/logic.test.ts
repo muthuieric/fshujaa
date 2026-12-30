@@ -18,7 +18,7 @@ import { toKenyanMobile } from "@/lib/phone";
 import { gradeQuiz, quizSchema } from "@/lib/quiz";
 import { quiz as sampleQuiz, lessons as sampleLessons } from "../scripts/sample/first-web-page";
 import { cleanHtml } from "@/lib/richText";
-import { getNextStep } from "@/lib/steps";
+import { getNextStep, getStepProgress } from "@/lib/steps";
 import { liveClassSchema, submissionSchema } from "@/lib/validation";
 
 const questions = [
@@ -214,4 +214,19 @@ test("error reports keep the reason and drop email addresses", () => {
   const err = Object.assign(new Error("Invalid call\n\n  data for amina@example.com\nCan't reach amina@example.com"), { code: "P1001" });
   assert.equal(describeError(err), "Error P1001: Can't reach [email]");
   assert.equal(describeError("text"), "Unknown error");
+});
+
+test("a course is only 100% when its quizzes are passed too", () => {
+  const done = { progress: [{ isCompleted: true }] };
+  const todo = { progress: [] };
+  const passed = { attempts: [{ id: "a" }] };
+
+  const waiting = getStepProgress({ sections: [done, done], quizzes: [{ attempts: [] }] });
+  assert.equal(waiting.percent, 66);
+  assert.equal(waiting.quizzesLeft, 1);
+  assert.equal(getStepProgress({ sections: [done, done], quizzes: [passed] }).percent, 100);
+  // Never rounded up to 100
+  assert.equal(getStepProgress({ sections: [...Array(299).fill(done), todo] }).percent, 99);
+  assert.deepEqual(getStepProgress({ sections: [todo, done] }).steps, [false, true]);
+  assert.equal(getStepProgress({ sections: [] }).percent, 0);
 });

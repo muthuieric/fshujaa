@@ -1,4 +1,4 @@
-import { auth, clerkClient } from "@clerk/nextjs/server";
+import { clerkClient } from "@clerk/nextjs/server";
 import type { Course, Level } from "@prisma/client";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,21 +6,24 @@ import { Progress } from "@/components/ui/progress";
 import { isFreeCourse } from "@/lib/access";
 import { formatPrice } from "@/lib/formatPrice";
 import { getT } from "@/lib/i18n/server";
+import { getStepProgress } from "@/lib/steps";
+import ProgressText from "@/components/learning/ProgressText";
 
 interface CourseCardProps {
   course: Course & {
-    sections: { id: string; progress?: { isCompleted: boolean; studentId: string }[] }[];
+    sections: { id: string; progress?: { isCompleted: boolean }[] }[];
+    quizzes?: { attempts: { id: string }[] }[];
     level?: Level | null;
   };
 }
 
 /** Small and wide on phones, so several fit on a screen. Taller on bigger screens. */
 const CourseCard = async ({ course }: CourseCardProps) => {
-  const [t, { userId }, clerk] = await Promise.all([getT(), auth(), clerkClient()]);
+  const [t, clerk] = await Promise.all([getT(), clerkClient()]);
   // A deleted account shouldn't take the whole page down
   const instructor = await clerk.users.getUser(course.instructorId).catch(() => null);
   const total = course.sections.length;
-  const done = course.sections.filter((section) => section.progress?.some((item) => item.isCompleted && item.studentId === userId)).length;
+  const progress = getStepProgress(course);
 
   return (
     <Link href={`/courses/${course.id}/overview`} className="group flex overflow-hidden rounded-md border bg-card hover:border-paint sm:flex-col">
@@ -41,10 +44,10 @@ const CourseCard = async ({ course }: CourseCardProps) => {
           </span>
           <span className={isFreeCourse(course) ? "rounded-sm bg-sun px-2 py-0.5 font-bold" : "font-bold"}>{isFreeCourse(course) ? t("Free") : formatPrice(course.price!)}</span>
         </div>
-        {done > 0 && (
+        {progress.percent > 0 && (
           <div className="space-y-1 pt-1">
-            <Progress value={(done / total) * 100} className="h-2" aria-hidden="true" />
-            <p className="text-sm">{t("{done} of {total} lessons completed", { done, total })}</p>
+            <Progress value={progress.percent} className="h-2" aria-hidden="true" />
+            <p className="text-sm"><ProgressText progress={progress} /></p>
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 // Keeps the offline page and its code on the device. Pages, videos and personal data are never cached:
 // lessons are only kept when a student presses "Save for offline".
-const CACHE = "fshujaa-v1";
+const CACHE = "fshujaa-v2";
 const OFFLINE_URL = "/offline";
 
 async function refreshOfflinePage() {

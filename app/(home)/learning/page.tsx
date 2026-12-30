@@ -55,9 +55,26 @@ const LearningPage = async (props: { searchParams: SearchParams }) => {
   };
   const where: Prisma.CourseWhereInput = { AND: [joined, status === "finished" ? certificate : status === "active" ? { NOT: certificate } : {}] };
 
+  const include = {
+    category: true,
+    subCategory: true,
+    level: true,
+    certificates: { where: { studentId: userId } },
+    sections: {
+      where: { isPublished: true },
+      orderBy: { position: "asc" },
+      select: { id: true, title: true, progress: { where: { studentId: userId } } },
+    },
+    quizzes: {
+      where: { isPublished: true },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, title: true, attempts: { where: { studentId: userId, passed: true }, select: { id: true }, take: 1 } },
+    },
+  } satisfies Prisma.CourseInclude;
+
   let coursesWithProgress: any[] = [];
+  let lastCourse: any = null;
   let joinedCount = 0;
-  let lastCourseId: string | undefined;
   let list = paginate(0, search.page, PAGE_SIZE);
   let saved: Awaited<ReturnType<typeof getRecommended>> = [];
   let recommended: Awaited<ReturnType<typeof getRecommended>> = [];
@@ -76,31 +93,24 @@ const LearningPage = async (props: { searchParams: SearchParams }) => {
       const list = paginate(await tx.course.count({ where }), search.page, PAGE_SIZE);
       const courses = await tx.course.findMany({
         where,
-        include: {
-          category: true,
-          subCategory: true,
-          level: true,
-          certificates: { where: { studentId: userId } },
-          sections: {
-            where: { isPublished: true },
-            orderBy: { position: "asc" },
-            select: { id: true, title: true, progress: { where: { studentId: userId } } },
-          },
-          quizzes: {
-            where: { isPublished: true },
-            orderBy: { createdAt: "asc" },
-            select: { id: true, title: true, attempts: { where: { studentId: userId, passed: true }, select: { id: true }, take: 1 } },
-          },
-        },
+        include,
         orderBy: [sort === "title" ? { title: "asc" } : { createdAt: "desc" }, { id: "asc" }],
         skip: list.skip,
         take: list.take,
       });
-      const last = await tx.progress.findFirst({ where: { studentId: userId, completedAt: { not: null } }, orderBy: { completedAt: "desc" }, select: { section: { select: { courseId: true } } } });
-      return { joinedCount, list, courses, lastCourseId: last?.section.courseId };
+      // Looked up by itself, because it may not be on this page of the list
+      const last = isFirstPage
+        ? await tx.progress.findFirst({
+            where: { studentId: userId, openedAt: { not: null }, section: { course: joined } },
+            orderBy: { openedAt: "desc" },
+            select: { section: { select: { courseId: true } } },
+          })
+        : null;
+      const lastCourse = last && (await tx.course.findUnique({ where: { id: last.section.courseId }, include }));
+      return { joinedCount, list, courses, lastCourse };
     });
     joinedCount = mine.joinedCount;
-    lastCourseId = mine.lastCourseId;
+    lastCourse = mine.lastCourse;
     list = mine.list;
     coursesWithProgress = mine.courses;
   } catch (err) {
@@ -109,8 +119,9 @@ const LearningPage = async (props: { searchParams: SearchParams }) => {
   }
 
   const withNextStep = coursesWithProgress.map((course) => ({ course, nextStep: getNextStep(course) }));
-  // The course they last worked on, or the newest one they haven't finished
-  const current = isFirstPage ? withNextStep.find(({ course, nextStep }) => course.id === lastCourseId && nextStep) || withNextStep.find(({ nextStep }) => nextStep) : undefined;
+  // The course they last opened a lesson in, or the newest one they haven't finished
+  const lastStep = lastCourse && getNextStep(lastCourse);
+  const current = lastStep ? { course: lastCourse, nextStep: lastStep } : isFirstPage ? withNextStep.find(({ nextStep }) => nextStep) : undefined;
 
   return (
     <div className="mx-auto max-w-[1200px] space-y-10 px-4 py-8 md:px-8">

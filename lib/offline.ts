@@ -1,4 +1,4 @@
-export type SavedLesson = { id: string; course: string; title: string; text: string; savedAt: string };
+export type SavedLesson = { id: string; course: string; title: string; text: string; savedAt: string; courseId?: string; studentId?: string; isCompleted?: boolean };
 
 const KEY = "fs-offline-lessons";
 

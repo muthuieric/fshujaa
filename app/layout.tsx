@@ -4,6 +4,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 
 import "./globals.css";
 import RegisterServiceWorker from "@/components/pwa/RegisterServiceWorker";
+import SyncProgress from "@/components/pwa/SyncProgress";
 import { LanguageProvider } from "@/lib/i18n/client";
 import { getLanguage } from "@/lib/i18n/server";
 import ToasterProvider from "@/components/providers/ToasterProvider";
@@ -32,6 +33,7 @@ export default async function RootLayout({
             {children}
           </LanguageProvider>
           <RegisterServiceWorker />
+          <SyncProgress />
         </body>
       </html>
     </ClerkProvider>

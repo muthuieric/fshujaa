@@ -4,6 +4,7 @@ import { Course, Section } from "@prisma/client";
 import { getCourseAccess, isFreeCourse } from "@/lib/access";
 import { CheckCircle, ClipboardList, Lock } from "lucide-react";
 import Link from "next/link";
+import { getStepProgress } from "@/lib/steps";
 import NavLink from "@/components/layout/NavLink";
 import { Progress } from "../ui/progress";
 
@@ -48,9 +49,10 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
     console.log("[CourseSideBar]", err);
   }
 
-  const progressPercentage = publishedSections.length
-    ? (completedIds.size / publishedSections.length) * 100
-    : 0;
+  const progress = getStepProgress({
+    sections: publishedSections.map(({ id }) => ({ progress: [{ isCompleted: completedIds.has(id) }] })),
+    quizzes,
+  });
 
   const item = "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 leading-snug hover:bg-wall";
   const active = "bg-wall font-bold text-rust";
@@ -63,8 +65,8 @@ const CourseSideBar = async ({ course, studentId }: CourseSideBarProps) => {
           <p className="text-lg font-extrabold leading-tight">{course.title}</p>
           {studentId && (
             <div className="space-y-1.5">
-              <Progress value={progressPercentage} className="h-2" />
-              <p>{t("{percent}% complete", { percent: Math.round(progressPercentage) })}</p>
+              <Progress value={progress.percent} className="h-2" />
+              <p>{t("{percent}% complete", { percent: progress.percent })}</p>
             </div>
           )}
           {certificate && (

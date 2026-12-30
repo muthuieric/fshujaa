@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuth } from "@clerk/nextjs";
 import { Download, WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -7,7 +8,19 @@ import toast from "react-hot-toast";
 import { useT } from "@/lib/i18n/client";
 import { htmlToText, readLessons, writeLessons } from "@/lib/offline";
 
-const LessonNotes = ({ id, course, title, html }: { id: string; course: string; title: string; html: string }) => {
+interface LessonNotesProps {
+  id: string;
+  courseId: string;
+  course: string;
+  title: string;
+  html: string;
+  isCompleted: boolean;
+  /** False on a free preview, where there's no progress to keep. */
+  canComplete: boolean;
+}
+
+const LessonNotes = ({ id, courseId, course, title, html, isCompleted, canComplete }: LessonNotesProps) => {
+  const { userId } = useAuth();
   const t = useT();
   const [isSaved, setIsSaved] = useState(false);
 
@@ -25,7 +38,7 @@ const LessonNotes = ({ id, course, title, html }: { id: string; course: string; 
 
   const toggleSaved = () => {
     const others = readLessons().filter((lesson) => lesson.id !== id);
-    const next = isSaved ? others : [...others, { id, course, title, text: htmlToText(html), savedAt: new Date().toISOString() }];
+    const next = isSaved ? others : [...others, { id, course, title, text: htmlToText(html), savedAt: new Date().toISOString(), isCompleted, ...(canComplete && userId ? { courseId, studentId: userId } : {}) }];
     if (!writeLessons(next)) return toast.error(t("There's no space left to save this lesson."));
     setIsSaved(!isSaved);
     toast.success(t(isSaved ? "Removed from this device" : "Saved. You can read it without internet."));

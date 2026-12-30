@@ -48,6 +48,10 @@ export async function GET(req: NextRequest) {
         SELECT 1 FROM "Progress" p
         WHERE p."studentId" = e."studentId" AND p."completedAt" > (now() AT TIME ZONE 'UTC') - interval '3 days'
       )
+      AND NOT EXISTS (
+        SELECT 1 FROM "Attempt" a
+        WHERE a."studentId" = e."studentId" AND a."submittedAt" > (now() AT TIME ZONE 'UTC') - interval '3 days'
+      )
     ORDER BY e."studentId", e."enrolledAt" DESC
     LIMIT ${MAX_PER_RUN}`;
 

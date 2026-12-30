@@ -94,3 +94,8 @@ export const profileSchema = z.object({
   portfolioUrl: z.union([z.literal(""), httpsUrl("Paste the full link, starting with https://")]),
   isPublic: z.boolean(),
 });
+
+/** `completedAt` and `studentId` are sent only for a lesson finished offline and saved later. */
+export const lessonProgressSchema = z.object({ isCompleted: z.boolean(), completedAt: z.coerce.date().optional(), studentId: z.string().optional() });
+
+export const lessonPositionSchema = z.object({ videoSeconds: z.number().int().min(0).max(86_400).optional() });

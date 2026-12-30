@@ -18,9 +18,8 @@ export const getPerformance = async (userId: string) => {
   const courses = await db.course.findMany({
     where: { instructorId: userId },
     include: {
-      enrollments: true,
+      enrollments: { select: { completedAt: true } },
       reviews: true,
-      sections: { where: { isPublished: true }, select: { id: true } },
     },
   });
 
@@ -51,17 +50,8 @@ export const getPerformance = async (userId: string) => {
           ).toFixed(2)
         );
 
-  let completedEnrollments = 0;
-  for (const course of courses) {
-    const sectionIds = course.sections.map((s) => s.id);
-    if (sectionIds.length === 0) continue;
-    for (const enr of course.enrollments) {
-      const done = await db.progress.count({
-        where: { studentId: enr.studentId, isCompleted: true, sectionId: { in: sectionIds } },
-      });
-      if (done === sectionIds.length) completedEnrollments += 1;
-    }
-  }
+  // The day a student finished is kept, so adding a lesson later doesn't undo it
+  const completedEnrollments = courses.reduce((acc, c) => acc + c.enrollments.filter((item) => item.completedAt).length, 0);
   const completionRate = totalEnrollments === 0 ? 0 : Math.round((completedEnrollments / totalEnrollments) * 100);
 
   return {

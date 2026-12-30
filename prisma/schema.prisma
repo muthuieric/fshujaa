@@ -228,6 +228,9 @@ model Progress {
   studentId   String
   isCompleted Boolean   @default(false)
   completedAt DateTime?
+  openedAt    DateTime?
+  // Where they stopped the lesson's video
+  videoSeconds Int       @default(0)
 
   sectionId String
   section   Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
@@ -237,6 +240,7 @@ model Progress {
 
   @@unique([studentId, sectionId])
   @@index([sectionId])
+  @@index([studentId, openedAt])
 }
 
 model Purchase {

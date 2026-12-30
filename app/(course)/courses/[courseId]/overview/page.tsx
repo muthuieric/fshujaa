@@ -18,7 +18,8 @@ import { DEFAULT_PASS_SCORE } from "@/lib/quiz";
 import { getLanguage, getT } from "@/lib/i18n/server";
 import { cleanHtml } from "@/lib/richText";
 import { siteUrl } from "@/lib/site";
-import { getNextStep } from "@/lib/steps";
+import { Progress } from "@/components/ui/progress";
+import { getNextStep, getStepProgress } from "@/lib/steps";
 import { Button } from "@/components/ui/button";
 import ReadText from "@/components/custom/ReadText";
 import CourseReviews from "@/components/reviews/CourseReviews";
@@ -92,6 +93,12 @@ const CourseOverview = async (props: {
   ]);
   const upcomingClasses = getUpcoming(liveClasses);
   const nextStep = getNextStep(course);
+  const progress = getStepProgress(course);
+  const { lessonsLeft, quizzesLeft } = progress;
+  const left = [
+    lessonsLeft > 0 && t(lessonsLeft === 1 ? "1 lesson" : "{count} lessons", { count: lessonsLeft }),
+    quizzesLeft > 0 && t(quizzesLeft === 1 ? "1 quiz" : "{count} quizzes", { count: quizzesLeft }),
+  ].filter(Boolean).join(", ");
   const avgRating = course.reviews.length
     ? (course.reviews.reduce((a, r) => a + r.rating, 0) / course.reviews.length).toFixed(1)
     : null;
@@ -147,6 +154,14 @@ const CourseOverview = async (props: {
           <p className="text-muted-foreground">{t(course.quizzes.length > 0
               ? "Complete every lesson and pass every quiz to earn a certificate."
               : "Complete every lesson to earn a certificate.")}</p>
+        </div>
+      )}
+
+      {isEnrolled && !certificate && (
+        <div className="max-w-md space-y-2">
+          <Progress value={progress.percent} className="h-2.5" aria-hidden="true" />
+          <p className="font-bold">{t("{percent}% complete", { percent: progress.percent })}</p>
+          {left && <p>{t("Left before your certificate: {list}", { list: left })}</p>}
         </div>
       )}
 

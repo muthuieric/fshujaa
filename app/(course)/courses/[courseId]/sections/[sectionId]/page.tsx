@@ -72,7 +72,7 @@ const SectionDetailsPage = async (props: {
     db.resource.findMany({ where: { sectionId } }),
     asUser(userId, (tx) =>
       Promise.all([
-        tx.progress.findUnique({ where: { studentId_sectionId: { studentId: userId, sectionId } }, select: { isCompleted: true } }),
+        tx.progress.findUnique({ where: { studentId_sectionId: { studentId: userId, sectionId } }, select: { isCompleted: true, videoSeconds: true } }),
         tx.lessonNote.findUnique({ where: { studentId_sectionId: { studentId: userId, sectionId } }, select: { body: true } }),
       ])
     ),
@@ -94,6 +94,7 @@ const SectionDetailsPage = async (props: {
       playbackId={muxData?.playbackId}
       resources={resources}
       isCompleted={!!progress?.isCompleted}
+      videoSeconds={progress?.videoSeconds || 0}
       aiEnabled={aiEnabled()}
       note={note?.body || ""}
     />

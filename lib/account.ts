@@ -8,7 +8,7 @@ export async function exportAccount(userId: string) {
   const own = { where: { studentId: userId } };
   const data = await asUser(userId, async (tx) => ({
     enrollments: await tx.enrollment.findMany({ ...own, select: { courseId: true, enrolledAt: true, completedAt: true } }),
-    progress: await tx.progress.findMany({ ...own, select: { sectionId: true, isCompleted: true, completedAt: true } }),
+    progress: await tx.progress.findMany({ ...own, select: { sectionId: true, isCompleted: true, completedAt: true, openedAt: true, videoSeconds: true } }),
     quizAttempts: await tx.attempt.findMany({ ...own, select: { quizId: true, score: true, passed: true, submittedAt: true, answers: true } }),
     submissions: await tx.submission.findMany({
       ...own,

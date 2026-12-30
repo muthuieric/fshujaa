@@ -13,6 +13,8 @@ import CourseDiscussions from "@/components/discussions/CourseDiscussions";
 import CodePractice from "@/components/learning/CodePractice";
 import PrivateNote from "@/components/learning/PrivateNote";
 import LessonNotes from "@/components/sections/LessonNotes";
+import LessonOpened from "@/components/sections/LessonOpened";
+import { savePosition } from "@/lib/savePosition";
 import LessonVideo from "@/components/sections/LessonVideo";
 import { useT } from "@/lib/i18n/client";
 import { errorMessage } from "@/lib/errorMessage";
@@ -25,11 +27,12 @@ interface SectionsDetailsProps {
   playbackId?: string | null;
   resources: Resource[];
   isCompleted: boolean;
+  videoSeconds: number;
   aiEnabled: boolean;
   note: string;
 }
 
-const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, isCompleted, aiEnabled, note }: SectionsDetailsProps) => {
+const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, isCompleted, videoSeconds, aiEnabled, note }: SectionsDetailsProps) => {
   const t = useT();
   const [summary, setSummary] = useState(section.summary || "");
   const [loading, setLoading] = useState(false);
@@ -61,10 +64,18 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
           <SectionMenu course={course} />
         </div>
         <h1 className="text-3xl font-extrabold leading-tight md:text-4xl">{section.title}</h1>
-        <LessonNotes id={section.id} course={course.title} title={section.title} html={section.html} />
+        <LessonNotes id={section.id} courseId={course.id} course={course.title} title={section.title} html={section.html} isCompleted={isCompleted} canComplete={hasAccess} />
       </header>
 
-      <LessonVideo playbackId={playbackId} youtubeUrl={section.youtubeUrl} title={section.title} />
+      {hasAccess && <LessonOpened courseId={course.id} sectionId={section.id} />}
+      <LessonVideo
+        key={`video-${section.id}`}
+        playbackId={playbackId}
+        youtubeUrl={section.youtubeUrl}
+        title={section.title}
+        startAt={videoSeconds}
+        onPosition={hasAccess ? (seconds) => savePosition(course.id, section.id, seconds) : undefined}
+      />
 
       {section.transcript && (
         <details className="border rounded-lg p-4 max-w-[800px]">

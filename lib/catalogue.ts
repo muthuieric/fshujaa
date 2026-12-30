@@ -11,8 +11,9 @@ export const cardInclude = (userId: string | null) => ({
   sections: {
     where: { isPublished: true },
     // Only this student's own progress
-    select: { id: true, progress: { where: { studentId: userId || "" }, select: { isCompleted: true, studentId: true } } },
+    select: { id: true, progress: { where: { studentId: userId || "" }, select: { isCompleted: true } } },
   },
+  quizzes: { where: { isPublished: true }, select: { id: true, attempts: { where: { studentId: userId || "", passed: true }, select: { id: true }, take: 1 } } },
 }) satisfies Prisma.CourseInclude;
 
 export async function getCatalogue(userId: string | null, categoryId: string | null, search: Search) {
