@@ -1,56 +1,60 @@
-// Adds a finished sample course to the site on your own computer: npm run sample
-// It belongs to the admin, so sign up on the site first.
-import { copyFileSync, mkdirSync } from "node:fs";
-import { dirname } from "node:path";
+// Fills the site with sample courses and items: npm run sample
+// They belong to the admin, so sign up on the site first.
+// The live site runs this once by itself, as part of scripts/prepare-live.mjs.
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import { config } from "dotenv";
-import { addStarterCourse, starterPicture } from "@/lib/starterCourse/add";
-import { course } from "@/lib/starterCourse/content";
+import { mainAdminEmails } from "@/lib/adminEmails";
+import { addSampleData } from "@/lib/sampleData/add";
 
 config({ path: [".env.local", ".env"], quiet: true });
 
-const stop = (message: string) => {
-  console.error(`\n${message}\n`);
-  process.exit(1);
-};
+const isLive = process.env.VERCEL_ENV === "production";
 
+type ClerkUser = { id: string; email_addresses?: { email_address: string; verification?: { status: string } | null }[] };
+
+/** The first main admin who has signed up with an address they've confirmed. */
 async function findAdmin() {
-  const email = (process.env.ADMIN_EMAILS || "").split(",")[0].trim().toLowerCase();
   const key = process.env.CLERK_SECRET_KEY;
-  if (!email || !key) return stop("Add ADMIN_EMAILS and CLERK_SECRET_KEY to .env.local first.");
+  const emails = mainAdminEmails();
+  if (emails.length === 0 || !key) throw new Error("ADMIN_EMAILS and CLERK_SECRET_KEY aren't both set.");
 
-  const res = await fetch(`${process.env.CLERK_API_URL || "https://api.clerk.com"}/v1/users?email_address=${encodeURIComponent(email)}`, {
-    headers: { Authorization: `Bearer ${key}` },
-  });
-  if (!res.ok) return stop(`Clerk refused the request (${res.status}). Check that CLERK_SECRET_KEY is right.`);
-  const [user] = (await res.json()) as { id: string }[];
-  return user ? user.id : stop(`Nobody has signed up as ${email} yet. Run npm run dev, sign up on the site, then run this again.`);
+  for (const email of emails) {
+    const res = await fetch(`${process.env.CLERK_API_URL || "https://api.clerk.com"}/v1/users?email_address=${encodeURIComponent(email)}`, {
+      headers: { Authorization: `Bearer ${key}` },
+    });
+    if (!res.ok) throw new Error(`Clerk refused the request (${res.status}). Check that CLERK_SECRET_KEY is right.`);
+    const user = ((await res.json()) as ClerkUser[]).find((item) =>
+      item.email_addresses?.some((address) => address.email_address.toLowerCase() === email && address.verification?.status === "verified")
+    );
+    if (user) return user.id;
+  }
+  throw new Error("Nobody has signed up with an email in ADMIN_EMAILS yet. Sign up on the site, then run this again.");
 }
 
 async function main() {
   const url = process.env.DATABASE_URL || "";
-  if (!URL.canParse(url) || !["localhost", "127.0.0.1"].includes(new URL(url).hostname)) {
-    return stop("This only runs on the database on your own computer. Run npm run setup first.");
+  if (!isLive && (!URL.canParse(url) || !["localhost", "127.0.0.1"].includes(new URL(url).hostname))) {
+    throw new Error("This only runs on the database on your own computer. Run npm run setup first.");
   }
-  const instructorId = await findAdmin();
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
-
   try {
-    if (await db.course.findUnique({ where: { id: course.id } })) {
-      console.log("The sample course is already there, so nothing was changed.");
+    // Once is enough on the live site: anything the admin removes should stay removed
+    if (isLive && (await db.auditLog.count({ where: { action: { in: ["sample.added", "sample.removed"] } } })) > 0) {
+      console.log("Sample data was already added once, so nothing was changed.");
       return;
     }
-    mkdirSync(`.local-files/${dirname(starterPicture)}`, { recursive: true });
-    copyFileSync("public/web_development.jpg", `.local-files/${starterPicture}`);
-    if (!(await addStarterCourse(db, instructorId, `/api/files/${starterPicture}`))) return stop("The categories are missing. Run npm run setup first.");
-    console.log(`\nAdded "${course.title}".\nRead it at http://localhost:3000/courses/${course.id}/overview\nEdit it at http://localhost:3000/instructor/courses\n`);
+    const adminId = await findAdmin();
+    await addSampleData(db, adminId);
+    if (isLive) await db.auditLog.create({ data: { actorId: adminId, action: "sample.added", detail: "Sample courses and items, when the site was deployed" } });
+    console.log("Sample data added. See it under Courses, or remove it under Admin, Courses.");
   } finally {
     await db.$disconnect();
   }
 }
 
 main().catch((err) => {
-  console.error("\nCouldn't add the sample course.", err);
-  process.exit(1);
+  console.error(`\nNo sample data was added. ${err instanceof Error ? err.message : err}\n`);
+  // The live site works without it, so it mustn't stop a deployment
+  process.exit(isLive ? 0 : 1);
 });

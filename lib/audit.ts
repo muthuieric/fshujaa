@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 
 export const auditActions = {
   "course.approved": "Approved a course",
-  "course.starter": "Added the ready-made course",
+  "sample.added": "Added sample data",
+  "sample.removed": "Removed sample data",
   "course.rejected": "Sent back or took down a course",
   "instructor.approved": "Approved an instructor",
   "instructor.rejected": "Declined or removed an instructor",
