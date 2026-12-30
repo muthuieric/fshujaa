@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import { redirect } from "next/navigation";
 import ReminderForm from "@/components/settings/ReminderForm";
 import { asUser } from "@/lib/asUser";
@@ -11,13 +12,9 @@ const ReminderSettingsPage = async () => {
   const settings = await asUser(userId, (tx) => tx.reminderSettings.findUnique({ where: { userId } }));
 
   return (
-    <div className="max-w-xl mx-auto px-6 py-8 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">{t("Reminders")}</h1>
-        <p className="mt-1 text-muted-foreground">{t("We remind you about unfinished courses, once a week at most.")}</p>
-      </div>
+    <Page title={t("Reminders")} description={t("We remind you about unfinished courses, once a week at most.")} narrow>
       <ReminderForm email={settings?.email ?? true} events={settings?.events ?? true} sms={settings?.sms ?? false} phone={settings?.phone || ""} />
-    </div>
+    </Page>
   );
 };
 

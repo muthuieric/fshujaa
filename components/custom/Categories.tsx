@@ -9,7 +9,7 @@ const Categories = async ({ categories, selectedCategory }: { categories: Catego
 
   return (
     // Scrolls sideways on phones instead of pushing the courses down
-    <nav aria-label={t("Categories")} className="-mx-4 my-5 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+    <nav aria-label={t("Categories")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
       {items.map(({ id, name }) => {
         const isSelected = id === selectedCategory;
         return (

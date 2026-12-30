@@ -1,6 +1,7 @@
 "use client";
 
 import axios from "axios";
+import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import Pager from "@/components/custom/Pager";
@@ -91,12 +92,13 @@ export default function CourseDiscussions({ courseId, sectionId }: { courseId: s
   );
 
   return (
-    <div className="space-y-4 border rounded-lg p-4">
-      <h3 className="font-semibold">{t("Discussions & Q&A")}</h3>
+    <div className="space-y-4 border rounded-md p-4">
+      {/* Its own page already has this title */}
+      {sectionId && <h3 className="text-lg font-bold">{t("Discussions & Q&A")}</h3>}
       <div className="space-y-2">
-        <input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} placeholder={t("Question title (optional)")} aria-label={t("Question title (optional)")} className="w-full border rounded p-2 text-sm" />
-        <textarea value={body} maxLength={5000} onChange={(e) => setBody(e.target.value)} placeholder={t("Ask a question or start a discussion...")} aria-label={t("Ask a question or start a discussion...")} rows={3} className="w-full border rounded p-2 text-sm" />
-        <button onClick={createPost} className="bg-shujaa text-black px-3 py-2 rounded text-sm">{t("Post")}</button>
+        <input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} placeholder={t("Question title (optional)")} aria-label={t("Question title (optional)")} className="field w-full" />
+        <textarea value={body} maxLength={5000} onChange={(e) => setBody(e.target.value)} placeholder={t("Ask a question or start a discussion...")} aria-label={t("Ask a question or start a discussion...")} rows={3} className="field w-full" />
+        <Button size="sm" onClick={createPost}>{t("Post")}</Button>
       </div>
       <form
         className="flex flex-wrap items-end gap-3 text-sm"
@@ -108,37 +110,37 @@ export default function CourseDiscussions({ courseId, sectionId }: { courseId: s
       >
         <label className="space-y-1 grow max-w-xs">
           <span className="block font-medium">{t("Search discussions")}</span>
-          <input type="search" name="q" maxLength={100} className="w-full border rounded px-3 h-10" />
+          <input type="search" name="q" maxLength={100} className="field w-full" />
         </label>
         <label className="space-y-1">
           <span className="block font-medium">{t("Show")}</span>
-          <select name="sort" className="border rounded px-3 h-10 bg-white">
+          <select name="sort" className="field">
             <option value="newest">{t("Newest")}</option>
             <option value="oldest">{t("Oldest")}</option>
             <option value="unanswered">{t("Unanswered")}</option>
           </select>
         </label>
-        <button className="border rounded px-3 h-10">{t("Show")}</button>
+        <Button type="submit" variant="outline">{t("Show")}</Button>
       </form>
       <div className="space-y-3">
         {threads.length === 0 && <p className="text-sm text-muted-foreground">{t(view.q || view.sort === "unanswered" ? "Nothing found." : "No discussions yet.")}</p>}
         {threads.map((thread) => (
-          <div key={thread.id} className="border rounded p-3 space-y-2">
+          <div key={thread.id} className="border rounded-md p-3 space-y-2">
             {details(thread)}
             {thread.title && <div className="font-medium">{thread.title}</div>}
             <div className="text-sm whitespace-pre-wrap">{thread.body}</div>
             {actions(thread)}
             <div className="pl-3 space-y-2 border-l">
               {thread.replies.map((item) => (
-                <div key={item.id} className="text-sm bg-wall p-2 rounded space-y-1">
+                <div key={item.id} className="text-sm bg-wall p-2 rounded-md space-y-1">
                   {details(item)}
                   <p className="whitespace-pre-wrap">{item.body}</p>
                   {actions(item)}
                 </div>
               ))}
               <div className="flex gap-2">
-                <input value={reply[thread.id] || ""} maxLength={5000} onChange={(e) => setReply((current) => ({ ...current, [thread.id]: e.target.value }))} placeholder={t("Reply...")} aria-label={t("Reply...")} className="flex-1 min-w-0 border rounded p-2 text-sm" />
-                <button onClick={() => sendReply(thread.id)} className="px-3 py-2 border rounded text-sm">{t("Reply")}</button>
+                <input value={reply[thread.id] || ""} maxLength={5000} onChange={(e) => setReply((current) => ({ ...current, [thread.id]: e.target.value }))} placeholder={t("Reply...")} aria-label={t("Reply...")} className="field flex-1 min-w-0" />
+                <Button variant="outline" onClick={() => sendReply(thread.id)}>{t("Reply")}</Button>
               </div>
             </div>
           </div>

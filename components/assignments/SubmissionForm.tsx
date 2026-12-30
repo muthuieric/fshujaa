@@ -35,7 +35,7 @@ const SubmissionForm = (props: { assignmentId: string; userId: string; content: 
     <form onSubmit={onSubmit} className="space-y-4">
       <label className="block space-y-2 text-sm font-medium">
         <span>{t("Your answer")}</span>
-        <textarea rows={8} maxLength={20000} value={content} onChange={(e) => setContent(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+        <textarea rows={8} maxLength={20000} value={content} onChange={(e) => setContent(e.target.value)} className="field w-full" />
       </label>
       <div className="space-y-2">
         <p className="text-sm font-medium">{t("File (optional, up to 10 MB)")}</p>

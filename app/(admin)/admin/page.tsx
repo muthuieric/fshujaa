@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Page from "@/components/layout/Page";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getRole } from "@/lib/roles";
@@ -22,17 +23,16 @@ const AdminPage = async () => {
   ];
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-bold">Waiting for you</h1>
+    <Page title="Waiting for you" description="Everything that needs a decision from an admin.">
       <div className="grid gap-4 sm:grid-cols-3">
         {queues.map(({ label, href, count }) => (
-          <Link key={href} href={href} className="border rounded-lg p-5 hover:bg-wall">
+          <Link key={href} href={href} className="border rounded-md p-5 hover:bg-wall">
             <p className="text-3xl font-bold">{count}</p>
             <p className="text-sm text-muted-foreground">{label}</p>
           </Link>
         ))}
       </div>
-    </div>
+    </Page>
   );
 };
 

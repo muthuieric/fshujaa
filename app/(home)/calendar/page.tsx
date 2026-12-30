@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import LiveClassCard from "@/components/live/LiveClassCard";
@@ -47,18 +48,17 @@ const CalendarPage = async (props: { searchParams: SearchParams }) => {
   const now = new Date();
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-8 space-y-8">
-      <h1 className="text-3xl font-extrabold">{t("Calendar")}</h1>
+    <Page title={t("Calendar")} narrow>
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{t("Live classes")}</h2>
-        {upcoming.length === 0 && <p className="text-muted-foreground">{t("No live classes coming up.")}</p>}
+        <h2 className="text-2xl font-extrabold">{t("Live classes")}</h2>
+        {upcoming.length === 0 && <p className="note">{t("No live classes coming up.")}</p>}
         {upcoming.map((live) => <LiveClassCard key={live.id} live={live} courseTitle={live.course.title} />)}
       </section>
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{t("Assignments to hand in")}</h2>
-        {assignments.length === 0 && <p className="text-muted-foreground">{t("Nothing due.")}</p>}
+        <h2 className="text-2xl font-extrabold">{t("Assignments to hand in")}</h2>
+        {assignments.length === 0 && <p className="note">{t("Nothing due.")}</p>}
         {assignments.map((item) => (
-          <Link key={item.id} href={`/courses/${item.course.id}/assignments/${item.id}`} className="flex flex-wrap justify-between gap-2 border rounded-lg p-4 hover:bg-wall">
+          <Link key={item.id} href={`/courses/${item.course.id}/assignments/${item.id}`} className="flex flex-wrap justify-between gap-2 border rounded-md p-4 hover:bg-wall">
             <span>
               <span className="block font-semibold">{item.title}</span>
               <span className="block text-sm text-muted-foreground">{item.course.title}</span>
@@ -70,7 +70,7 @@ const CalendarPage = async (props: { searchParams: SearchParams }) => {
         ))}
         <Pagination {...list} search={search} />
       </section>
-    </div>
+    </Page>
   );
 };
 

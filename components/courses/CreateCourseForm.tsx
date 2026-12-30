@@ -70,17 +70,10 @@ const CreateCourseForm = ({ categories }: CreateCourseFormProps) => {
   };
 
   return (
-    <div className="p-10">
-      <h1 className="text-xl font-bold">
-      Start with the basics for your course.      </h1>
-      <p className="text-sm mt-3">
-      It’s totally fine if you’re unsure about the title or category now—you can change them anytime.
-      </p>
-
-      <Form {...form}>
+    <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="space-y-8 mt-10"
+          className="space-y-6"
         >
           <FormField
             control={form.control}
@@ -143,8 +136,7 @@ const CreateCourseForm = ({ categories }: CreateCourseFormProps) => {
             )}
           </Button>
         </form>
-      </Form>
-    </div>
+    </Form>
   );
 };
 

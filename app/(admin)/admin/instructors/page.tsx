@@ -1,4 +1,5 @@
 import type { InstructorStatus, Prisma } from "@prisma/client";
+import Page from "@/components/layout/Page";
 import ReviewActions from "@/components/admin/ReviewActions";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
 import Pagination from "@/components/custom/Pagination";
@@ -32,17 +33,11 @@ const AdminInstructorsPage = async (props: { searchParams: SearchParams }) => {
   });
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">Instructors ({list.total})</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Removing access stops someone creating or editing courses. Their live courses stay up until you take them down.
-        </p>
-      </div>
+    <Page title={<>Instructors ({list.total})</>} description="Removing access stops someone creating or editing courses. Their live courses stay up until you take them down.">
       <ListControls search={search} filters={filters} searchLabel="Search names and emails" />
-      {instructors.length === 0 && <p className="text-muted-foreground">Nobody here.</p>}
+      {instructors.length === 0 && <p className="note">Nobody here.</p>}
       {instructors.map((instructor) => (
-        <div key={instructor.userId} className="border rounded-lg p-4 space-y-3">
+        <div key={instructor.userId} className="border rounded-md p-4 space-y-3">
           <div className="flex justify-between gap-3">
             <div>
               <p className="font-semibold">{instructor.name}</p>
@@ -60,7 +55,7 @@ const AdminInstructorsPage = async (props: { searchParams: SearchParams }) => {
         </div>
       ))}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

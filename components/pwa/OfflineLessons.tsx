@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
 import { readLessons, writeLessons, type SavedLesson } from "@/lib/offline";
 import { addFinished, readFinished } from "@/lib/progressQueue";
-import Logo from "@/components/brand/Logo";
+import Page from "@/components/layout/Page";
+import SimpleHeader from "@/components/layout/SimpleHeader";
 
 const OfflineLessons = () => {
   const t = useT();
@@ -31,16 +32,12 @@ const OfflineLessons = () => {
   };
 
   return (
-    <main className="max-w-2xl mx-auto px-6 py-8 space-y-6">
-      {/* A full page load, so it works again as soon as the connection does */}
-      <a href="/learning" aria-label="F-Shujaa"><Logo className="text-2xl" /></a>
-      <div>
-        <h1 className="text-2xl font-bold">{t("Offline lessons")}</h1>
-        <p className="text-muted-foreground mt-1">{t("Lessons saved on this device. They open without internet.")}</p>
-      </div>
-      {lessons?.length === 0 && <p>{t("Nothing saved yet. Open a lesson and choose Save for offline.")}</p>}
+    <>
+    <SimpleHeader href="/learning" />
+    <Page title={t("Offline lessons")} description={t("Lessons saved on this device. They open without internet.")} narrow>
+      {lessons?.length === 0 && <p className="note">{t("Nothing saved yet. Open a lesson and choose Save for offline.")}</p>}
       {lessons?.map((lesson) => (
-        <details key={lesson.id} className="border rounded-lg p-4">
+        <details key={lesson.id} className="border rounded-md p-4">
           <summary className="cursor-pointer font-semibold">
             {lesson.title} <span className="font-normal text-sm text-muted-foreground">{lesson.course}</span>
           </summary>
@@ -57,7 +54,8 @@ const OfflineLessons = () => {
           </div>
         </details>
       ))}
-    </main>
+    </Page>
+    </>
   );
 };
 

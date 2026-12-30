@@ -28,7 +28,7 @@ export const LiveClassForm = ({ courseId }: { courseId: string }) => {
   };
 
   return (
-    <form onSubmit={onSubmit} className="border rounded-lg p-5 space-y-4">
+    <form onSubmit={onSubmit} className="border rounded-md p-5 space-y-4">
       <label className="block space-y-2 text-sm font-medium">
         <span>Title</span>
         <Input required maxLength={150} placeholder="Questions about week 2" value={values.title} onChange={(e) => set({ title: e.target.value })} />

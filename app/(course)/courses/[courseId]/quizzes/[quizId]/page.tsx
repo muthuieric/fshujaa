@@ -1,4 +1,5 @@
 import { getT } from "@/lib/i18n/server";
+import Page from "@/components/layout/Page";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -55,19 +56,23 @@ const QuizPage = async (props: { params: Promise<{ courseId: string; quizId: str
   const questions = isTimed && !isRunning ? [] : mix(quiz.questions);
 
   return (
-    <div className="px-6 py-4 max-w-3xl flex flex-col gap-5">
-      <Link href={overview} className="text-sm underline md:hidden">{t("Back to course")}</Link>
-      <div>
-        <h1 className="text-2xl font-bold">{quiz.title}</h1>
-        {quiz.description && <p className="mt-1 whitespace-pre-wrap">{quiz.description}</p>}
-        <p className="mt-2 text-sm text-muted-foreground">
+    <Page
+      title={quiz.title}
+      back={{ href: overview, label: t("Back to course") }}
+      description={
+      <>
+        {quiz.description && <p className="whitespace-pre-wrap text-foreground">{quiz.description}</p>}
+        <p>
           {t("Pass mark: {score}%.", { score: quiz.passScore ?? DEFAULT_PASS_SCORE })}
           {quiz.timeLimit && ` ${t("Time limit: {count} minutes.", { count: quiz.timeLimit })}`}
           {` ${quiz.maxAttempts ? t("Attempts allowed: {count}.", { count: quiz.maxAttempts }) : t("You can retake the quiz.")}`}
           {quiz.attempts[0] && ` ${t("Your best score: {score}%.", { score: quiz.attempts[0].score ?? 0 })}`}
         </p>
         {quiz._count.attempts > 0 && <p className="mt-1 text-sm font-medium text-green-700">{t("You passed this quiz.")}</p>}
-      </div>
+      </>
+      }
+      narrow
+    >
       <QuizPlayer
         quizId={quiz.id}
         timer={isTimed ? { secondsLeft: isRunning ? left : null, minutes: quiz.timeLimit!, attempt: used } : null}
@@ -80,7 +85,7 @@ const QuizPage = async (props: { params: Promise<{ courseId: string; quizId: str
           options: mix(asOptions(question.options).map((text, value) => ({ text, value }))),
         }))}
       />
-    </div>
+    </Page>
   );
 };
 

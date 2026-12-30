@@ -34,7 +34,7 @@ export function ComboBox({ options, value, onChange }: ComboBoxProps) {
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-[200px] justify-between"
+          className="w-full max-w-xs justify-between font-medium sm:w-60"
         >
           {value
             ? options.find((option) => option.value === value)?.label
@@ -42,7 +42,7 @@ export function ComboBox({ options, value, onChange }: ComboBoxProps) {
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[200px] p-0">
+      <PopoverContent className="w-60 p-0">
         <Command>
           <CommandInput placeholder="Search option..." />
           <CommandEmpty>No option found.</CommandEmpty>

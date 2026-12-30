@@ -37,7 +37,7 @@ const GradeForm = (props: { submissionId: string; points: number; passScore: num
 
   return (
     <div className="space-y-3 border-t pt-3">
-      <textarea aria-label="Feedback" placeholder="Feedback for the student" rows={3} value={feedback} onChange={(e) => setFeedback(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm" />
+      <textarea aria-label="Feedback" placeholder="Feedback for the student" rows={3} value={feedback} onChange={(e) => setFeedback(e.target.value)} className="field w-full" />
       <div className="flex flex-wrap items-center gap-3">
         <Input aria-label="Grade" type="number" min={0} max={props.points} className="w-24" value={grade} onChange={(e) => setGrade(e.target.value)} />
         <span className="text-sm">out of {props.points}</span>

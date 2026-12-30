@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Terms of use | F-Shujaa" };
@@ -6,8 +7,8 @@ export const metadata: Metadata = { title: "Terms of use | F-Shujaa" };
 // DRAFT: have a lawyer check this, and agree the refund policy, before you start charging students.
 export default function TermsPage() {
   return (
-    <article className="rich-text max-w-3xl mx-auto px-6 py-10">
-      <h1>Terms of use</h1>
+    <Page title="Terms of use" narrow>
+      <article className="rich-text">
       <p>By using F-Shujaa, you agree to these terms.</p>
 
       <h2>Your account</h2>
@@ -32,6 +33,7 @@ export default function TermsPage() {
       <p>Instructors must own what they publish or have permission to use it. We review new courses and may take down any that break these terms.</p>
 
       <p>See also our <Link href="/privacy">privacy page</Link>.</p>
-    </article>
+      </article>
+    </Page>
   );
 }

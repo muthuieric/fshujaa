@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import SubmissionForm from "@/components/assignments/SubmissionForm";
@@ -26,18 +27,20 @@ const AssignmentPage = async (props: { params: Promise<{ courseId: string; assig
   const due = assignment.dueAt?.toLocaleDateString(language === "sw" ? "sw-KE" : "en-KE", { dateStyle: "long", timeZone: "Africa/Nairobi" });
 
   return (
-    <div className="px-6 py-4 max-w-3xl space-y-5">
-      <Link href={overview} className="text-sm underline md:hidden">{t("Back to course")}</Link>
-      <div>
-        <h1 className="text-2xl font-bold">{assignment.title}</h1>
-        <p className="text-sm text-muted-foreground mt-1">
+    <Page
+      title={assignment.title}
+      back={{ href: overview, label: t("Back to course") }}
+      description={
+        <p>
           {t("Points: {points}", { points: assignment.points })}. {t("You need {count} to pass.", { count: needed })}{due && ` ${t("Due {date}", { date: due })}.`}
         </p>
-      </div>
+      }
+      narrow
+    >
       <p className="whitespace-pre-wrap">{assignment.description}</p>
 
       {submission && (
-        <div role="status" className="border rounded-lg p-4 bg-wall space-y-2">
+        <div role="status" className="border rounded-md p-4 bg-wall space-y-2">
           <p className="font-semibold">
             {submission.status === "GRADED"
               ? t("Your grade: {grade} out of {points}", { grade: submission.grade ?? 0, points: assignment.points })
@@ -60,7 +63,7 @@ const AssignmentPage = async (props: { params: Promise<{ courseId: string; assig
       ) : (
         <SubmissionForm assignmentId={assignment.id} userId={userId} content={submission?.content || ""} fileUrl={submission?.fileUrl || ""} isResubmit={!!submission} />
       )}
-    </div>
+    </Page>
   );
 };
 

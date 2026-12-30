@@ -502,4 +502,5 @@ export const sw: Record<string, string> = {
   "Complete every lesson and pass every assignment to earn a certificate.": "Kamilisha masomo yote na ufaulu kazi zote ili upate cheti.",
   "You earned a certificate": "Umepata cheti",
   "New work to mark": "Kazi mpya ya kusahihisha",
+  "My courses": "Kozi zangu",
 };

@@ -1,5 +1,6 @@
 "use client";
 import { useT } from "@/lib/i18n/client";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import axios from "axios";
 
@@ -24,11 +25,11 @@ export default function AITutor({ courseId }: { courseId: string }) {
   };
 
   return (
-    <div className="border rounded-lg p-4 space-y-3">
-      <h3 className="font-semibold">{t("AI Course Tutor")}</h3>
-      <textarea className="w-full border rounded p-2 text-sm" rows={3} maxLength={1000} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={t("Ask about this course...")} />
-      <button onClick={ask} disabled={loading} className="bg-shujaa text-white px-3 py-2 rounded text-sm disabled:opacity-50">{t(loading ? "Thinking..." : "Ask")}</button>
-      {answer && <div className="text-sm whitespace-pre-wrap bg-wall p-3 rounded">{answer}</div>}
+    <div className="border rounded-md p-4 space-y-3">
+      <h3 className="text-lg font-bold">{t("AI Course Tutor")}</h3>
+      <textarea className="field w-full" rows={3} maxLength={1000} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={t("Ask about this course...")} />
+      <Button size="sm" onClick={ask} disabled={loading}>{t(loading ? "Thinking..." : "Ask")}</Button>
+      {answer && <div className="text-sm whitespace-pre-wrap bg-wall p-3 rounded-md">{answer}</div>}
     </div>
   );
 }

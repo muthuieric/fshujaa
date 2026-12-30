@@ -1,6 +1,8 @@
 "use client";
 
 import { Resource } from "@prisma/client";
+import { Button } from "@/components/ui/button";
+import { titleClass } from "@/components/layout/Page";
 import { File, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -54,7 +56,7 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
   const quiz = course.quizzes[0];
 
   return (
-    <div className="mx-auto flex max-w-[1000px] flex-col gap-7 px-4 py-6 md:px-8 md:py-8">
+    <main className="flex w-full max-w-[1064px] flex-col gap-8 px-4 py-8 md:px-8">
       <header className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm font-medium text-muted-foreground">
@@ -63,7 +65,7 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
           </p>
           <SectionMenu course={course} />
         </div>
-        <h1 className="text-3xl font-extrabold leading-tight md:text-4xl">{section.title}</h1>
+        <h1 className={titleClass}>{section.title}</h1>
         <LessonNotes id={section.id} courseId={course.id} course={course.title} title={section.title} html={section.html} isCompleted={isCompleted} canComplete={hasAccess} />
       </header>
 
@@ -78,7 +80,7 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
       />
 
       {section.transcript && (
-        <details className="border rounded-lg p-4 max-w-[800px]">
+        <details className="border rounded-md p-4 max-w-[800px]">
           <summary className="cursor-pointer font-semibold">{t("Read the video instead")}</summary>
           <p className="mt-3 whitespace-pre-wrap">{section.transcript}</p>
         </details>
@@ -88,7 +90,7 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
 
       {resources.length > 0 && (
         <div>
-          <h2 className="text-xl font-bold mb-3">{t("Resources")}</h2>
+          <h2 className="text-2xl font-extrabold mb-3">{t("Resources")}</h2>
           <div className="space-y-2">
             {resources.map((resource) => (
               <Link
@@ -120,25 +122,25 @@ const SectionsDetails = ({ course, section, hasAccess, playbackId, resources, is
       {hasAccess && <PrivateNote key={`note-${section.id}`} sectionId={section.id} initial={note} />}
 
       {(summary || (aiEnabled && hasAccess)) && (
-      <div className="border rounded-lg p-4 space-y-2">
+      <div className="border rounded-md p-4 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold flex items-center gap-2"><Sparkles className="h-4 w-4" /> {t("AI Lesson Summary")}</h2>
+          <h2 className="text-lg font-bold flex items-center gap-2"><Sparkles className="h-4 w-4" /> {t("AI Lesson Summary")}</h2>
           {hasAccess && !summary && (
-            <button onClick={generateSummary} disabled={loading} className="text-sm px-3 py-1.5 border rounded disabled:opacity-50">
+            <Button size="sm" variant="outline" onClick={generateSummary} disabled={loading}>
               {t(loading ? "Generating..." : "Generate summary")}
-            </button>
+            </Button>
           )}
         </div>
         {summary ? (
           <p className="text-sm whitespace-pre-wrap">{summary}</p>
         ) : (
-          <p className="text-sm text-muted-foreground">{t("No summary yet.")}</p>
+          <p className="note">{t("No summary yet.")}</p>
         )}
       </div>
       )}
 
       {hasAccess && <CourseDiscussions courseId={course.id} sectionId={section.id} />}
-    </div>
+    </main>
   );
 };
 

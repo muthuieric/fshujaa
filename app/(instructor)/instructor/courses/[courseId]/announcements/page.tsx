@@ -1,8 +1,8 @@
 import type { Prisma } from "@prisma/client";
+import Page from "@/components/layout/Page";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import AnnouncementForm from "@/components/instructor/AnnouncementForm";
-import CourseTabs from "@/components/instructor/CourseTabs";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
 import Pagination from "@/components/custom/Pagination";
 import { contains, paginate, pick, readSearch, type SearchParams } from "@/lib/listing";
@@ -34,20 +34,18 @@ const AnnouncementsPage = async (props: { params: Promise<{ courseId: string }>;
   });
 
   return (
-    <div className="px-10 py-6 space-y-6 max-w-4xl">
-      <CourseTabs courseId={course.id} />
-      <h1 className="text-xl font-bold">Announcements</h1>
+    <Page title="Announcements" narrow>
       <AnnouncementForm courseId={course.id} studentCount={course._count.enrollments} />
       <ListControls search={search} filters={filters} searchLabel="Search announcements" />
       {announcements.map((item) => (
-        <article key={item.id} className="border rounded-lg p-4">
-          <h2 className="font-semibold">{item.title}</h2>
+        <article key={item.id} className="border rounded-md p-4">
+          <h2 className="text-lg font-bold">{item.title}</h2>
           <p className="text-sm text-muted-foreground">{item.createdAt.toLocaleDateString("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" })}</p>
           <p className="mt-2 text-sm whitespace-pre-wrap">{item.body}</p>
         </article>
       ))}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

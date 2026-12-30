@@ -28,7 +28,7 @@ const ListControls = async ({ search, filters = [], searchLabel, searchName = "q
       {searchLabel && (
         <label className="space-y-1 col-span-2 grow sm:max-w-xs">
           <span className="block font-medium">{t(searchLabel)}</span>
-          <input type="search" name={searchName} maxLength={100} defaultValue={search[searchName] || ""} className="w-full border border-input rounded-md px-3 h-11 bg-white text-base sm:text-sm" />
+          <input type="search" name={searchName} maxLength={100} defaultValue={search[searchName] || ""} className="field w-full" />
         </label>
       )}
       {canCollapse && (
@@ -41,7 +41,7 @@ const ListControls = async ({ search, filters = [], searchLabel, searchName = "q
       {filters.map(({ name, label, options }) => (
         <label key={name} className={cn("space-y-1", canCollapse && "max-sm:hidden max-sm:group-has-[input:checked]:order-1 max-sm:group-has-[input:checked]:block")}>
           <span className="block font-medium">{t(label)}</span>
-          <select name={name} defaultValue={search[name] || options[0][0]} className="w-full border border-input rounded-md px-3 h-11 bg-white">
+          <select name={name} defaultValue={search[name] || options[0][0]} className="field w-full">
             {options.map(([value, text]) => <option key={value} value={value}>{t(text)}</option>)}
           </select>
         </label>

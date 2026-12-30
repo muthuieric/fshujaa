@@ -24,7 +24,7 @@ const GuardianAnswer = ({ token, initial, labels }: { token: string; initial: An
 
   return (
     <div className="space-y-4">
-      {answer && <p role="status" className="border rounded-lg p-4 bg-wall font-medium">{labels[answer]}</p>}
+      {answer && <p role="status" className="border rounded-md p-4 bg-wall font-medium">{labels[answer]}</p>}
       {status === "failed" && <p role="alert" className="text-red-700">{labels.failed}</p>}
       <div className="flex flex-wrap gap-3">
         {answer !== "agreed" && <Button className="h-auto whitespace-normal" disabled={status === "sending"} onClick={() => send(true)}>{labels.agree}</Button>}

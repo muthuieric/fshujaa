@@ -47,7 +47,7 @@ const ReviewActions = ({ url, approveLabel = "Approve", rejectLabel = "Decline",
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Explain why. They will see this."
-          className="w-full border rounded-md px-3 py-2 text-sm"
+          className="field w-full"
         />
         <div className="flex gap-2">
           <Button size="sm" variant="destructive" disabled={isSaving || !note.trim()} onClick={() => send("REJECTED")}>

@@ -94,7 +94,7 @@ const LessonVideo = ({ playbackId, youtubeUrl, title, startAt = 0, onPosition }:
     <button
       type="button"
       onClick={() => setPlaying(kind)}
-      className="aspect-video w-full rounded-lg bg-gray-900 text-white flex flex-col items-center justify-center gap-3 hover:bg-gray-800"
+      className="aspect-video w-full rounded-md bg-gray-900 text-white flex flex-col items-center justify-center gap-3 hover:bg-gray-800"
     >
       <span className="rounded-full bg-shujaa p-4 text-black"><Play className="h-7 w-7 fill-current" /></span>
       <span className="text-sm">{kind === "mux" && startAt > 5 ? t("Carry on from {time}", { time: clock(startAt) }) : t("Play video")}</span>
@@ -118,7 +118,7 @@ const LessonVideo = ({ playbackId, youtubeUrl, title, startAt = 0, onPosition }:
             title={title}
             allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
-            className="aspect-video w-full rounded-lg"
+            className="aspect-video w-full rounded-md"
           />
         ) : (
           playButton("youtube")

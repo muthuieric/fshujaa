@@ -1,5 +1,6 @@
 "use client";
 import { useT } from "@/lib/i18n/client";
+import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useState } from "react";
 import Pager from "@/components/custom/Pager";
 import { useAction } from "@/lib/useAction";
@@ -33,21 +34,21 @@ export default function CourseReviews({ courseId, canReview }: { courseId: strin
     });
 
   return (
-    <div className="space-y-3 border rounded-lg p-4">
-      <h3 className="font-semibold">{t("Reviews & Ratings")}</h3>
+    <div className="space-y-3 border rounded-md p-4">
+      <h3 className="text-lg font-bold">{t("Reviews & Ratings")}</h3>
       {canReview && (
         <div className="space-y-2">
-          <select value={rating} onChange={(e) => setRating(Number(e.target.value))} className="border rounded p-2 text-sm">
+          <select value={rating} onChange={(e) => setRating(Number(e.target.value))} className="field">
             {[5,4,3,2,1].map(n => <option key={n} value={n}>{t("{count} stars", { count: n })}</option>)}
           </select>
-          <textarea value={comment} onChange={(e) => setComment(e.target.value)} className="w-full border rounded p-2 text-sm" rows={3} placeholder={t("Share your feedback")} />
-          <button onClick={submit} disabled={isBusy} className="bg-shujaa text-black px-3 py-2 rounded text-sm">{t("Submit review")}</button>
+          <textarea value={comment} onChange={(e) => setComment(e.target.value)} className="field w-full" rows={3} placeholder={t("Share your feedback")} />
+          <Button size="sm" onClick={submit} disabled={isBusy}>{t("Submit review")}</Button>
         </div>
       )}
       {(pages > 1 || reviews.length > 1) && (
         <label className="flex items-center gap-2 text-sm">
           {t("Sort by")}
-          <select value={view.sort} onChange={(e) => setView({ sort: e.target.value, page: 1 })} className="border rounded p-2 bg-white">
+          <select value={view.sort} onChange={(e) => setView({ sort: e.target.value, page: 1 })} className="field">
             <option value="newest">{t("Newest")}</option>
             <option value="highest">{t("Highest rated")}</option>
             <option value="lowest">{t("Lowest rated")}</option>
@@ -55,9 +56,9 @@ export default function CourseReviews({ courseId, canReview }: { courseId: strin
         </label>
       )}
       <div className="space-y-2">
-        {reviews.length === 0 && <p className="text-sm text-muted-foreground">{t("No reviews yet.")}</p>}
+        {reviews.length === 0 && <p className="note">{t("No reviews yet.")}</p>}
         {reviews.map((r) => (
-          <div key={r.id} className="border rounded p-2 text-sm">
+          <div key={r.id} className="border rounded-md p-2 text-sm">
             <div className="font-medium">{"★".repeat(r.rating)}{"☆".repeat(5-r.rating)}</div>
             {r.comment && <p className="mt-1 whitespace-pre-wrap">{r.comment}</p>}
             {r.comment && canReview && <ReportButton target={{ reviewId: r.id }} />}

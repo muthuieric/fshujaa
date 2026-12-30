@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import Page from "@/components/layout/Page";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -49,12 +50,11 @@ const CoursesPage = async (props: { searchParams: SearchParams }) => {
   });
 
   return (
-    <div className="px-6 py-4 space-y-5">
-      <Link href="/instructor/create-course" className="inline-block"><Button>Create a Course</Button></Link>
+    <Page title="My courses" action={<Link href="/instructor/create-course"><Button>Create a course</Button></Link>}>
       <ListControls search={search} filters={filters} searchLabel="Search titles" />
-      {courses.length === 0 && <p className="text-muted-foreground">No courses here.</p>}
+      {courses.length === 0 && <p className="note">No courses here.</p>}
       {courses.map((course) => (
-        <Link key={course.id} href={`/instructor/courses/${course.id}/basic`} className="flex flex-wrap justify-between items-center gap-3 border rounded-lg p-4 hover:bg-wall">
+        <Link key={course.id} href={`/instructor/courses/${course.id}/basic`} className="flex flex-wrap justify-between items-center gap-3 border rounded-md p-4 hover:bg-wall">
           <span>
             <span className="block font-semibold">{course.title}</span>
             <span className="block text-sm text-muted-foreground">Students: {course._count.enrollments}</span>
@@ -65,7 +65,7 @@ const CoursesPage = async (props: { searchParams: SearchParams }) => {
         </Link>
       ))}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

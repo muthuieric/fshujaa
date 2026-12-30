@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import Page from "@/components/layout/Page";
 import RowAction from "@/components/admin/RowAction";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
 import Pagination from "@/components/custom/Pagination";
@@ -33,17 +34,11 @@ const ConsentsPage = async (props: { searchParams: SearchParams }) => {
   const names = await getUserNames(rows.map((row) => row.userId));
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">Parent consent ({list.total})</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Students under 18 can&apos;t start until a parent or guardian agrees. Most answer through the link we send. Confirm it here only if you hold a form they signed.
-        </p>
-      </div>
+    <Page title={<>Parent consent ({list.total})</>} description={<>Students under 18 can&apos;t start until a parent or guardian agrees. Most answer through the link we send. Confirm it here only if you hold a form they signed.</>}>
       <ListControls search={search} filters={filters} searchLabel="Search guardians" />
-      {rows.length === 0 && <p className="text-muted-foreground">Nobody here.</p>}
+      {rows.length === 0 && <p className="note">Nobody here.</p>}
       {rows.map((row) => (
-        <div key={row.userId} className="flex flex-wrap justify-between items-center gap-3 border rounded-lg p-4">
+        <div key={row.userId} className="flex flex-wrap justify-between items-center gap-3 border rounded-md p-4">
           <div>
             <p className="font-semibold">{names.get(row.userId) || "Unknown"}</p>
             <p className="text-sm text-muted-foreground break-all">Guardian: {row.guardianName}, {row.guardianContact}</p>
@@ -56,7 +51,7 @@ const ConsentsPage = async (props: { searchParams: SearchParams }) => {
         </div>
       ))}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

@@ -1,4 +1,5 @@
 import CourseCard from "@/components/courses/CourseCard";
+import Page from "@/components/layout/Page";
 import Achievements from "@/components/learning/Achievements";
 import { cardInclude, getRecommended } from "@/lib/catalogue";
 import { asUser } from "@/lib/asUser";
@@ -125,8 +126,8 @@ const LearningPage = async (props: { searchParams: SearchParams }) => {
   const current = lastStep ? { course: lastCourse, nextStep: lastStep } : isFirstPage ? withNextStep.find(({ nextStep }) => nextStep) : undefined;
 
   return (
-    <div className="mx-auto max-w-[1200px] space-y-10 px-4 py-8 md:px-8">
-      <h1 className="text-3xl font-extrabold md:text-4xl">{t("My Learning")}</h1>
+    <Page title={t("My Learning")}>
+      <div className="space-y-10">
 
       {dbError && <p className="rounded-md border border-amber-200 bg-amber-50 p-4">{t("We couldn't load your courses. Please try again in a moment.")}</p>}
 
@@ -155,7 +156,7 @@ const LearningPage = async (props: { searchParams: SearchParams }) => {
         <section className="space-y-5">
           <h2 className="text-2xl font-extrabold">{t("Your courses")}</h2>
           {joinedCount > 3 && <ListControls search={search} filters={filters} />}
-          {withNextStep.length === 0 && <p>{t("No courses found.")}</p>}
+          {withNextStep.length === 0 && <p className="note">{t("No courses found.")}</p>}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {withNextStep.map(({ course, nextStep }) => (
               <div key={course.id} className="flex flex-col gap-2">
@@ -189,7 +190,8 @@ const LearningPage = async (props: { searchParams: SearchParams }) => {
         <Link href="/settings/payments" className="py-1 underline underline-offset-4">{t("My payments")}</Link>
         <Link href="/settings/account" className="py-1 underline underline-offset-4">{t("Privacy and data")}</Link>
       </p>
-    </div>
+      </div>
+    </Page>
   );
 };
 

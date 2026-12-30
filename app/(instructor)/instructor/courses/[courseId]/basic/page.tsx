@@ -1,4 +1,5 @@
 import EditCourseForm from "@/components/courses/EditCourseForm";
+import Page from "@/components/layout/Page";
 import AlertBanner from "@/components/custom/AlertBanner";
 import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
@@ -52,7 +53,7 @@ const CourseBasics = async (props: { params: Promise<{ courseId: string }> }) =>
   const isCompleted = requiredFields.every(Boolean);
 
   return (
-    <div className="px-10">
+    <Page title="Basic information" narrow>
       <AlertBanner
         isCompleted={isCompleted}
         missingFieldsCount={missingFieldsCount}
@@ -74,7 +75,7 @@ const CourseBasics = async (props: { params: Promise<{ courseId: string }> }) =>
         }))}
         isCompleted={isCompleted}
       />
-    </div>
+    </Page>
   );
 };
 

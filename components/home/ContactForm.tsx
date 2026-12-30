@@ -19,7 +19,7 @@ const ContactForm = ({ initial }: { initial: { name: string; email: string } }) 
     if (await run(() => axios.post("/api/contact", values))) setIsSent(true);
   };
 
-  if (isSent) return <p role="status" className="border rounded-lg p-5 bg-green-50 font-medium">{t("Thank you. We got your message and will reply by email.")}</p>;
+  if (isSent) return <p role="status" className="border rounded-md p-5 bg-green-50 font-medium">{t("Thank you. We got your message and will reply by email.")}</p>;
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <label className="block space-y-2 text-sm font-medium">
@@ -36,7 +36,7 @@ const ContactForm = ({ initial }: { initial: { name: string; email: string } }) 
       </label>
       <label className="block space-y-2 text-sm font-medium">
         <span>{t("Message")}</span>
-        <textarea required rows={6} maxLength={5000} value={values.message} onChange={(e) => set({ message: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm" />
+        <textarea required rows={6} maxLength={5000} value={values.message} onChange={(e) => set({ message: e.target.value })} className="field w-full" />
       </label>
       <div aria-hidden="true" className="absolute -left-[9999px]">
         <label>Website<input tabIndex={-1} autoComplete="off" value={values.website} onChange={(e) => set({ website: e.target.value })} /></label>

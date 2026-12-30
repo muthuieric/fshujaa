@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import Page from "@/components/layout/Page";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
 
@@ -11,15 +12,13 @@ const ErrorView = ({ error }: { error: Error & { digest?: string } }) => {
   useEffect(() => console.error(error), [error]);
 
   return (
-    <main className="max-w-md mx-auto px-6 py-24 text-center space-y-4">
-      <h1 className="text-2xl font-bold">{t("Something went wrong")}</h1>
-      <p className="text-muted-foreground">{t("This page didn't load. Try again, or come back in a few minutes.")}</p>
-      <div className="flex justify-center items-center gap-4">
+    <Page title={t("Something went wrong")} description={t("This page didn't load. Try again, or come back in a few minutes.")} narrow>
+      <div className="flex flex-wrap items-center gap-4">
         <Button onClick={() => window.location.reload()}>{t("Try again")}</Button>
-        <Link href="/" className="underline text-sm">{t("Go to the home page")}</Link>
+        <Link href="/" className="text-sm underline">{t("Go to the home page")}</Link>
       </div>
-      {error.digest && <p className="text-xs text-muted-foreground">{t("Reference: {code}", { code: error.digest })}</p>}
-    </main>
+      {error.digest && <p className="text-sm text-muted-foreground">{t("Reference: {code}", { code: error.digest })}</p>}
+    </Page>
   );
 };
 

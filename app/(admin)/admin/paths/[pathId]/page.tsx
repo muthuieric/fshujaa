@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Page from "@/components/layout/Page";
 import PathEditor from "@/components/paths/PathEditor";
 import { db } from "@/lib/db";
 import { requirePage } from "@/lib/roles";
@@ -15,14 +16,13 @@ const AdminPathPage = async (props: { params: Promise<{ pathId: string }> }) => 
   if (!isNew && !path) return notFound();
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-bold">{isNew ? "New learning path" : "Edit learning path"}</h1>
+    <Page title={isNew ? "New learning path" : "Edit learning path"} back={{ href: "/admin/paths", label: "Learning paths" }} narrow>
       <PathEditor
         pathId={path?.id}
         courses={courses}
         initial={path ? { title: path.title, description: path.description, isPublished: path.isPublished, courseIds: path.courses.map((item) => item.courseId) } : undefined}
       />
-    </div>
+    </Page>
   );
 };
 

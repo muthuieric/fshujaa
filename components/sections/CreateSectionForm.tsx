@@ -7,7 +7,6 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import CourseTabs from "@/components/instructor/CourseTabs";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -58,7 +57,7 @@ const CreateSectionForm = ({
       router.push(
         `/instructor/courses/${course.id}/sections/${response.data.id}`
       );
-      toast.success("New Section created!");
+      toast.success("Lesson added");
     } catch (err) {
       toast.error(errorMessage(err));
       console.log("Failed to create a new section", err);
@@ -78,9 +77,7 @@ const CreateSectionForm = ({
   };
 
   return (
-    <div className="px-10 py-6">
-      <CourseTabs courseId={course.id} />
-
+    <>
       <SectionList
         items={course.sections || []}
         onReorder={onReorder}
@@ -89,10 +86,10 @@ const CreateSectionForm = ({
         }
       />
 
-      <h1 className="text-xl font-bold mt-5">Add New Section</h1>
+      <h2 className="text-2xl font-extrabold">Add a lesson</h2>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 mt-5">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <FormField
             control={form.control}
             name="title"
@@ -123,7 +120,7 @@ const CreateSectionForm = ({
           </div>
         </form>
       </Form>
-    </div>
+    </>
   );
 };
 

@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import CourseCard from "@/components/courses/CourseCard";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
 import Pagination from "@/components/custom/Pagination";
@@ -23,16 +24,15 @@ const Catalogue = async ({ categoryId, search }: { categoryId: string | null; se
     { name: "sort", label: "Sort by", options: [["", "Newest"], ["popular", "Most popular"], ["rating", "Highest rated"]] },
   ];
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-8 md:px-8">
-      <h1 className="text-3xl font-extrabold md:text-4xl">{search.query ? t("Courses for \"{query}\"", { query: search.query }) : t("Courses")}</h1>
+    <Page title={search.query ? t("Courses for \"{query}\"", { query: search.query }) : t("Courses")}>
       <Categories categories={categories} selectedCategory={categoryId} />
-      <div className="mb-8"><ListControls search={search} filters={filters} searchLabel="Search for courses" searchName="query" /></div>
-      {courses.length === 0 && <p className="rounded-md bg-wall p-6">{t("No courses found.")} {t("Try fewer filters, or a different word.")}</p>}
+      <ListControls search={search} filters={filters} searchLabel="Search for courses" searchName="query" />
+      {courses.length === 0 && <p className="note">{t("No courses found.")} {t("Try fewer filters, or a different word.")}</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {courses.map((course) => <CourseCard key={course.id} course={course} />)}
       </div>
-      <div className="mt-8"><Pagination page={page} pages={pages} search={search} /></div>
-    </div>
+      <Pagination page={page} pages={pages} search={search} />
+    </Page>
   );
 };
 

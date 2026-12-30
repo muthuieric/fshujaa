@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import { redirect } from "next/navigation";
 
 import CreateSectionForm from "@/components/sections/CreateSectionForm";
@@ -31,7 +32,9 @@ const CourseCurriculumPage = async (props: { params: Promise<{ courseId: string 
   }
 
   return (
-    <CreateSectionForm course={course} />
+    <Page title="Lessons" description="Drag lessons to change their order. Students see published lessons only." narrow>
+      <CreateSectionForm course={course} />
+    </Page>
   );
 }
 

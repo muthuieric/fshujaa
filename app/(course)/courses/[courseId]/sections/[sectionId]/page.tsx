@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import { Lock } from "lucide-react";
 import { redirect } from "next/navigation";
 
@@ -53,17 +54,13 @@ const SectionDetailsPage = async (props: {
 
   if (!hasAccess && !section.isFree) {
     return (
-      <div className="px-6 py-4 flex flex-col gap-5">
-        <div className="flex justify-between items-center gap-3">
-          <h1 className="text-2xl font-bold">{(language === "sw" && section.titleSw) || section.title}</h1>
-          <SectionMenu course={course} />
-        </div>
-        <div className="border rounded-lg p-8 flex flex-col items-center gap-4 text-center">
+      <Page title={(language === "sw" && section.titleSw) || section.title} action={<SectionMenu course={course} />} narrow>
+        <div className="border rounded-md p-8 flex flex-col items-center gap-4 text-center">
           <Lock className="h-8 w-8 text-rust" />
           <p>{t("Buy this course to unlock all its lessons, files and certificate.")}</p>
           <EnrollButton courseId={course.id} price={course.price} />
         </div>
-      </div>
+      </Page>
     );
   }
 

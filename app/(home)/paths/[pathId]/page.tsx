@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import { CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -29,16 +30,11 @@ const PathPage = async (props: { params: Promise<{ pathId: string }> }) => {
   const next = courses.find((course) => !progress.get(course.id)?.isFinished);
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-8 space-y-6">
-      <div className="space-y-2">
-        <Link href="/paths" className="text-sm underline">{t("Learning paths")}</Link>
-        <h1 className="text-2xl font-bold">{path.title}</h1>
-        <p className="whitespace-pre-wrap">{path.description}</p>
-        {userId && <p className="text-sm font-medium">{t("{done} of {total} courses finished", { done: finished, total: courses.length })}</p>}
-      </div>
+    <Page title={path.title} description={<p className="whitespace-pre-wrap">{path.description}</p>} back={{ href: "/paths", label: t("Learning paths") }} narrow>
+        {userId && <p className="font-medium">{t("{done} of {total} courses finished", { done: finished, total: courses.length })}</p>}
       {next && (
         <Link href={`/courses/${next.id}/overview`} className="inline-block">
-          <Button className="h-auto whitespace-normal text-left">{t("Continue: {title}", { title: next.title })}</Button>
+          <Button size="lg" className="h-auto min-h-14 whitespace-normal py-3 text-left">{t("Continue: {title}", { title: next.title })}</Button>
         </Link>
       )}
       <ol className="space-y-3">
@@ -46,8 +42,8 @@ const PathPage = async (props: { params: Promise<{ pathId: string }> }) => {
           const state = progress.get(course.id)!;
           return (
             <li key={course.id}>
-              <Link href={`/courses/${course.id}/overview`} className="flex items-start gap-4 border rounded-lg p-4 hover:bg-wall">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-shujaa font-bold">{index + 1}</span>
+              <Link href={`/courses/${course.id}/overview`} className="flex items-start gap-4 border rounded-md p-4 hover:bg-wall">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sun font-bold">{index + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{course.title}</span>
                   {course.subtitle && <span className="block text-sm text-muted-foreground">{course.subtitle}</span>}
@@ -62,7 +58,7 @@ const PathPage = async (props: { params: Promise<{ pathId: string }> }) => {
           );
         })}
       </ol>
-    </div>
+    </Page>
   );
 };
 

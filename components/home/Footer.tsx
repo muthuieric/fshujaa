@@ -52,9 +52,9 @@ const Footer: React.FC = () => {
         </div>
       </div>
       <div className="flex flex-col justify-center items-center text-center p-3 bg-gray-50">
-        <h1 className="text-gray-800 text-sm font-semibold">
+        <p className="text-gray-800 text-sm font-semibold">
           © {new Date().getFullYear()} {t("All rights reserved")}
-        </h1>
+        </p>
       </div>
     </>
   );

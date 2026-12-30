@@ -1,3 +1,4 @@
+import Page from "@/components/layout/Page";
 import CreateCourseForm from "@/components/courses/CreateCourseForm"
 import { db } from "@/lib/db"
 
@@ -15,7 +16,12 @@ const CreateCoursePage = async () => {
   })
 
   return (
-    <div>
+    <Page
+      title="Create a course"
+      description="Start with the basics. You can change all of this later."
+      back={{ href: "/instructor/courses", label: "My courses" }}
+      narrow
+    >
       <CreateCourseForm categories={categories.map((category) => ({
         label: category.name,
         value: category.id,
@@ -24,7 +30,7 @@ const CreateCoursePage = async () => {
           value: subcategory.id
         }))
       }))} />
-    </div>
+    </Page>
   )
 }
 

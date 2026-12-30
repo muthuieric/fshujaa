@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
@@ -32,17 +33,13 @@ export default async function NotificationsPage(props: { searchParams: SearchPar
   });
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-8 space-y-4">
-      <div className="flex flex-wrap justify-between items-center gap-3">
-        <h1 className="text-3xl font-extrabold">{t("Notifications")}</h1>
-        {unread > 0 && <MarkAllRead />}
-      </div>
+    <Page title={t("Notifications")} action={unread > 0 && <MarkAllRead />} narrow>
       <MarkRead ids={notifications.filter((item) => !item.readAt).map((item) => item.id)} />
       <ListControls search={search} filters={filters} />
-      {notifications.length === 0 && <p className="text-muted-foreground">{t("No notifications yet.")}</p>}
+      {notifications.length === 0 && <p className="note">{t("No notifications yet.")}</p>}
       <div className="space-y-2">
         {notifications.map((n) => (
-          <div key={n.id} className={`border rounded p-3 ${n.readAt ? "opacity-70" : "bg-wall"}`}>
+          <div key={n.id} className={`border rounded-md p-4 ${n.readAt ? "opacity-70" : "bg-wall"}`}>
             <div className="flex justify-between gap-2">
               <p className="font-medium">{t(n.title)}</p>
               <span className="text-xs text-muted-foreground">{n.createdAt.toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nairobi" })}</span>
@@ -53,6 +50,6 @@ export default async function NotificationsPage(props: { searchParams: SearchPar
         ))}
       </div>
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 }

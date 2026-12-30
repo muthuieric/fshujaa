@@ -35,7 +35,7 @@ const SetupForm = ({ pending }: { pending: Pending | null }) => {
   if (step === "age") {
     return (
       <div className="space-y-3">
-        <h2 className="font-semibold">{t("How old are you?")}</h2>
+        <h2 className="text-lg font-bold">{t("How old are you?")}</h2>
         <div className="flex flex-wrap gap-3">
           <Button disabled={isBusy} onClick={confirmAdult}>{t("I'm 18 or older")}</Button>
           <Button variant="outline" disabled={isBusy} onClick={() => setStep("guardian")}>{t("I'm under 18")}</Button>
@@ -48,8 +48,8 @@ const SetupForm = ({ pending }: { pending: Pending | null }) => {
   if (step === "waiting") {
     const isDeclined = pending?.isDeclined && !result;
     return (
-      <div role="status" className="border rounded-lg p-5 space-y-3">
-        <h2 className="font-semibold">{t(isDeclined ? "Your parent or guardian said no" : "Waiting for {name}", { name })}</h2>
+      <div role="status" className="border rounded-md p-5 space-y-3">
+        <h2 className="text-lg font-bold">{t(isDeclined ? "Your parent or guardian said no" : "Waiting for {name}", { name })}</h2>
         <p>
           {t(
             isDeclined
@@ -70,7 +70,7 @@ const SetupForm = ({ pending }: { pending: Pending | null }) => {
   }
 
   return (
-    <form onSubmit={askGuardian} className="border rounded-lg p-5 space-y-4">
+    <form onSubmit={askGuardian} className="border rounded-md p-5 space-y-4">
       <p>{t("We'll ask your parent or guardian for permission. Tell them to expect a message from F-Shujaa.")}</p>
       <label className="block space-y-2 text-sm font-medium">
         <span>{t("Their name")}</span>

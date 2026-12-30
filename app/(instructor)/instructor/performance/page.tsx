@@ -1,4 +1,5 @@
 import { getPerformance } from "@/app/actions/getPerformance";
+import Page from "@/components/layout/Page";
 import Chart from "@/components/performance/Chart";
 import DataCard from "@/components/performance/DataCard";
 import { auth } from "@clerk/nextjs/server";
@@ -22,8 +23,7 @@ const PerformancePage = async () => {
   } = await getPerformance(userId);
 
   return (
-    <div className="p-6 space-y-4">
-      <h1 className="text-2xl font-bold">Performance & Analytics</h1>
+    <Page title={<>Performance</>}>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <DataCard value={totalRevenue} label="Total Revenue" shouldFormat />
         <DataCard value={totalSales} label="Total Sales" />
@@ -32,10 +32,11 @@ const PerformancePage = async () => {
         <DataCard value={averageRating || 0} label="Average Rating" />
         <DataCard value={totalReviews || 0} label="Total Reviews" />
       </div>
-      <div className="mt-4">
-        <Chart data={data} />
-      </div>
-    </div>
+      <section className="space-y-4">
+        <h2 className="text-2xl font-extrabold">Earnings by course</h2>
+        {data.length > 0 ? <Chart data={data} /> : <p className="note">No sales yet. Earnings appear here after someone buys a course.</p>}
+      </section>
+    </Page>
   );
 };
 

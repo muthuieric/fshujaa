@@ -1,4 +1,5 @@
 import { auth, clerkClient } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import RoleSelect from "@/components/admin/RoleSelect";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
 import Pagination from "@/components/custom/Pagination";
@@ -54,18 +55,14 @@ const UsersPage = async (props: { searchParams: SearchParams }) => {
     staff.some((row) => row.userId === id) ? "ADMIN" : instructors.some((row) => row.userId === id) ? "INSTRUCTOR" : "STUDENT";
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold">Users ({list.total})</h1>
-        <p className="text-sm text-muted-foreground mt-1">Everyone starts as a student. Admins can do everything, so keep them few.</p>
-      </div>
+    <Page title={<>Users ({list.total})</>} description="Everyone starts as a student. Admins can do everything, so keep them few.">
       <ListControls search={search} filters={filters} searchLabel="Search names and emails" />
-      {users.length === 0 && <p className="text-muted-foreground">Nobody here.</p>}
+      {users.length === 0 && <p className="note">Nobody here.</p>}
       {users.map((user) => {
         const name = user.fullName || user.username || "No name";
         const isFixed = isMainAdmin(user) || user.id === myId;
         return (
-          <div key={user.id} className="flex flex-wrap justify-between items-center gap-3 border rounded-lg p-4">
+          <div key={user.id} className="flex flex-wrap justify-between items-center gap-3 border rounded-md p-4">
             <div className="min-w-0">
               <p className="font-semibold">{name}{user.id === myId && " (you)"}</p>
               <p className="text-sm text-muted-foreground break-all">{user.primaryEmailAddress?.emailAddress}</p>
@@ -75,7 +72,7 @@ const UsersPage = async (props: { searchParams: SearchParams }) => {
         );
       })}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { RemoveMember } from "@/components/groups/GroupActions";
@@ -19,12 +20,11 @@ const MyGroupsPage = async () => {
   const names = await getUserNames(memberships.map(({ group }) => group.leaderId));
 
   return (
-    <div className="max-w-2xl mx-auto px-6 py-8 space-y-6">
-      <h1 className="text-3xl font-extrabold">{t("My groups")}</h1>
+    <Page title={t("My groups")} narrow>
       {memberships.map(({ group }) => (
-        <section key={group.id} className="border rounded-lg p-5 space-y-3">
+        <section key={group.id} className="border rounded-md p-5 space-y-3">
           <div className="flex justify-between gap-3">
-            <h2 className="text-lg font-semibold">{group.name}</h2>
+            <h2 className="text-lg font-bold">{group.name}</h2>
             <RemoveMember groupId={group.id} studentId={userId} label="Leave" question="Leave this group? Its leader will stop seeing your progress." />
           </div>
           <p className="text-sm text-muted-foreground">{t("{leader} can see your progress in these courses:", { leader: names.get(group.leaderId) || t("Unknown") })}</p>
@@ -34,7 +34,7 @@ const MyGroupsPage = async () => {
         </section>
       ))}
       <JoinGroup />
-    </div>
+    </Page>
   );
 };
 

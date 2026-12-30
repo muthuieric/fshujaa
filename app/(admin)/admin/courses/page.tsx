@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
 import Pagination from "@/components/custom/Pagination";
@@ -43,12 +44,11 @@ const AdminCoursesPage = async (props: { searchParams: SearchParams }) => {
   const names = await getUserNames(courses.map((course) => course.instructorId));
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-bold">Courses ({list.total})</h1>
+    <Page title={<>Courses ({list.total})</>}>
       <ListControls search={search} filters={filters} searchLabel="Search titles" />
-      {courses.length === 0 && <p className="text-muted-foreground">No courses here.</p>}
+      {courses.length === 0 && <p className="note">No courses here.</p>}
       {courses.map((course) => (
-        <Link key={course.id} href={`/admin/courses/${course.id}`} className="flex flex-wrap justify-between gap-3 border rounded-lg p-4 hover:bg-wall">
+        <Link key={course.id} href={`/admin/courses/${course.id}`} className="flex flex-wrap justify-between gap-3 border rounded-md p-4 hover:bg-wall">
           <span>
             <span className="block font-semibold">{course.title}</span>
             <span className="block text-sm text-muted-foreground">{names.get(course.instructorId) || "Unknown"}</span>
@@ -59,7 +59,7 @@ const AdminCoursesPage = async (props: { searchParams: SearchParams }) => {
         </Link>
       ))}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

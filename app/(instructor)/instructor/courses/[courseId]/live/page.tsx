@@ -1,6 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import { redirect } from "next/navigation";
-import CourseTabs from "@/components/instructor/CourseTabs";
 import { CancelLiveClass, LiveClassForm } from "@/components/live/LiveClassForm";
 import { formatDateTime, getUpcoming } from "@/lib/calendar";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
@@ -40,13 +40,11 @@ const LiveClassesPage = async (props: { params: Promise<{ courseId: string }>; s
   const upcoming = new Set(getUpcoming(liveClasses).map((live) => live.id));
 
   return (
-    <div className="px-6 md:px-10 py-6 space-y-6 max-w-4xl">
-      <CourseTabs courseId={course.id} />
-      <h1 className="text-xl font-bold">Live classes</h1>
+    <Page title="Live classes" narrow>
       <LiveClassForm courseId={course.id} />
       <ListControls search={search} filters={filters} searchLabel="Search titles" />
       {liveClasses.map((live) => (
-        <div key={live.id} className="flex flex-wrap justify-between items-center gap-3 border rounded-lg p-4">
+        <div key={live.id} className="flex flex-wrap justify-between items-center gap-3 border rounded-md p-4">
           <div>
             <p className="font-semibold">{live.title}</p>
             <p className="text-sm text-muted-foreground">{formatDateTime(live.startsAt)} · {live.durationMinutes} minutes{upcoming.has(live.id) ? "" : " · Finished"}</p>
@@ -55,7 +53,7 @@ const LiveClassesPage = async (props: { params: Promise<{ courseId: string }>; s
         </div>
       ))}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

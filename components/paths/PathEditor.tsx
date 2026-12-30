@@ -41,7 +41,7 @@ const PathEditor = ({ pathId, courses, initial = { title: "", description: "", i
       </label>
       <label className="block space-y-2 text-sm font-medium">
         <span>What students will be able to do</span>
-        <textarea required rows={4} maxLength={2000} value={values.description} onChange={(e) => set({ description: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm" />
+        <textarea required rows={4} maxLength={2000} value={values.description} onChange={(e) => set({ description: e.target.value })} className="field w-full" />
       </label>
       <CoursePicker courses={courses} value={values.courseIds} onChange={(courseIds) => set({ courseIds })} isOrdered />
       <label className="flex items-center gap-3 text-sm font-medium">

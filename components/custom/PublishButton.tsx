@@ -34,7 +34,7 @@ const PublishButton = ({
 
   const onClick = async () => {
     let url = `/api/courses/${courseId}`;
-    if (page === "Section") {
+    if (page === "Lesson") {
       url += `/sections/${sectionId}`;
     }
 

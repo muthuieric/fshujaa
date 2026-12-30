@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Page from "@/components/layout/Page";
 import { Award } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,17 +24,17 @@ const ProfilePage = async (props: { params: Promise<{ slug: string }> }) => {
   const earned = badges.filter((badge) => badge.isEarned);
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-10 space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold break-words">{profile.name}</h1>
-        {profile.headline && <p className="text-lg break-words">{profile.headline}</p>}
-        {profile.portfolioUrl && <a href={profile.portfolioUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-block underline break-all">{profile.portfolioUrl}</a>}
-      </header>
+    <Page
+      title={profile.name}
+      description={profile.headline && <p className="text-lg break-words">{profile.headline}</p>}
+      narrow
+    >
+      {profile.portfolioUrl && <a href={profile.portfolioUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-block underline break-all">{profile.portfolioUrl}</a>}
       <section className="space-y-3">
-        <h2 className="text-xl font-bold">{t("Certificates")}</h2>
-        {certificates.length === 0 && <p className="text-muted-foreground">{t("No certificates yet.")}</p>}
+        <h2 className="text-2xl font-extrabold">{t("Certificates")}</h2>
+        {certificates.length === 0 && <p className="note">{t("No certificates yet.")}</p>}
         {certificates.map((certificate) => (
-          <Link key={certificate.certificateNo} href={`/certificates/verify/${certificate.certificateNo}`} className="flex items-center gap-4 border rounded-lg p-4 hover:bg-wall">
+          <Link key={certificate.certificateNo} href={`/certificates/verify/${certificate.certificateNo}`} className="flex items-center gap-4 border rounded-md p-4 hover:bg-wall">
             <Award className="h-8 w-8 shrink-0 text-rust" />
             <span>
               <span className="block font-semibold">{certificate.courseTitle}</span>
@@ -44,11 +45,11 @@ const ProfilePage = async (props: { params: Promise<{ slug: string }> }) => {
       </section>
       {earned.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-xl font-bold">{t("Badges")}</h2>
+          <h2 className="text-2xl font-extrabold">{t("Badges")}</h2>
           <BadgeList badges={earned} />
         </section>
       )}
-    </div>
+    </Page>
   );
 };
 

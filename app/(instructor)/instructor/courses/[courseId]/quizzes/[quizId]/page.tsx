@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import { redirect } from "next/navigation";
 
 import QuizEditor from "@/components/quizzes/QuizEditor";
@@ -26,8 +27,7 @@ const QuizEditorPage = async (props: { params: Promise<{ courseId: string; quizI
   if (!isNew && !quiz) return redirect(`/instructor/courses/${courseId}/quizzes`);
 
   return (
-    <div className="px-10 py-6 max-w-3xl space-y-6">
-      <h1 className="text-xl font-bold">{quiz ? "Edit quiz" : "New quiz"}</h1>
+    <Page title={quiz ? "Edit quiz" : "New quiz"} back={{ href: `/instructor/courses/${courseId}/quizzes`, label: "All quizzes" }} narrow>
       <QuizEditor
         courseId={courseId}
         quizId={quiz?.id}
@@ -52,7 +52,7 @@ const QuizEditorPage = async (props: { params: Promise<{ courseId: string; quizI
             : undefined
         }
       />
-    </div>
+    </Page>
   );
 };
 

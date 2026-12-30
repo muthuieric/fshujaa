@@ -1,8 +1,8 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import CourseTabs from "@/components/instructor/CourseTabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
@@ -48,17 +48,10 @@ const CourseQuizzesPage = async (props: { params: Promise<{ courseId: string }>;
   const base = `/instructor/courses/${course.id}`;
 
   return (
-    <div className="px-10 py-6 space-y-6">
-      <CourseTabs courseId={course.id} />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">Quizzes</h1>
-        <Link href={`${base}/quizzes/new`}><Button>New quiz</Button></Link>
-      </div>
-
+    <Page title="Quizzes" action={<Link href={`${base}/quizzes/new`}><Button>New quiz</Button></Link>}>
       <ListControls search={search} filters={filters} searchLabel="Search titles" />
       {quizzes.length === 0 && (
-        <p className="text-muted-foreground">
+        <p className="note">
           No quizzes yet. Students must pass every published quiz to earn the course certificate.
         </p>
       )}
@@ -67,7 +60,7 @@ const CourseQuizzesPage = async (props: { params: Promise<{ courseId: string }>;
           <Link
             key={quiz.id}
             href={`${base}/quizzes/${quiz.id}`}
-            className="flex flex-wrap items-center justify-between gap-3 border rounded-lg p-4 hover:bg-wall"
+            className="flex flex-wrap items-center justify-between gap-3 border rounded-md p-4 hover:bg-wall"
           >
             <div>
               <p className="font-semibold">{quiz.title}</p>
@@ -80,7 +73,7 @@ const CourseQuizzesPage = async (props: { params: Promise<{ courseId: string }>;
         ))}
       </div>
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

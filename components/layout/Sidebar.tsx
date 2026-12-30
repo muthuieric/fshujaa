@@ -8,7 +8,7 @@ const Sidebar = ({ isAdmin }: { isAdmin: boolean }) => {
   const pathname = usePathname();
 
   const sidebarRoutes = [
-    { icon: <BookOpen />, label: "Lessons", path: "/instructor/courses" },
+    { icon: <BookOpen />, label: "My courses", path: "/instructor/courses" },
     {
       icon: <BarChart4 />,
       label: "Performance",

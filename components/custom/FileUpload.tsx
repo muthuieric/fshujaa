@@ -60,7 +60,7 @@ const FileUpload = ({ value, onChange, folder }: FileUploadProps) => {
   return (
     <div className="space-y-3">
       {value && isImage && (
-        <Image src={value} alt="" width={280} height={200} className="w-[280px] h-[200px] object-cover rounded-xl" />
+        <Image src={value} alt="" width={280} height={200} className="w-[280px] h-[200px] object-cover rounded-md" />
       )}
       {value && !isImage && (
         <p className="flex items-center gap-2 text-sm font-medium text-green-700">
@@ -69,7 +69,7 @@ const FileUpload = ({ value, onChange, folder }: FileUploadProps) => {
       )}
       <label
         htmlFor={id}
-        className="flex items-center justify-center gap-2 w-[280px] border-2 border-dashed rounded-lg p-5 text-sm cursor-pointer hover:bg-wall focus-within:ring-2 focus-within:ring-ring"
+        className="flex items-center justify-center gap-2 w-[280px] border-2 border-dashed rounded-md p-5 text-sm cursor-pointer hover:bg-wall focus-within:ring-2 focus-within:ring-ring"
       >
         {progress === null ? <Upload className="h-4 w-4" /> : <Loader2 className="h-4 w-4 animate-spin" />}
         {progress === null ? t(value ? "Replace file" : "Choose a file") : `${progress}%`}

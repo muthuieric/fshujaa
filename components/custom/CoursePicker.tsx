@@ -42,7 +42,7 @@ const CoursePicker = ({ courses, value, onChange, isOrdered }: CoursePickerProps
         aria-label="Add a course"
         value=""
         onChange={(e) => e.target.value && onChange([...value, e.target.value])}
-        className="w-full border rounded-md px-3 py-2 text-sm bg-white"
+        className="field w-full"
       >
         <option value="">Add a course</option>
         {courses.filter((course) => !value.includes(course.id)).map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}

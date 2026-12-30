@@ -27,7 +27,7 @@ export const RefundForm = ({ paymentId, summary, warning }: { paymentId: string;
       {warning && <p className="text-sm font-medium text-red-700">{warning}</p>}
       <label className="block space-y-1 text-sm font-medium">
         <span>Why are you refunding this?</span>
-        <textarea required rows={2} minLength={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} className="w-full border rounded-md px-3 py-2 text-sm font-normal" />
+        <textarea required rows={2} minLength={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} className="field w-full font-normal" />
       </label>
       <div className="flex gap-2">
         <Button type="submit" size="sm" variant="destructive" disabled={isBusy}>Refund {summary}</Button>

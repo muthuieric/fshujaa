@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import Page from "@/components/layout/Page";
 import ReportActions from "@/components/admin/ReportActions";
 import ListControls, { type ListFilter } from "@/components/custom/ListControls";
 import Pagination from "@/components/custom/Pagination";
@@ -38,12 +39,11 @@ const AdminPostsPage = async (props: { searchParams: SearchParams }) => {
   const names = await getUserNames(reports.flatMap((report) => report.discussion?.authorId ?? report.review?.studentId ?? []));
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-bold">Reported posts ({list.total})</h1>
+    <Page title={<>Reported posts ({list.total})</>}>
       <ListControls search={search} filters={filters} />
-      {reports.length === 0 && <p className="text-muted-foreground">Nothing here.</p>}
+      {reports.length === 0 && <p className="note">Nothing here.</p>}
       {reports.map((report) => (
-        <div key={report.id} className="border rounded-lg p-4 space-y-3">
+        <div key={report.id} className="border rounded-md p-4 space-y-3">
           <p className="text-sm text-muted-foreground">
             {names.get(report.discussion?.authorId ?? report.review?.studentId ?? "") || "Unknown"} · {report.review ? "Review of" : "Discussion in"}{" "}
             {(report.discussion ?? report.review)?.course.title}
@@ -54,7 +54,7 @@ const AdminPostsPage = async (props: { searchParams: SearchParams }) => {
         </div>
       ))}
       <Pagination {...list} search={search} />
-    </div>
+    </Page>
   );
 };
 

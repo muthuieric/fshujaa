@@ -1,4 +1,5 @@
 import { getT } from "@/lib/i18n/server";
+import Page from "@/components/layout/Page";
 import { auth } from "@clerk/nextjs/server";
 import { Award } from "lucide-react";
 import Link from "next/link";
@@ -34,13 +35,12 @@ const CertificatesPage = async (props: { searchParams: SearchParams }) => {
     : { certificates: [], ...paginate(0, "1") };
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-8 space-y-10">
+    <Page title={t(userId ? "My certificates" : "Check a certificate")} narrow>
       {userId && (
         <section className="space-y-4">
-          <h1 className="text-3xl font-extrabold">{t("My certificates")}</h1>
           {list.total > 1 && <ListControls search={search} filters={filters} />}
           {certificates.length === 0 && (
-            <p className="text-muted-foreground">
+            <p className="note">
               {t("Finish a course to earn its certificate.")}
             </p>
           )}
@@ -48,7 +48,7 @@ const CertificatesPage = async (props: { searchParams: SearchParams }) => {
             <Link
               key={certificate.id}
               href={`/certificates/verify/${certificate.certificateNo}`}
-              className="flex items-center gap-4 border rounded-lg p-4 hover:bg-wall"
+              className="flex items-center gap-4 border rounded-md p-4 hover:bg-wall"
             >
               <Award className="h-8 w-8 shrink-0 text-rust" />
               <div className="min-w-0">
@@ -62,19 +62,19 @@ const CertificatesPage = async (props: { searchParams: SearchParams }) => {
       )}
 
       <section className="space-y-3">
-        <h2 className="text-xl font-bold">{t("Check a certificate")}</h2>
+        {userId && <h2 className="text-2xl font-extrabold">{t("Check a certificate")}</h2>}
         <form className="flex flex-col sm:flex-row gap-2">
           <input
             name="number"
             required
             aria-label={t("Certificate number")}
             placeholder="FS-2026-XXXXXXXXXX"
-            className="flex-1 border rounded-md px-3 py-2 text-sm"
+            className="field flex-1"
           />
           <Button type="submit">{t("Check")}</Button>
         </form>
       </section>
-    </div>
+    </Page>
   );
 };
 

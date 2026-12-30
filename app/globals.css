@@ -91,6 +91,17 @@ body {
   }
 }
 
+@layer components {
+  /* Every text box and dropdown */
+  .field {
+    @apply min-h-11 rounded-md border border-input bg-white px-3 py-2 text-base placeholder:text-muted-foreground disabled:opacity-50 md:text-sm;
+  }
+  /* What a list says when it's empty */
+  .note {
+    @apply rounded-md bg-wall p-5;
+  }
+}
+
 .cl-formButtonPrimary {
   color: black;
   background-color: #f97316;

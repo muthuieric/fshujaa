@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Pagination from "@/components/custom/Pagination";
@@ -21,11 +22,10 @@ const PaymentsPage = async (props: { searchParams: SearchParams }) => {
   });
 
   return (
-    <div className="max-w-2xl mx-auto px-6 py-8 space-y-5">
-      <h1 className="text-2xl font-bold">{t("My payments")}</h1>
-      {payments.length === 0 && <p className="text-muted-foreground">{t("No payments yet.")}</p>}
+    <Page title={t("My payments")} narrow>
+      {payments.length === 0 && <p className="note">{t("No payments yet.")}</p>}
       {payments.map((payment) => (
-        <div key={payment.id} className="flex flex-wrap justify-between gap-3 border rounded-lg p-4">
+        <div key={payment.id} className="flex flex-wrap justify-between gap-3 border rounded-md p-4">
           <div className="min-w-0">
             <p className="font-semibold">{payment.courseTitle}</p>
             <p className="text-sm text-muted-foreground break-all">
@@ -40,7 +40,7 @@ const PaymentsPage = async (props: { searchParams: SearchParams }) => {
       ))}
       <Pagination {...list} search={search} />
       <p className="text-sm">{t("Something wrong with a payment?")} <Link href="/contact" className="underline">{t("Contact us")}</Link></p>
-    </div>
+    </Page>
   );
 };
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Page from "@/components/layout/Page";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Privacy | F-Shujaa" };
@@ -6,8 +7,8 @@ export const metadata: Metadata = { title: "Privacy | F-Shujaa" };
 // DRAFT: have a lawyer check this against Kenya's Data Protection Act, 2019 before real students sign up.
 export default function PrivacyPage() {
   return (
-    <article className="rich-text max-w-3xl mx-auto px-6 py-10">
-      <h1>Privacy</h1>
+    <Page title="Privacy" narrow>
+      <article className="rich-text">
       <p>This page explains what F-Shujaa keeps about you, why, and what you can do about it.</p>
 
       <h2>What we keep</h2>
@@ -58,6 +59,7 @@ export default function PrivacyPage() {
 
       <h2>On your device</h2>
       <p>We use cookies to keep you signed in and remember your language. Lessons you save for offline stay on your device until you remove them, so remove them if you share a phone or computer.</p>
-    </article>
+      </article>
+    </Page>
   );
 }
