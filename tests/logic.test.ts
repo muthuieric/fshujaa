@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { test } from "node:test";
@@ -16,7 +17,7 @@ import { translate } from "@/lib/i18n";
 import { isPaystackWebhook } from "@/lib/paystack";
 import { toKenyanMobile } from "@/lib/phone";
 import { gradeQuiz, quizSchema } from "@/lib/quiz";
-import { quiz as sampleQuiz, lessons as sampleLessons } from "@/lib/starterCourse/content";
+import { sampleCourses, samplePath } from "@/lib/sampleData/courses";
 import { cleanHtml } from "@/lib/richText";
 import { getNextStep, getStepProgress } from "@/lib/steps";
 import { liveClassSchema, submissionSchema } from "@/lib/validation";
@@ -136,12 +137,17 @@ test("links people add must be https", () => {
   for (const bad of ["javascript:alert(1)", "http://x.example", "meet.google.com/abc", ""]) assert.equal(live(bad), false);
 });
 
-test("the sample course is complete and its text survives cleaning", () => {
-  assert.equal(quizSchema.safeParse(sampleQuiz).success, true);
-  for (const { title, html, practice } of sampleLessons) {
-    assert.ok(title && practice.length < 20_000);
-    assert.equal(cleanHtml(html), html);
+test("every sample course is complete and its text survives cleaning", () => {
+  for (const { course, lessons, quiz } of sampleCourses) {
+    assert.equal(quizSchema.safeParse(quiz).success, true, course.id);
+    assert.equal(cleanHtml(course.description).replace(/\s/g, ""), course.description.replace(/\s/g, ""), course.id);
+    assert.ok(existsSync(`public/covers/${course.id}.jpg`), course.id);
+    for (const { title, html, htmlSw, practice = "" } of lessons) {
+      assert.ok(title && practice.length < 20_000);
+      for (const text of [html, htmlSw || ""]) assert.equal(cleanHtml(text), text, title);
+    }
   }
+  assert.ok(samplePath.courseIds.every((id) => sampleCourses.some((item) => item.course.id === id)));
 });
 
 test("page numbers stay within the list", () => {

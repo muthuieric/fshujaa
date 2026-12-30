@@ -10,7 +10,7 @@ export const courseUpdateSchema = z.object({
   categoryId: z.string().min(1),
   subCategoryId: z.string().min(1),
   levelId: z.string().optional(),
-  imageUrl: z.union([z.literal(""), uploadUrl("images")]).optional(),
+  imageUrl: z.union([z.literal(""), uploadUrl("images"), z.string().regex(/^\/covers\/[\w-]+\.jpg$/)]).optional(),
   price: z.number().min(0).max(1_000_000).optional(),
 });
 

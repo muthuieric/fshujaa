@@ -21,4 +21,6 @@ if (VERCEL_ENV !== "production") {
   run(["prisma", "migrate", "deploy"]);
   // Adds the starting categories and levels to an empty database only
   run(["tsx", "scripts/seed.ts"]);
+  // Fills the site with sample courses the first time, once the admin has an account
+  run(["tsx", "scripts/sample.ts"]);
 }
