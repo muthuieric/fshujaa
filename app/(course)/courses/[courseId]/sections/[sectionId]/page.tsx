@@ -1,62 +1,104 @@
-import SectionsDetails from "@/components/sections/SectionsDetails";
-import { db } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
-import { Resource } from "@prisma/client";
+import { Lock } from "lucide-react";
 import { redirect } from "next/navigation";
 
-const SectionDetailsPage = async ({
-  params,
-}: {
-  params: { courseId: string; sectionId: string };
+import EnrollButton from "@/components/courses/EnrollButton";
+import SectionMenu from "@/components/layout/SectionMenu";
+import SectionsDetails from "@/components/sections/SectionsDetails";
+import { aiEnabled } from "@/lib/ai";
+import { getCourseAccess } from "@/lib/access";
+import { getLanguage, getT } from "@/lib/i18n/server";
+import { cleanHtml } from "@/lib/richText";
+import { asUser } from "@/lib/asUser";
+import { db } from "@/lib/db";
+
+const SectionDetailsPage = async (props: {
+  params: Promise<{ courseId: string; sectionId: string }>;
 }) => {
+  const params = await props.params;
   const { courseId, sectionId } = params;
-  const { userId } = auth();
+  const { userId } = await auth();
 
   if (!userId) {
-    return redirect("/sign-in");
+    return redirect(`/sign-in?redirect_url=${encodeURIComponent(`/courses/${courseId}/sections/${sectionId}`)}`);
   }
 
-  try {
-    const course = await db.course.findUnique({
-      where: { id: courseId, isPublished: true },
-      include: { sections: { where: { isPublished: true } } },
-    });
+  // Only menu fields for the other lessons: this object is sent to the browser
+  const course = await db.course.findUnique({
+    where: { id: courseId, isPublished: true },
+    select: {
+      id: true,
+      title: true,
+      price: true,
+      instructorId: true,
+      sections: {
+        where: { isPublished: true },
+        orderBy: { position: "asc" },
+        select: { id: true, title: true },
+      },
+      quizzes: { where: { isPublished: true }, orderBy: { createdAt: "asc" }, take: 1, select: { id: true, title: true } },
+    },
+  });
 
-    if (!course) return redirect("/");
+  if (!course) return redirect("/");
 
-    const section = await db.section.findUnique({
-      where: { id: sectionId, courseId, isPublished: true },
-    });
+  const section = await db.section.findUnique({
+    where: { id: sectionId, courseId, isPublished: true },
+  });
 
-    if (!section) return redirect(`/courses/${courseId}/overview`);
+  if (!section) return redirect(`/courses/${courseId}/overview`);
 
-    const purchase = await db.purchase.findUnique({
-      where: { customerId_courseId: { customerId: userId, courseId } },
-    }).catch(() => null);
+  const [t, language] = await Promise.all([getT(), getLanguage()]);
+  const { hasAccess } = await getCourseAccess(userId, course);
 
-    let muxData = null;
-    let resources: Resource[] = [];
-    muxData = await db.muxData.findUnique({ where: { sectionId } }).catch(() => null);
-    resources = await db.resource.findMany({ where: { sectionId } }).catch(() => []);
-
-    const progress = await db.progress.findUnique({
-      where: { studentId_sectionId: { studentId: userId, sectionId } },
-    }).catch(() => null);
-
+  if (!hasAccess && !section.isFree) {
     return (
-      <SectionsDetails
-        course={course}
-        section={section}
-        purchase={purchase}
-        muxData={muxData}
-        resources={resources}
-        progress={progress}
-      />
+      <div className="px-6 py-4 flex flex-col gap-5">
+        <div className="flex justify-between items-center gap-3">
+          <h1 className="text-2xl font-bold">{(language === "sw" && section.titleSw) || section.title}</h1>
+          <SectionMenu course={course} />
+        </div>
+        <div className="border rounded-lg p-8 flex flex-col items-center gap-4 text-center">
+          <Lock className="h-8 w-8 text-rust" />
+          <p>{t("Buy this course to unlock all its lessons, files and certificate.")}</p>
+          <EnrollButton courseId={course.id} price={course.price} />
+        </div>
+      </div>
     );
-  } catch (err) {
-    console.log("[SectionDetailsPage]", err);
-    return <div className="p-6 max-w-4xl"><h1 className="text-2xl font-bold mb-2">Lesson unavailable</h1><p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded p-3">Unable to load this lesson because the database is unreachable or not synced. Check your database connection and run Prisma migrations/push.</p></div>;
   }
+
+  const [muxData, resources, [progress, note]] = await Promise.all([
+    db.muxData.findUnique({ where: { sectionId } }),
+    db.resource.findMany({ where: { sectionId } }),
+    asUser(userId, (tx) =>
+      Promise.all([
+        tx.progress.findUnique({ where: { studentId_sectionId: { studentId: userId, sectionId } }, select: { isCompleted: true, videoSeconds: true } }),
+        tx.lessonNote.findUnique({ where: { studentId_sectionId: { studentId: userId, sectionId } }, select: { body: true } }),
+      ])
+    ),
+  ]);
+
+  return (
+    <SectionsDetails
+      course={course}
+      section={{
+        id: section.id,
+        title: (language === "sw" && section.titleSw) || section.title,
+        html: cleanHtml((language === "sw" && section.descriptionSw) || section.description),
+        youtubeUrl: section.youtubeUrl,
+        summary: section.summary,
+        practiceCode: section.practiceCode,
+        transcript: section.transcript,
+      }}
+      hasAccess={hasAccess}
+      playbackId={muxData?.playbackId}
+      resources={resources}
+      isCompleted={!!progress?.isCompleted}
+      videoSeconds={progress?.videoSeconds || 0}
+      aiEnabled={aiEnabled()}
+      note={note?.body || ""}
+    />
+  );
 };
 
 export default SectionDetailsPage;

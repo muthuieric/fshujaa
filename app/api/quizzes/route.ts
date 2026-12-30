@@ -1,44 +1,62 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
+import { getInstructorId } from "@/lib/roles";
+import { quizSchema, toQuestionRows } from "@/lib/quiz";
+import { errorResponse } from "@/lib/api";
 
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const courseId = searchParams.get("courseId");
-  const sectionId = searchParams.get("sectionId");
-  if (!courseId && !sectionId) return new NextResponse("Missing id", { status: 400 });
-  const quizzes = await db.quiz.findMany({
-    where: { courseId: courseId || undefined, sectionId: sectionId || undefined, isPublished: true },
-    include: { questions: { orderBy: { position: "asc" } } },
-    orderBy: { createdAt: "desc" },
-  });
-  return NextResponse.json(quizzes);
+  try {
+    const { userId } = await auth();
+    if (!userId) return new NextResponse("Unauthorized", { status: 401 });
+    const { searchParams } = new URL(req.url);
+    const courseId = searchParams.get("courseId");
+    const sectionId = searchParams.get("sectionId");
+    if (!courseId) return new NextResponse("Missing courseId", { status: 400 });
+
+    const access = await getCourseWithAccess(userId, courseId);
+    if (!access?.hasAccess) return new NextResponse("Forbidden", { status: 403 });
+
+    const quizzes = await db.quiz.findMany({
+      where: { courseId, sectionId: sectionId || undefined, isPublished: true },
+      include: { questions: { orderBy: { position: "asc" } } },
+      orderBy: { createdAt: "desc" },
+    });
+
+    // Only the instructor may see the answers
+    if (access.isInstructor) return NextResponse.json(quizzes);
+    return NextResponse.json(
+      quizzes.map((quiz) => ({
+        ...quiz,
+        // Timed questions stay hidden until the clock starts, on the quiz page
+        questions: quiz.timeLimit ? [] : quiz.questions.map(({ correctAnswer, explanation, ...question }) => question),
+      }))
+    );
+  } catch (err) {
+    return errorResponse("QUIZZES_GET", err);
+  }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = auth();
+    const userId = await getInstructorId();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
-    const body = await req.json();
-    const { courseId, sectionId, title, description, questions = [] } = body;
-    if (!courseId || !title) return new NextResponse("Missing fields", { status: 400 });
+    const { courseId, ...body } = await req.json();
+    if (typeof courseId !== "string") return new NextResponse("Missing courseId", { status: 400 });
+
+    const parsed = quizSchema.safeParse(body);
+    if (!parsed.success) return new NextResponse(parsed.error.issues[0].message, { status: 400 });
+
     const course = await db.course.findUnique({ where: { id: courseId, instructorId: userId } });
     if (!course) return new NextResponse("Forbidden", { status: 403 });
+
+    const { questions, ...quizData } = parsed.data;
     const quiz = await db.quiz.create({
-      data: {
-        courseId, sectionId: sectionId || null, title, description: description || null,
-        questions: {
-          create: questions.map((q: any, i: number) => ({
-            prompt: q.prompt, type: q.type || "MCQ", options: q.options ?? null, correctAnswer: q.correctAnswer ?? null,
-            explanation: q.explanation || null, points: q.points || 1, position: i,
-          })),
-        },
-      },
-      include: { questions: true },
+      data: { ...quizData, courseId, questions: { create: toQuestionRows(questions) } },
     });
     return NextResponse.json(quiz);
   } catch (err) {
-    console.log("[QUIZZES_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("QUIZZES_POST", err);
   }
 }

@@ -1,13 +1,14 @@
 import { db } from "@/lib/db";
-import { auth } from "@clerk/nextjs/server";
+import { getInstructorId } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
+import { errorResponse } from "@/lib/api";
 
 export const POST = async (
   req: NextRequest,
-  { params }: { params: { courseId: string } }
-) => {
+  props: { params: Promise<{ courseId: string }> }) => {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getInstructorId();
     const { courseId } = params;
 
     if (!userId) {
@@ -29,7 +30,6 @@ export const POST = async (
 
     return NextResponse.json(unpusblishedCourse, { status: 200 });
   } catch (err) {
-    console.log("[courseId_unpublish_POST]", err);
-    return new Response("Internal Server Error", { status: 500 });
+    return errorResponse("courseId_unpublish_POST", err);
   }
 };

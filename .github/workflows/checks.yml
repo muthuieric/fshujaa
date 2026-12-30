@@ -1,0 +1,63 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      # A throwaway database that exists only while the checks run
+      DATABASE_URL: postgresql://site@localhost:5432/site
+      DATABASE_URL_UNPOOLED: postgresql://site@localhost:5432/site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx next typegen && npx tsc --noEmit
+      - run: npm test
+      - name: An account without full powers, like Neon's
+        run: |
+          psql -h localhost -U postgres -c 'CREATE ROLE site LOGIN CREATEROLE CREATEDB'
+          psql -h localhost -U postgres -c 'CREATE DATABASE site OWNER site'
+      - name: Migrations apply the way they do on the live site, and match the schema
+        env:
+          VERCEL_ENV: production
+        run: |
+          node scripts/prepare-live.mjs
+          node scripts/prepare-live.mjs
+          npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+      - name: Row-level security keeps students apart
+        run: npm run test:db
+
+  local-setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Setup works, and can be run again
+        run: npm run setup && npm run setup
+      - name: Categories were added once
+        run: test "$(docker compose exec -T db psql -U postgres -d fshujaa -Atc 'select count(*) from "Category"')" = 4

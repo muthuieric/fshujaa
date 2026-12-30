@@ -1,13 +1,15 @@
 import { db } from "@/lib/db";
-import { auth } from "@clerk/nextjs/server";
+import { getInstructorId } from "@/lib/roles";
+import { resourceSchema } from "@/lib/validation";
 import { NextRequest, NextResponse } from "next/server";
+import { errorResponse } from "@/lib/api";
 
 export const POST = async (
   req: NextRequest,
-  { params }: { params: { courseId: string; sectionId: string } }
-) => {
+  props: { params: Promise<{ courseId: string; sectionId: string }> }) => {
+  const params = await props.params;
   try {
-    const { userId } = auth()
+    const userId = await getInstructorId();
 
     if (!userId) {
       return new NextResponse("Unauthorized", { status: 401 });
@@ -37,7 +39,11 @@ export const POST = async (
       return new NextResponse("Section Not Found", { status: 404 });
     }
 
-    const { name, fileUrl } = await req.json();
+    const parsed = resourceSchema.safeParse(await req.json());
+    if (!parsed.success || !parsed.data.fileUrl.startsWith(`/api/files/resources/${courseId}/`)) {
+      return new NextResponse("Invalid file", { status: 400 });
+    }
+    const { name, fileUrl } = parsed.data;
 
     const resource = await db.resource.create({
       data: {
@@ -49,7 +55,6 @@ export const POST = async (
 
     return NextResponse.json(resource, { status: 200 });
   } catch (err) {
-    console.log("[resources_POST", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("resources_POST", err);
   }
 };

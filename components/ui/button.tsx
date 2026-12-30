@@ -5,26 +5,26 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-bold ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-[#f97316] text-black-foreground hover:bg-[#e65100]/90",
+        default: "bg-shujaa text-foreground shadow-[inset_0_-3px_0_rgba(0,0,0,0.18)] hover:bg-[#fb8a3c] active:shadow-none",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border border-input bg-background hover:bg-[#FFF8EB] hover:text-accent-foreground",
+          "border border-input bg-background hover:border-paint hover:bg-wall",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        complete: "bg-[#C5DDD6] text-black-foreground hover:bg-[#C5DDD6]/90"
+        complete: "bg-wall text-green-800 hover:bg-wall/70"
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-8",
-        icon: "h-10 w-10",
+        default: "h-11 px-5 py-2",
+        sm: "h-10 rounded-md px-3.5",
+        lg: "h-14 rounded-md px-7 text-base",
+        icon: "h-11 w-11",
       },
     },
     defaultVariants: {

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import FileUpload from "@/components/custom/FileUpload";
+import { errorMessage } from "@/lib/errorMessage";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -61,7 +62,7 @@ const ResourceForm = ({ section, courseId }: ResourceFormProps) => {
       form.reset();
       router.refresh();
     } catch (err) {
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
       console.log("Failed to upload resource", err);
     }
   };
@@ -74,7 +75,7 @@ const ResourceForm = ({ section, courseId }: ResourceFormProps) => {
       toast.success("Resource deleted!");
       router.refresh();
     } catch (err) {
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
       console.log("Failed to delete resource", err);
     }
   };
@@ -92,13 +93,13 @@ const ResourceForm = ({ section, courseId }: ResourceFormProps) => {
 
       <div className="mt-5 flex flex-col gap-5">
         {section.resources.map((resource) => (
-          <div key={resource.id} className="flex justify-between bg-[#FFF8EB] rounded-lg text-sm font-medium p-3">
+          <div key={resource.id} className="flex justify-between bg-wall rounded-lg text-sm font-medium p-3">
             <div className="flex items-center">
               <File className="h-4 w-4 mr-4" />
               {resource.name}
             </div>
             <button
-              className="text-shujaa"
+              className="text-rust"
               disabled={isSubmitting}
               onClick={() => onDelete(resource.id)}
             >
@@ -140,8 +141,7 @@ const ResourceForm = ({ section, courseId }: ResourceFormProps) => {
                     <FileUpload
                       value={field.value || ""}
                       onChange={(url) => field.onChange(url)}
-                      endpoint="sectionResource"
-                      page="Edit Section"
+                      folder={`resources/${courseId}`}
                     />
                   </FormControl>
                   <FormMessage />

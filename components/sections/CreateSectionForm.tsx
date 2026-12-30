@@ -2,11 +2,12 @@
 
 import { Course, Section } from "@prisma/client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
+import CourseTabs from "@/components/instructor/CourseTabs";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -21,6 +22,7 @@ import toast from "react-hot-toast";
 import axios from "axios";
 import SectionList from "@/components/sections/SectionList";
 import { Loader2 } from "lucide-react";
+import { errorMessage } from "@/lib/errorMessage";
 
 const formSchema = z.object({
   title: z.string().min(2, {
@@ -33,16 +35,8 @@ const CreateSectionForm = ({
 }: {
   course: Course & { sections: Section[] };
 }) => {
-  const pathname = usePathname();
   const router = useRouter();
 
-  const routes = [
-    {
-      label: "Basic Information",
-      path: `/instructor/courses/${course.id}/basic`,
-    },
-    { label: "Curriculum", path: `/instructor/courses/${course.id}/sections` },
-  ];
 
   // 1. Define your form.
   const form = useForm<z.infer<typeof formSchema>>({
@@ -66,7 +60,7 @@ const CreateSectionForm = ({
       );
       toast.success("New Section created!");
     } catch (err) {
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
       console.log("Failed to create a new section", err);
     }
   };
@@ -79,21 +73,13 @@ const CreateSectionForm = ({
       toast.success("Sections reordered successfully");
     } catch (err) {
       console.log("Failed to reorder sections", err);
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
     }
   };
 
   return (
     <div className="px-10 py-6">
-      <div className="flex gap-5">
-        {routes.map((route) => (
-          <Link key={route.path} href={route.path}>
-            <Button variant={pathname === route.path ? "default" : "outline"}>
-              {route.label}
-            </Button>
-          </Link>
-        ))}
-      </div>
+      <CourseTabs courseId={course.id} />
 
       <SectionList
         items={course.sections || []}

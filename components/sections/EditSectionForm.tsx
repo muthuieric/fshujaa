@@ -9,7 +9,6 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { ArrowLeft, Loader2, Trash } from "lucide-react";
-import MuxPlayer from "@mux/mux-player-react";
 import { extractYouTubeId } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
@@ -24,18 +23,22 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import RichEditor from "@/components/custom/RichEditor";
-import FileUpload from "../custom/FileUpload";
+import VideoUpload from "@/components/sections/VideoUpload";
 import { Switch } from "@/components/ui/switch";
 import ResourceForm from "@/components/sections/ResourceForm";
 import Delete from "@/components/custom/Delete";
 import PublishButton from "@/components/custom/PublishButton";
+import { errorMessage } from "@/lib/errorMessage";
 
 const formSchema = z.object({
   title: z.string().min(2, {
     message: "Title is required and must be at least 2 characters long",
   }),
   description: z.string().optional(),
-  videoUrl: z.string().optional(),
+  titleSw: z.string().optional(),
+  descriptionSw: z.string().optional(),
+  practiceCode: z.string().max(20_000).optional(),
+  transcript: z.string().max(100_000).optional(),
   youtubeUrl: z.string().optional(), 
   isFree: z.boolean().optional(),
 });
@@ -59,7 +62,10 @@ const EditSectionForm = ({
     defaultValues: {
       title: section.title,
       description: section.description || "",
-      videoUrl: section.videoUrl || "",
+      titleSw: section.titleSw || "",
+      descriptionSw: section.descriptionSw || "",
+      practiceCode: section.practiceCode || "",
+      transcript: section.transcript || "",
       youtubeUrl: section.youtubeUrl || "", 
       isFree: section.isFree,
     },
@@ -78,7 +84,7 @@ const EditSectionForm = ({
       router.refresh();
     } catch (err) {
       console.log("Failed to update the section", err);
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
     }
   };
 
@@ -150,44 +156,20 @@ const EditSectionForm = ({
             )}
           />
 
-          {section.videoUrl && (
-            <div className="my-5">
-              <MuxPlayer
-                playbackId={section.muxData?.playbackId || ""}
-                className="md:max-w-[600px]"
-              />
-            </div>
-          )}
-          <FormField
-            control={form.control}
-            name="videoUrl"
-            render={({ field }) => (
-              <FormItem className="flex flex-col">
-                <FormLabel>
-                  Video 
-                </FormLabel>
-                <FormControl>
-                  <FileUpload
-                    value={field.value || ""}
-                    onChange={(url) => field.onChange(url)}
-                    endpoint="sectionVideo"
-                    page="Edit Section"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Video</p>
+            <VideoUpload courseId={courseId} sectionId={section.id} playbackId={section.muxData?.playbackId} />
+          </div>
 
-          {/* <FormField
+          <FormField
             control={form.control}
             name="isFree"
             render={({ field }) => (
               <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                 <div className="space-y-0.5">
-                  <FormLabel>Accessibility</FormLabel>
+                  <FormLabel>Free preview</FormLabel>
                   <FormDescription>
-                    Everyone can access this section for FREE
+                    Students can open this lesson before buying the course
                   </FormDescription>
                 </div>
                 <FormControl>
@@ -198,7 +180,7 @@ const EditSectionForm = ({
                 </FormControl>
               </FormItem>
             )}
-          /> */}
+          />
 
  
 {section.youtubeUrl && (
@@ -235,6 +217,67 @@ const EditSectionForm = ({
 />
 
 
+
+          <FormField
+            control={form.control}
+            name="transcript"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Video transcript (optional)</FormLabel>
+                <FormDescription>What&apos;s said in the video. It helps students who can&apos;t hear it, or can&apos;t afford the data.</FormDescription>
+                <FormControl><textarea rows={6} className="w-full border rounded-md px-3 py-2 text-sm" {...field} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="practiceCode"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Code practice (optional)</FormLabel>
+                <FormDescription>
+                  Students get an editor that starts with this code, and see the result when they press Run. Use HTML, with CSS in a style tag and JavaScript in a script tag.
+                </FormDescription>
+                <FormControl>
+                  <textarea rows={8} spellCheck={false} placeholder={"<h1>Hello, Kenya!</h1>\n<style>\n  h1 { color: green; }\n</style>"} className="w-full border rounded-md px-3 py-2 font-mono text-sm" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <div className="border rounded-lg p-4 space-y-5">
+            <div>
+              <p className="font-semibold">Kiswahili version (optional)</p>
+              <p className="text-sm text-muted-foreground">
+                Students who choose Kiswahili see this instead. Leave it empty to show the English lesson.
+              </p>
+            </div>
+            <FormField
+              control={form.control}
+              name="titleSw"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Title in Kiswahili</FormLabel>
+                  <FormControl><Input {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="descriptionSw"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Lesson in Kiswahili</FormLabel>
+                  <FormControl><RichEditor placeholder="Somo hili linahusu nini?" {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
           <div className="flex gap-5">
             <Link href={`/instructor/courses/${courseId}/sections`}>

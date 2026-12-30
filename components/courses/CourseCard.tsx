@@ -1,130 +1,58 @@
-// components/courses/CourseCard.tsx
-import { db } from "@/lib/db";
 import { clerkClient } from "@clerk/nextjs/server";
-import { Course, Level } from "@prisma/client";
-import { Gem } from "lucide-react";
+import type { Course, Level } from "@prisma/client";
 import Image from "next/image";
 import Link from "next/link";
 import { Progress } from "@/components/ui/progress";
-import { auth } from "@clerk/nextjs/server";
+import { isFreeCourse } from "@/lib/access";
+import { formatPrice } from "@/lib/formatPrice";
+import { getT } from "@/lib/i18n/server";
+import { getStepProgress } from "@/lib/steps";
+import ProgressText from "@/components/learning/ProgressText";
 
 interface CourseCardProps {
   course: Course & {
-    category: { name: string } | null;
-    subCategory: { name: string } | null;
-    sections: Array<{
-      id: string;
-      progress?: Array<{
-        isCompleted: boolean;
-        studentId: string;
-      }>;
-    }>;
+    sections: { id: string; progress?: { isCompleted: boolean }[] }[];
+    quizzes?: { attempts: { id: string }[] }[];
+    assignments?: { submissions: { status: string }[] }[];
     level?: Level | null;
   };
-  progress?: number; // Optional progress count
-  totalSections?: number; // Optional total sections
-  href?: string; // Optional custom href
 }
 
-const CourseCard = async ({ course, progress, totalSections, href = `/courses/${course.id}/overview` }: CourseCardProps) => {
-  const { userId } = auth();
-  const instructor = await clerkClient().users.getUser(course.instructorId);
-
-  let level: Level | null = null;
-  if (course.levelId) {
-    level = await db.level.findUnique({
-      where: { id: course.levelId },
-    });
-  }
-
-  // Calculate progress if not provided
-  let calculatedProgress = progress ?? 0;
-  let calculatedTotalSections = totalSections ?? course.sections?.length ?? 0;
-  let completionPercentage = 0;
-
-  if (userId && calculatedTotalSections > 0 && !progress) {
-    calculatedProgress = course.sections.reduce((acc, section) => {
-      const hasCompleted = section.progress?.some(p => p.isCompleted && p.studentId === userId) ?? false;
-      return hasCompleted ? acc + 1 : acc;
-    }, 0);
-    completionPercentage = Math.round((calculatedProgress / calculatedTotalSections) * 100);
-  } else if (calculatedTotalSections > 0 && progress !== undefined) {
-    completionPercentage = Math.round((calculatedProgress / calculatedTotalSections) * 100);
-  }
+/** Small and wide on phones, so several fit on a screen. Taller on bigger screens. */
+const CourseCard = async ({ course }: CourseCardProps) => {
+  const [t, clerk] = await Promise.all([getT(), clerkClient()]);
+  // A deleted account shouldn't take the whole page down
+  const instructor = await clerk.users.getUser(course.instructorId).catch(() => null);
+  const total = course.sections.length;
+  const progress = getStepProgress(course);
 
   return (
-    <div className="border rounded-lg overflow-hidden w-[320px] hover:shadow-md transition-shadow">
-      <Link href={href}>
-        <div className="relative">
-          <Image
-            src={course.imageUrl || "/image_placeholder.webp"}
-            alt={course.title}
-            width={320}
-            height={180}
-            className="w-[320px] h-[180px] object-cover"
-            priority={false}
-          />
-          {completionPercentage > 0 && (
-            <div className="absolute bottom-0 left-0 right-0 bg-background/80 p-2">
-              <Progress value={completionPercentage} className="h-2" />
-              <p className="text-xs text-center mt-1">
-                {completionPercentage}% complete
-              </p>
-            </div>
-          )}
+    <Link href={`/courses/${course.id}/overview`} className="group flex overflow-hidden rounded-md border bg-card hover:border-paint sm:flex-col">
+      <Image
+        src={course.imageUrl || "/image_placeholder.webp"}
+        alt=""
+        width={400}
+        height={225}
+        sizes="(max-width: 640px) 112px, 400px"
+        className="w-28 shrink-0 object-cover sm:aspect-video sm:h-auto sm:w-full"
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3 sm:p-4">
+        <h3 className="line-clamp-2 text-[17px] font-bold leading-snug group-hover:underline group-hover:underline-offset-4">{course.title}</h3>
+        {instructor?.fullName && <p className="truncate text-sm text-muted-foreground">{instructor.fullName}</p>}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1 text-sm">
+          <span className="text-muted-foreground">
+            {[course.level && t(course.level.name), t(total === 1 ? "1 lesson" : "{count} lessons", { count: total })].filter(Boolean).join(", ")}
+          </span>
+          <span className={isFreeCourse(course) ? "rounded-sm bg-sun px-2 py-0.5 font-bold" : "font-bold"}>{isFreeCourse(course) ? t("Free") : formatPrice(course.price!)}</span>
         </div>
-        
-        <div className="px-4 py-3 flex flex-col gap-2">
-          <h2 className="text-lg font-bold hover:text-[#f97316] line-clamp-2 transition-colors duration-200">
-            {course.title}
-          </h2>
-          <p className="text-sm text-muted-foreground flex items-center gap-1.5">
-            {course.category?.name && (
-              <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded-full text-xs font-medium">
-                {course.category.name}
-              </span>
-            )}
-            {course.subCategory?.name && (
-              <>
-                <span className="text-muted-foreground/50">•</span>
-                <span className="bg-muted text-muted-foreground px-2 py-0.5 rounded-full text-xs">
-                  {course.subCategory.name}
-                </span>
-              </>
-            )}
-          </p>
-          {userId && calculatedTotalSections > 0 && (
-            <div className="text-sm text-muted-foreground">
-              {calculatedProgress} of {calculatedTotalSections} sections completed
-            </div>
-          )}
-
-          <div className="flex justify-between items-center mt-2">
-            {instructor && (
-              <div className="flex gap-2 items-center">
-                <Image
-                  src={instructor.imageUrl || "/avatar_placeholder.jpg"}
-                  alt={instructor.fullName || "Instructor"}
-                  width={24}
-                  height={24}
-                  className="rounded-full"
-                />
-                <span className="text-sm line-clamp-1">
-                  {instructor.fullName}
-                </span>
-              </div>
-            )}
-
-            {level && (
-              <div className="flex gap-1 items-center text-sm">
-                <Gem size={16} />
-                <span>{level.name}</span>
-              </div>
-            )}
+        {progress.percent > 0 && (
+          <div className="space-y-1 pt-1">
+            <Progress value={progress.percent} className="h-2" aria-hidden="true" />
+            <p className="text-sm"><ProgressText progress={progress} /></p>
           </div>
-        </div>
-      </Link>
-    </div>
+        )}
+      </div>
+    </Link>
   );
 };
 

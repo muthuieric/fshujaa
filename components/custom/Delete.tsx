@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Button } from "../ui/button";
+import { errorMessage } from "@/lib/errorMessage";
 
 interface DeleteProps {
   item: string;
@@ -44,15 +45,16 @@ const Delete = ({ item, courseId, sectionId }: DeleteProps) => {
       router.refresh();
       toast.success(`${item} deleted`);
     } catch (err) {
-      toast.error(`Something went wrong!`);
+      setIsDeleting(false);
+      toast.error(errorMessage(err));
       console.log(`Failed to delete the ${item}`, err);
     }
   };
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger>
-        <Button>
+      <AlertDialogTrigger asChild>
+        <Button variant="outline" aria-label={`Delete ${item}`}>
           {isDeleting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (

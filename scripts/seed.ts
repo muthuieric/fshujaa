@@ -1,8 +1,16 @@
-const { PrismaClient } = require("@prisma/client");
-const database = new PrismaClient();
+import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@prisma/client";
+
+const database = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
 async function main() {
   try {
+    if ((await database.category.count()) > 0) {
+      console.log("Categories are already there, so nothing was added");
+      return;
+    }
+
     const categories = [
       {
         name: "Foundational IT Skills",
@@ -74,6 +82,7 @@ async function main() {
     console.log("Seeding successfully");
   } catch (error) {
     console.log("Seeding failed", error);
+    process.exitCode = 1;
   } finally {
     await database.$disconnect();
   }

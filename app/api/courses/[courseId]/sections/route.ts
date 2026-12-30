@@ -1,13 +1,14 @@
 import { db } from "@/lib/db";
-import { auth } from "@clerk/nextjs/server";
+import { getInstructorId } from "@/lib/roles";
 import { NextRequest, NextResponse } from "next/server";
+import { errorResponse } from "@/lib/api";
 
 export const POST = async (
   req: NextRequest,
-  { params }: { params: { courseId: string } }
-) => {
+  props: { params: Promise<{ courseId: string }> }) => {
+  const params = await props.params;
   try {
-    const { userId } = auth();
+    const userId = await getInstructorId();
 
     if (!userId) {
       return new NextResponse("Unauthorized", { status: 401 });
@@ -40,7 +41,6 @@ export const POST = async (
 
     return NextResponse.json(newSection, { status: 200 });
   } catch (err) {
-    console.log("[sections_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("sections_POST", err);
   }
 };

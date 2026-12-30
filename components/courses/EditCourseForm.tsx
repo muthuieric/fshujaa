@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Course } from "@prisma/client";
 
+import CourseTabs from "@/components/instructor/CourseTabs";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -20,11 +21,12 @@ import { ComboBox } from "../custom/ComboBox";
 import FileUpload from "../custom/FileUpload";
 import Link from "next/link";
 import axios from "axios";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Loader2, Trash } from "lucide-react";
 import Delete from "../custom/Delete";
 import PublishButton from "../custom/PublishButton";
+import { errorMessage } from "@/lib/errorMessage";
 
 const formSchema = z.object({
   title: z.string().min(2, {
@@ -40,7 +42,7 @@ const formSchema = z.object({
   }),
   levelId: z.string().optional(),
   imageUrl: z.string().optional(),
-  price: z.coerce.number().optional(),
+  price: z.coerce.number<number>().min(0, { message: "Price can't be negative." }).optional(),
 });
 
 interface EditCourseFormProps {
@@ -61,7 +63,6 @@ const EditCourseForm = ({
   isCompleted,
 }: EditCourseFormProps) => {
   const router = useRouter();
-  const pathname = usePathname();
 
   // 1. Define your form.
   const form = useForm<z.infer<typeof formSchema>>({
@@ -74,7 +75,7 @@ const EditCourseForm = ({
       subCategoryId: course.subCategoryId,
       levelId: course.levelId || "",
       imageUrl: course.imageUrl || "",
-      price: course.price || undefined,
+      price: course.price ?? 0,
     },
   });
 
@@ -88,41 +89,34 @@ const EditCourseForm = ({
       router.refresh();
     } catch (err) {
       console.log("Failed to update the course", err);
-      toast.error("Something went wrong!");
+      toast.error(errorMessage(err));
     }
   };
 
-  const routes = [
-    {
-      label: "Basic Information",
-      path: `/instructor/courses/${course.id}/basic`,
-    },
-    { label: "Curriculum", path: `/instructor/courses/${course.id}/sections` },
-  ];
 
   return (
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-between mb-7">
-        <div className="flex gap-5">
-          {routes.map((route) => (
-            <Link key={route.path} href={route.path}>
-              <Button variant={pathname === route.path ? "default" : "outline"}>
-                {route.label}
-              </Button>
-            </Link>
-          ))}
-        </div>
+        <CourseTabs courseId={course.id} />
 
         <div className="flex gap-5 items-start">
           <PublishButton
             disabled={!isCompleted}
             courseId={course.id}
             isPublished={course.isPublished}
+            reviewStatus={course.reviewStatus}
             page="Course"
           />
           <Delete item="course" courseId={course.id} />
         </div>
       </div>
+
+      {course.reviewStatus === "REJECTED" && (
+        <div className="mb-7 border rounded-lg p-4 bg-wall">
+          <p className="font-semibold">This course needs changes before it can go live</p>
+          {course.reviewNote && <p className="mt-1 text-sm whitespace-pre-wrap">{course.reviewNote}</p>}
+        </div>
+      )}
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -245,14 +239,13 @@ const EditCourseForm = ({
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>
-                  Couse Banner <span className="text-red-500">*</span>
+                  Course Banner <span className="text-red-500">*</span>
                 </FormLabel>
                 <FormControl>
                   <FileUpload
                     value={field.value || ""}
                     onChange={(url) => field.onChange(url)}
-                    endpoint="courseBanner"
-                    page="Edit Course"
+                    folder={`images/${course.id}`}
                   />
                 </FormControl>
                 <FormMessage />
@@ -260,26 +253,27 @@ const EditCourseForm = ({
             )}
           />
 
-          {/* <FormField
+          <FormField
             control={form.control}
             name="price"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  Price <span className="text-red-500">*</span> (USD)
+                  Price in KES (0 or empty makes the course free)
                 </FormLabel>
                 <FormControl>
                   <Input
                     type="number"
                     step="0.01"
-                    placeholder="22.00"
+                    min="0"
+                    placeholder="0"
                     {...field}
                   />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
-          /> */}
+          />
 
           <div className="flex gap-5">
             <Link href="/instructor/courses">

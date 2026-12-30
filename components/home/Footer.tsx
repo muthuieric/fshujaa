@@ -1,56 +1,48 @@
-"use client";
-
-import React from "react";
+import Link from "next/link";
 import { FaInstagram, FaLinkedin, FaYoutube } from "react-icons/fa";
+import Logo from "@/components/brand/Logo";
+import { getT } from "@/lib/i18n/server";
 
-const Footer: React.FC = () => {
+/** Add your pages here, such as "https://www.instagram.com/yourname". Empty ones stay hidden. */
+const socialLinks = [
+  { name: "Instagram", href: "", Icon: FaInstagram },
+  { name: "LinkedIn", href: "", Icon: FaLinkedin },
+  { name: "YouTube", href: "", Icon: FaYoutube },
+];
+
+const columns = [
+  { title: "Learn", links: [["Courses", "/coursescategory"], ["Learning paths", "/paths"], ["Check a certificate", "/certificates"]] },
+  { title: "F-Shujaa", links: [["About Us", "/about"], ["Teach on F-Shujaa", "/teach"], ["Contact us", "/contact"], ["Privacy", "/privacy"], ["Terms of use", "/terms"]] },
+];
+
+const Footer = async () => {
+  const t = await getT();
   return (
-    <>
-      <div className="bg-gray-50 w-full flex md:flex-row flex-col justify-around items-start p-10">
-        <div className="p-2">
-          <ul>
-            <p className="text-gray-800 font-bold text-xl pb-4">
-              F-<span className="text-shujaa hover:text-shujaa-dark">Shujaa</span>
-            </p>
-            <div className="flex gap-4 pb-3">
-              <FaInstagram className="text-xl cursor-pointer hover:text-fuchsia-800" />
-              <FaLinkedin className="text-xl cursor-pointer hover:text-blue-600" />
-              <FaYoutube className="text-xl cursor-pointer hover:text-red-600" />
-            </div>
-          </ul>
+    <footer className="no-print mt-16 bg-paint-dark text-white">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:grid-cols-[1.4fr_1fr_1fr] md:px-8">
+        <div className="space-y-4">
+          <Logo />
+          <p className="max-w-[32ch] text-white/80">{t("Tech skills for young people in Kenya's informal settlements.")}</p>
+          <p>
+            <a href="mailto:futureshujaa@gmail.com" className="inline-block py-1 underline underline-offset-4">futureshujaa@gmail.com</a><br />
+            <a href="tel:+254706123513" className="inline-block py-1 underline underline-offset-4">0706 123 513</a>
+          </p>
+          <div className="flex gap-4">
+            {socialLinks.filter(({ href }) => href).map(({ name, href, Icon }) => (
+              <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name}><Icon className="text-2xl" /></a>
+            ))}
+          </div>
         </div>
-        <div className="p-2">
-          <ul>
-            <p className="text-gray-800 font-bold text-lg pb-2">Sections</p>
-            <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              Home
-            </li>
-            <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              About
-            </li>
-            <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              User Testimonials
-            </li>
-          </ul>
-        </div>
-        <div className="p-2">
-          <ul>
-            <p className="text-gray-800 font-bold text-lg pb-2">Contact Us</p>
-            <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              Email: futureshujaa@gmail.com
-            </li>
-            <li className="text-gray-500 text-sm pb-1 font-semibold hover:text-shujaa-dark cursor-pointer">
-              Phone: 0706123513
-            </li>
-          </ul>
-        </div>
+        {columns.map(({ title, links }) => (
+          <nav key={title} aria-label={t(title)}>
+            <p className="font-bold">{t(title)}</p>
+            <ul className="mt-2">
+              {links.map(([label, href]) => <li key={href}><Link href={href} className="inline-block py-2 text-white/80 hover:text-white hover:underline">{t(label)}</Link></li>)}
+            </ul>
+          </nav>
+        ))}
       </div>
-      <div className="flex flex-col justify-center items-center text-center p-3 bg-gray-50">
-        <h1 className="text-gray-800 text-sm font-semibold">
-          © 2025 All rights reserved
-        </h1>
-      </div>
-    </>
+    </footer>
   );
 };
 

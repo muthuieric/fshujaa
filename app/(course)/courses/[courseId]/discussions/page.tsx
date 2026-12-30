@@ -1,11 +1,15 @@
+import { getT } from "@/lib/i18n/server";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import { getCourseAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import CourseDiscussions from "@/components/discussions/CourseDiscussions";
 
-export default async function DiscussionsPage({ params }: { params: { courseId: string } }) {
-  const { userId } = auth();
-  if (!userId) return redirect("/sign-in");
+export default async function DiscussionsPage(props: { params: Promise<{ courseId: string }> }) {
+  const params = await props.params;
+  const { userId } = await auth();
+  if (!userId) return redirect(`/sign-in?redirect_url=${encodeURIComponent(`/courses/${params.courseId}/discussions`)}`);
+  const t = await getT();
 
   let course: any = null;
   try {
@@ -16,9 +20,10 @@ export default async function DiscussionsPage({ params }: { params: { courseId: 
   }
 
   if (!course) return redirect("/");
+  if (!(await getCourseAccess(userId, course)).hasAccess) return redirect(`/courses/${course.id}/overview`);
   return (
     <div className="p-6 max-w-4xl">
-      <h1 className="text-2xl font-bold mb-4">{course.title} — Discussions</h1>
+      <h1 className="text-2xl font-bold mb-4">{course.title} · {t("Discussions & Q&A")}</h1>
       <CourseDiscussions courseId={params.courseId} />
     </div>
   );

@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import CreateSectionForm from "@/components/sections/CreateSectionForm";
 import { db } from "@/lib/db";
 
-const CourseCurriculumPage = async ({ params }: { params: { courseId: string }}) => {
-  const { userId } = auth()
+const CourseCurriculumPage = async (props: { params: Promise<{ courseId: string }>}) => {
+  const params = await props.params;
+  const { userId } = await auth()
 
   if (!userId) {
     return redirect("/sign-in")

@@ -2,16 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body,
-:root {
+html {
   height: 100%;
+}
+
+/* Grows with the page, so the room left for the tab bar is always at the end */
+body {
+  min-height: 100%;
 }
 
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 211 45% 13%;
 
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
@@ -26,7 +29,7 @@ body,
     --secondary-foreground: 222.2 47.4% 11.2%;
 
     --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 210 18% 36%;
 
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
@@ -34,9 +37,9 @@ body,
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 200 18% 84%;
+    --input: 205 14% 66%;
+    --ring: 211 71% 24%;
 
     --radius: 0.5rem;
   }
@@ -77,17 +80,78 @@ body,
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+  }
+  h1, h2 {
+    text-wrap: balance;
+  }
+  /* Keyboard users always see where they are */
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2;
   }
 }
 
 .cl-formButtonPrimary {
   color: black;
   background-color: #f97316;
+  box-shadow: none;
 }
 
 .cl-formButtonPrimary:hover {
   background-color: #f97316;
 }
 
-@import "@uploadthing/react/styles.css";
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  /* Print only the certificate when there is one on the page */
+  body:has(#certificate) * {
+    visibility: hidden;
+  }
+
+  body:has(#certificate) #certificate,
+  body:has(#certificate) #certificate * {
+    visibility: visible;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #certificate {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+}
+
+/* Room for the tab bar on phones */
+@media (max-width: 1023px) {
+  body:has(#tab-bar) { padding-bottom: 4.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Lesson text from the editor */
+.rich-text { line-height: 1.7; overflow-wrap: anywhere; max-width: 70ch; }
+.rich-text > * + * { margin-top: 0.75rem; }
+.rich-text h1 { font-size: 1.5rem; font-weight: 700; }
+.rich-text h2 { font-size: 1.35rem; font-weight: 750; line-height: 1.25; margin-top: 2rem; }
+.rich-text h3, .rich-text h4 { font-size: 1.1rem; font-weight: 600; }
+.rich-text a { color: #b93c0b; text-decoration: underline; }
+.rich-text img { max-width: 100%; height: auto; border-radius: 0.5rem; }
+.rich-text ul, .rich-text ol { padding-left: 1.5rem; }
+.rich-text ul { list-style: disc; }
+.rich-text ol { list-style: decimal; }
+.rich-text li[data-list="bullet"] { list-style: disc; }
+.rich-text blockquote { border-left: 4px solid #f97316; padding-left: 1rem; }
+.rich-text pre, .rich-text .ql-code-block-container { background: #e4f2f1; padding: 0.75rem; border-radius: 0.5rem; overflow-x: auto; font-family: monospace; }
+.rich-text .ql-align-center { text-align: center; }
+.rich-text .ql-align-right { text-align: right; }
+
+@media print {
+  .no-print, #tab-bar { display: none !important; }
+}

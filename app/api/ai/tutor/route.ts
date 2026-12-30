@@ -1,14 +1,23 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { getCourseWithAccess } from "@/lib/access";
 import { db } from "@/lib/db";
-import { generateAIResponse } from "@/lib/ai";
+import { z } from "zod";
+import { AI_LIMIT_MESSAGE, aiEnabled, generateAIResponse, takeAiRequest } from "@/lib/ai";
+import { errorResponse } from "@/lib/api";
+import { requireReady } from "@/lib/accountSetup";
+
+const schema = z.object({ courseId: z.string().min(1), question: z.string().trim().min(1).max(1000) });
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId } = auth();
+    const { userId } = await auth();
     if (!userId) return new NextResponse("Unauthorized", { status: 401 });
-    const { courseId, question, history = [] } = await req.json();
-    if (!courseId || !question) return new NextResponse("Missing fields", { status: 400 });
+    await requireReady(userId);
+    if (!aiEnabled()) return new NextResponse("AI is not set up", { status: 503 });
+    const parsed = schema.safeParse(await req.json());
+    if (!parsed.success) return new NextResponse("Ask a question of up to 1,000 characters", { status: 400 });
+    const { courseId, question } = parsed.data;
 
     const course = await db.course.findUnique({
       where: { id: courseId },
@@ -21,6 +30,8 @@ export async function POST(req: NextRequest) {
       },
     });
     if (!course) return new NextResponse("Course not found", { status: 404 });
+    if (!(await getCourseWithAccess(userId, courseId))?.hasAccess) return new NextResponse("Forbidden", { status: 403 });
+    if (!(await takeAiRequest(userId))) return new NextResponse(AI_LIMIT_MESSAGE, { status: 429 });
 
     const context = course.sections
       .map((s) => `Section: ${s.title}\nSummary: ${s.summary || ""}\nTranscript: ${(s.transcript || "").slice(0, 1500)}\nDescription: ${(s.description || "").slice(0, 800)}`)
@@ -30,14 +41,12 @@ export async function POST(req: NextRequest) {
     const messages = [
       { role: "system" as const, content: "You are an AI tutor for an e-learning course. Answer using only the provided course materials when possible. If unknown, say what to review. Be concise and helpful." },
       { role: "system" as const, content: `Course: ${course.title}\nMaterials:\n${context}` },
-      ...history.slice(-6),
       { role: "user" as const, content: question },
     ];
 
     const result = await generateAIResponse(messages);
     return NextResponse.json(result);
   } catch (err) {
-    console.log("[AI_TUTOR_POST]", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return errorResponse("AI_TUTOR_POST", err);
   }
 }
