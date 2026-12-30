@@ -6,6 +6,8 @@ import Pagination from "@/components/custom/Pagination";
 import { Badge } from "@/components/ui/badge";
 import { db } from "@/lib/db";
 import { contains, paginate, pick, readSearch, type SearchParams } from "@/lib/listing";
+import AddStarterCourse from "@/components/admin/AddStarterCourse";
+import { course as starterCourse, lessons } from "@/lib/starterCourse/content";
 import { requirePage } from "@/lib/roles";
 import { getUserNames } from "@/lib/users";
 
@@ -43,8 +45,16 @@ const AdminCoursesPage = async (props: { searchParams: SearchParams }) => {
   });
   const names = await getUserNames(courses.map((course) => course.instructorId));
 
+  const hasStarter = (await db.course.count({ where: { id: starterCourse.id } })) > 0;
+
   return (
     <Page title={<>Courses ({list.total})</>}>
+      {!hasStarter && (
+        <AddStarterCourse
+          title={starterCourse.title}
+          details={`A free beginner course with ${lessons.length} lessons, a quiz and a project. It goes live straight away with you as its instructor, and you can edit it like any other course.`}
+        />
+      )}
       <ListControls search={search} filters={filters} searchLabel="Search titles" />
       {courses.length === 0 && <p className="note">No courses here.</p>}
       {courses.map((course) => (

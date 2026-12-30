@@ -1,8 +1,8 @@
 import type { QuizInput } from "@/lib/quiz";
 
-/** A complete beginner course. Edit it here before running `npm run sample`, or on the site afterwards. */
+/** A complete beginner course. Edit it here before adding it, or on the site afterwards. */
 export const course = {
-  id: "sample-first-web-page",
+  id: "first-web-page",
   title: "Build your first web page",
   subtitle: "Start from nothing and finish with a page of your own",
   description: `<p>You'll write real HTML and CSS from the first lesson, and see the result straight away. You don't need any experience, and a phone is enough to follow along.</p>

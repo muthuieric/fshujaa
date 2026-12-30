@@ -14,7 +14,7 @@ npm run dev     # http://localhost:3000
 
 - You also need your Clerk **development** keys in `.env` or `.env.local`. Setup tells you if they're missing.
 - Uploaded files are saved in `.local-files`. YouTube videos work, and uploaded videos need Mux keys.
-- `npm run sample` adds a finished beginner course to try. Sign up on the site with your admin email first. Its text is in `scripts/sample/first-web-page.ts`.
+- `npm run sample` adds a finished beginner course to try. Sign up on the site with your admin email first. Its text is in `lib/starterCourse/content.ts`. On the live site, add it from **Admin → Courses**.
 - After restarting your computer, run `npm run setup` again. `npm run db:stop` stops the database.
 - `docker compose down -v` deletes the local database for good.
 
