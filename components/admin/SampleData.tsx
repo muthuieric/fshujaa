@@ -34,8 +34,8 @@ const SampleData = ({ isComplete, isThere }: { isComplete: boolean; isThere: boo
         <h2 className="text-lg font-bold">Sample data</h2>
         <p>
           {isComplete
-            ? "Five free courses, a learning path and a few examples on your own pages. Edit what you want to keep, and remove the rest."
-            : "Fill the site with five free courses, a learning path and a few examples on your own pages. The courses go live straight away."}
+            ? "Free courses, a learning path and a few examples on your own pages. Edit what you want to keep, and remove the rest."
+            : "Fill the site with free courses, a learning path and a few examples on your own pages. The courses go live straight away."}
         </p>
       </div>
       <div className="flex flex-wrap gap-3">

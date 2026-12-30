@@ -1,4 +1,5 @@
 import type { QuizInput } from "@/lib/quiz";
+import { firstAi } from "@/lib/sampleData/aiCourse";
 import { assignment, course, lessons, quiz } from "@/lib/sampleData/firstWebPage";
 import { computerBasics, firstJavaScript, onlineSafety, posterDesign } from "@/lib/sampleData/moreCourses";
 
@@ -12,7 +13,10 @@ export type SampleCourse = {
 const firstWebPage: SampleCourse = { course, lessons, quiz, assignment };
 
 /** Complete free courses. Their pictures are in public/covers, named after the id. */
-export const sampleCourses = [posterDesign, onlineSafety, computerBasics, firstJavaScript, firstWebPage];
+export const sampleCourses = [posterDesign, onlineSafety, computerBasics, firstJavaScript, firstWebPage, firstAi];
+
+/** Written after the live site first got its sample data. The next deployment adds each of them once. */
+export const laterCourses = [firstAi];
 
 export const samplePath = {
   id: "sample-path-web",
