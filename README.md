@@ -18,16 +18,9 @@ npm run dev     # http://localhost:3000
 - After restarting your computer, run `npm run setup` again. `npm run db:stop` stops the database.
 - `docker compose down -v` deletes the local database for good.
 
-## Connect the live database
+## The live database
 
-`.env.local` always wins on your computer, so `npm run dev` keeps using Docker. These commands use `.env`, which is the live site.
-
-```bash
-npx vercel link            # choose the fshujaa project
-npx vercel env pull .env   # replaces your local .env
-npx prisma migrate deploy
-npx tsx scripts/seed.ts    # categories and levels
-```
+The live site uses Neon, connected to the `fshujaa` project in Vercel for **Production** only. Each time the live site is deployed, `scripts/prepare-live.mjs` creates or updates its tables before the build. If that fails, the build stops and the current site stays up. Test deployments never touch the live database.
 
 ## Services and settings
 
